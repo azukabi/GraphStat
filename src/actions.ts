@@ -25,6 +25,7 @@ import { makeContingencyTable, makeGroupedTable, makeMultivarTable, makeTable, m
 import { importPrismBytes, openWithDialog, save } from './file/io';
 import { forgetResults } from './stats/engine';
 import { cvdReport } from './components/dialogs/Stage21';
+import { findSample } from './model/gallery';
 
 export function addTable(table: DataTable) {
   const graph = makeGraph(table);
@@ -332,6 +333,8 @@ export function runCommand(cmd: string) {
   if (cmd === 'view.palette') return openDialog({ kind: 'palette' });
   if (cmd === 'analyze.whichTest') return openDialog({ kind: 'whichTest' });
   if (cmd === 'data.plate') return openDialog({ kind: 'plate' });
+  if (cmd === 'analyze.elisa') return openDialog({ kind: 'elisa' });
+  if (cmd === 'help.samples') return openDialog({ kind: 'gallery' });
   if (cmd === 'data.pasteSpecial') return openDialog({ kind: 'pasteSpecial' });
   if (cmd === 'data.clean') return openDialog({ kind: 'cleaning', tableId });
   if (cmd === 'file.versions') return openDialog({ kind: 'versions' });
@@ -1056,4 +1059,63 @@ export function graphResultTable(analysisId: Id) {
       });
     setActive(g.id);
   }
+}
+
+/**
+ * ELISA assistant (0.24): adds the long table of wells and its standard curve analysis, then, once
+ * the results are in, a "Concentration by group" table with its graph and a t test or ANOVA.
+ */
+export function addElisa(table: DataTable, params: Record<string, unknown>, opts: { groupGraph: boolean }) {
+  edit(`New table ${table.name}`, (p) => {
+    p.tables[table.id] = table;
+    p.order.push(table.id);
+  });
+  const aid = addAnalysis('elisa', table.id, table.dataSets.map((d) => d.id), params);
+  if (!opts.groupGraph) return aid;
+  let done = false;
+  const unsub = useStore.subscribe((s) => {
+    const r = s.results[aid];
+    if (done || !r || r.status === 'running' || r.status === 'stale') return;
+    done = true;
+    queueMicrotask(() => {
+      unsub();
+      if (r.status !== 'ok') return;
+      const t = r.result?.values?.table as { columns?: { values?: unknown[] }[] } | undefined;
+      const cols = (t?.columns ?? []).filter((c) => (c.values?.length ?? 0) > 0);
+      if (!cols.length) return;
+      const before = new Set(Object.keys(useStore.getState().project.tables));
+      graphResultTable(aid);
+      const st = useStore.getState();
+      const nt = Object.values(st.project.tables).find((x) => !before.has(x.id));
+      if (!nt) return;
+      const units = typeof params.units === 'string' && params.units.trim() ? ` (${params.units.trim()})` : '';
+      const name = uniqueName(`Concentration by group: ${table.name}`);
+      const g = Object.values(st.project.graphs).find((x) => x.tableId === nt.id);
+      edit('Name the group table', (p) => {
+        p.tables[nt.id].name = name;
+        if (g) {
+          p.graphs[g.id].name = name;
+          p.graphs[g.id].title = 'Concentration by group';
+          p.graphs[g.id].y.title = `Concentration${units}`;
+        }
+      });
+      const usable = cols.filter((c) => (c.values?.length ?? 0) >= 2).length;
+      if (params.compare !== 'none' && usable >= 2 && cols.length >= 2) {
+        const tbl = useStore.getState().project.tables[nt.id];
+        addAnalysis(cols.length === 2 ? 'ttest' : 'anova1', nt.id, tbl.dataSets.map((d) => d.id), {}, false);
+      }
+      if (g) setActive(g.id);
+    });
+  });
+  return aid;
+}
+
+/** Opens an example of the sample data gallery as a new table; with analyze, the Analyze dialog follows with its analysis picked. */
+export function openSample(id: string, analyze: boolean) {
+  const s = findSample(id);
+  if (!s) return;
+  const t = s.build();
+  t.name = uniqueName(t.name);
+  addTable(t);
+  if (analyze && s.analysis) runCommand(`analyze.pick:${s.analysis}`);
 }

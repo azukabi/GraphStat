@@ -105,6 +105,12 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'mediation':
       s.push(`Mediation was assessed with the product-of-coefficients method; the indirect effect was given a percentile bootstrap confidence interval from ${Number(p.nboot ?? 5000)} resamples (Preacher and Hayes, 2008), and the Sobel test is also reported.`);
       break;
+    case 'elisa': {
+      const m: Record<string, string> = { '4pl': 'four-parameter logistic', '5pl': 'five-parameter logistic', linear: 'straight-line', loglog: 'log-log straight-line' };
+      s.push(`Concentrations were read from a ${m[String(p.model ?? '4pl')] ?? 'four-parameter logistic'} standard curve${p.weighting === 'y2' ? ' weighted by 1/Y²' : ''}, fitted by least squares to the ${p.blank === false ? '' : 'blank-subtracted '}standards${p.scope === 'all' ? '' : ' of each plate'}, and multiplied by each sample's dilution factor; samples outside the range of the standards were not extrapolated.`);
+      if (p.compare !== 'none') s.push("Groups were compared by Welch's t test (two groups) or one-way ANOVA with Tukey's comparisons (three or more).");
+      break;
+    }
     case 'parsurv':
       s.push(`A parametric accelerated failure time model with a ${String(p.dist ?? 'weibull').replace('lognormal', 'log-normal').replace('loglogistic', 'log-logistic')} distribution was fitted by maximum likelihood, and the distributions were compared by AIC.`);
       break;

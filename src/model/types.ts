@@ -52,6 +52,7 @@ export type AnalysisType = 'descriptive' | 'ttest.unpaired' | 'ttest' | 'onesamp
   | 'bayesT' | 'bayesAnova' | 'robustReg' | 'rmst' | 'rmcorr' | 'qpcr'
   | 'srh' | 'schild'
   | 'manova' | 'ordinal' | 'zeroinfl' | 'mediation' | 'parsurv' | 'lda' | 'factor'
+  | 'elisa'
   // the combined summary of one analysis run on several tables (0.16)
   | 'batchSummary';
 

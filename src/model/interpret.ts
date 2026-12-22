@@ -266,6 +266,16 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('Mediation is a causal claim: it needs the order X, then mediator, then outcome to make sense, and no unmeasured cause shared by the mediator and the outcome.');
       break;
     }
+    case 'elisa': {
+      const samples = (values.samples as { conc: number | null; note: string }[] | undefined) ?? [];
+      const out_ = samples.filter((x) => x.conc === null).length;
+      const r2 = Object.values((values.r2 as Record<string, number | null>) ?? {}).filter((v): v is number => typeof v === 'number');
+      if (r2.length) out.push(`The standard curve${r2.length > 1 ? 's fit' : ' fits'} with R² ${r2.map((v) => v.toFixed(4)).join(', ')}. Check the Standards tab: back-calculated standards between 80% and 120% recovery show the curve reads concentrations well.`);
+      out.push(`${samples.length - out_} of ${samples.length} samples fall within the standards and got a concentration${out_ ? `; ${out_} fell outside and are flagged instead of guessed. Dilute or concentrate those and run them again` : ''}.`);
+      const t = values.test as { p: number | null; kind: string } | null | undefined;
+      if (t && typeof t.p === 'number') out.push(t.p < 0.05 ? `The groups differ (P ${t.p < 0.0001 ? '< 0.0001' : `= ${t.p.toPrecision(2)}`}, ${t.kind === 't' ? "Welch's t test" : 'one-way ANOVA'}).` : `The groups do not differ clearly (P = ${t.p.toPrecision(2)}).`);
+      break;
+    }
     case 'parsurv':
       out.push(`The ${String(values.best ?? '')} shape has the lowest AIC of the four.`.replace('loglogistic', 'log-logistic').replace('lognormal', 'log-normal'));
       out.push('A time ratio of 2 means that group takes twice as long to reach the same share of events.');

@@ -4,6 +4,8 @@ import { Modal } from '../Modal';
 import { closeDialog, showToast, useStore } from '../../model/store';
 import type { AuditEntry } from '../../model/types';
 import { HELP_PAGES } from '../../model/help';
+import { findSample } from '../../model/gallery';
+import { openSample } from '../../actions';
 
 const NO_AUDIT: AuditEntry[] = [];
 
@@ -86,6 +88,27 @@ export function HelpDialog({ page }: { page?: string }) {
         <div className="help-page">
           <h2>{cur.title}</h2>
           {cur.body.map((b, i) => (b.startsWith('- ') ? <li key={i}>{b.slice(2)}</li> : <p key={i}>{b}</p>))}
+          {!!cur.tryIt?.length && (
+            <div className="help-try">
+              <b>Try it:</b>
+              {cur.tryIt.map((id) => {
+                const smp = findSample(id);
+                return smp ? (
+                  <button
+                    key={id}
+                    className="btn help-try-btn"
+                    title={smp.description}
+                    onClick={() => {
+                      closeDialog();
+                      openSample(id, true);
+                    }}
+                  >
+                    {smp.label}
+                  </button>
+                ) : null;
+              })}
+            </div>
+          )}
         </div>
       </div>
     </Modal>

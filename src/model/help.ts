@@ -3,6 +3,8 @@ export interface HelpPage {
   id: string;
   title: string;
   body: string[];
+  /** Examples of the sample data gallery (0.24) that the page offers to open. */
+  tryIt?: string[];
 }
 
 export const HELP_PAGES: HelpPage[] = [
@@ -32,6 +34,7 @@ export const HELP_PAGES: HelpPage[] = [
       '- Nested: subcolumns are subjects within groups. For nested t tests and ANOVA.',
       '- Parts of a total: values that add up to a whole. For pie and stacked bar graphs.',
     ],
+    tryIt: ['twoGroups', 'xyDose', 'grDiet', 'mvPlants'],
   },
   {
     id: 'enter',
@@ -55,6 +58,7 @@ export const HELP_PAGES: HelpPage[] = [
       '- Time to an event: Kaplan-Meier with the log-rank test; Cox or parametric models to adjust for other variables.',
       'Each result has a "Check this analysis" panel. When a check finds a problem, such as skewed data, a button switches to a fitting test.',
     ],
+    tryIt: ['twoGroups', 'threeGroups', 'grDiet', 'ctVaccine', 'svTwo'],
   },
   {
     id: 'pvalues',
@@ -65,6 +69,7 @@ export const HELP_PAGES: HelpPage[] = [
       'When you make many comparisons, some small P values happen by chance. Use the multiple comparison corrections offered with ANOVA, or adjust a list of P values (Analyze > Adjust a list of P values).',
       'Bayes factors (Bayesian t test and ANOVA) weigh the evidence for a difference against the evidence for none.',
     ],
+    tryIt: ['twoGroups', 'grGenes'],
   },
   {
     id: 'curves',
@@ -75,6 +80,7 @@ export const HELP_PAGES: HelpPage[] = [
       'For dose-response curves, "Also report EC/IC values" adds values such as EC10 and EC90 next to EC50.',
       'Interpolate: list X or Y values to read off the fitted curve, for example to read unknowns from a standard curve.',
     ],
+    tryIt: ['xyDose', 'xyLine'],
   },
   {
     id: 'graphs',
@@ -85,6 +91,20 @@ export const HELP_PAGES: HelpPage[] = [
       'Significance brackets come from the analysis: Pairwise comparisons in the Graph group draws them, and can add Cohen\'s d or the difference beside the stars.',
       'Venn and UpSet diagrams are in the Sets tab of Change Graph Type for multiple variables tables: each column is one set.',
     ],
+    tryIt: ['threeGroups', 'mvSets'],
+  },
+  {
+    id: 'elisa',
+    title: 'ELISA and other standard curve assays',
+    body: [
+      'Analyze > ELISA Assistant takes you from plate readings to concentrations and a group graph in one window.',
+      '- Paste the readings of each plate, or load the plate reader\'s Excel or CSV file. Several plates can share one layout.',
+      '- Mark the wells: choose Standard, Sample or Blank, drag across wells on the plate, then Apply. Standards can be a dilution series (top concentration and fold) or a typed list. Samples get a name, a group and a dilution factor.',
+      '- Save the layout to use it again with the next plate.',
+      'Graph stat subtracts the blank, fits a 4PL, 5PL or straight-line standard curve (with 1/Y² weighting if you want it), back-calculates each standard, reads each sample off the curve and multiplies it by its dilution. Samples outside the standards are flagged, not guessed.',
+      'It then makes a table and graph of the concentration in each group, with a t test or ANOVA and its stars on the graph.',
+    ],
+    tryIt: ['mvElisa'],
   },
   {
     id: 'figures',

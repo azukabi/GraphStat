@@ -1,0 +1,61 @@
+// Sample data gallery (0.24): every invented example of every table kind in one list, with the
+// analysis each one is meant for.
+import type { AnalysisType, DataTable } from './types';
+import { BLAND_ALTMAN_SAMPLE, CONTINGENCY_SAMPLES, GROUPED_SAMPLES, MULTIVAR_SAMPLES, NESTED_SAMPLES, PARTS_SAMPLES, ROC_SAMPLE, SAMPLES, SURVIVAL_SAMPLES, XY_SAMPLES } from './table';
+
+export interface GalleryItem {
+  id: string;
+  label: string;
+  description: string;
+  kind: string;
+  build: () => DataTable;
+  analysis?: AnalysisType;
+}
+
+/** The analysis each example was written for. Examples meant for a graph have none. */
+export const SAMPLE_ANALYSIS: Record<string, AnalysisType> = {
+  twoGroups: 'ttest', threeGroups: 'anova1', reaction: 'freq', pstack: 'pstack', summary: 'ttest',
+  xyLine: 'linreg', xyDose: 'nonlin', xySchild: 'schild', xyDecay: 'nonlin', xyResponse: 'auc', xyLogistic: 'logistic',
+  grDiet: 'anova2', gr3way: 'anova3', grRM: 'anova2', grGenes: 'multit',
+  ctVaccine: 'contingency', ctCase: 'contingency', ctPaired: 'contingency', ctDiag: 'contingency', ctTrend: 'contingency',
+  pwDice: 'obsexp', pwBudget: 'fraction', pwBlood: 'fraction', rocMarker: 'roc', baMethods: 'blandAltman',
+  nestT: 'nestedt', nestAnova: 'nested1',
+  mvCox: 'cox', mvLogistic: 'mlogistic', mvFactorial: 'multifactor', mvFlowers: 'hclust', mvRaters: 'icc', mvCounts: 'poisson',
+  mvMeta: 'meta', mvCompeting: 'cmprisk', mvRepeated: 'lmm', mvDiagnostic: 'rocCompare', mvPlants: 'mlr', mvQpcr: 'qpcr',
+  mvVisits: 'rmcorr', mvLeaves: 'manova', mvOrdinal: 'ordinal', mvZeros: 'zeroinfl', mvMediation: 'mediation', mvSurvey: 'factor', mvElisa: 'elisa',
+};
+
+type S = { id: string; label: string; description: string; build: () => DataTable };
+
+export function galleryItems(): GalleryItem[] {
+  const lists: [string, S[]][] = [
+    ['Column', SAMPLES.filter((s) => s.id !== 'empty')],
+    ['XY', XY_SAMPLES],
+    ['Grouped', GROUPED_SAMPLES],
+    ['Contingency', CONTINGENCY_SAMPLES],
+    ['Survival', SURVIVAL_SAMPLES],
+    ['Parts of a total', PARTS_SAMPLES],
+    ['Nested', NESTED_SAMPLES],
+    ['Multiple variables', MULTIVAR_SAMPLES],
+  ];
+  const seen = new Set<string>();
+  const out: GalleryItem[] = [];
+  for (const [kind, list] of lists)
+    for (const s of list) {
+      if (seen.has(s.id)) continue;
+      seen.add(s.id);
+      out.push({ ...s, kind, analysis: SAMPLE_ANALYSIS[s.id] });
+    }
+  for (const s of [ROC_SAMPLE, BLAND_ALTMAN_SAMPLE] as S[]) if (!seen.has(s.id)) out.push({ ...s, kind: 'Column', analysis: SAMPLE_ANALYSIS[s.id] });
+  return out;
+}
+
+export function findSample(id: string): GalleryItem | undefined {
+  return galleryItems().find((s) => s.id === id);
+}
+
+/** Words of a search matched against the label, description, table kind and analysis. */
+export function searchGallery(items: GalleryItem[], q: string, kind: string): GalleryItem[] {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return items.filter((s) => (kind === 'all' || s.kind === kind) && words.every((w) => `${s.label} ${s.description} ${s.kind}`.toLowerCase().includes(w)));
+}

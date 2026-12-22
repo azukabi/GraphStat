@@ -1014,6 +1014,22 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvElisa',
+    label: 'ELISA plate: standards and samples in three groups',
+    description: 'An invented 96-well ELISA: seven standards (15.6 to 1000 pg/mL) and blanks in duplicate, and 18 samples diluted 1 in 2 from three groups. Try Standard curve assay (ELISA).',
+    build: () =>
+      makeMultivarTable('ELISA plate', [
+        { title: "Plate", values: ["1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1"] },
+        { title: "Well", values: ["A1", "A2", "B1", "B2", "C1", "C2", "D1", "D2", "E1", "E2", "F1", "F2", "G1", "G2", "H1", "H2", "A3", "A4", "A5", "A6", "A7", "A8", "B3", "B4", "B5", "B6", "B7", "B8", "C3", "C4", "C5", "C6", "C7", "C8", "D3", "D4", "D5", "D6", "D7", "D8", "E3", "E4", "E5", "E6", "E7", "E8", "F3", "F4", "F5", "F6", "F7", "F8"] },
+        { title: "Type", values: ["Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Blank", "Blank", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample"] },
+        { title: "Sample", values: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "S1", "S1", "S2", "S2", "S3", "S3", "S4", "S4", "S5", "S5", "S6", "S6", "S7", "S7", "S8", "S8", "S9", "S9", "S10", "S10", "S11", "S11", "S12", "S12", "S13", "S13", "S14", "S14", "S15", "S15", "S16", "S16", "S17", "S17", "S18", "S18"] },
+        { title: "Group", values: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "Control", "Control", "Control", "Control", "Control", "Control", "Control", "Control", "Control", "Control", "Control", "Control", "Low dose", "Low dose", "Low dose", "Low dose", "Low dose", "Low dose", "Low dose", "Low dose", "Low dose", "Low dose", "Low dose", "Low dose", "High dose", "High dose", "High dose", "High dose", "High dose", "High dose", "High dose", "High dose", "High dose", "High dose", "High dose", "High dose"] },
+        { title: "Concentration", values: [1000.0, 1000.0, 500.0, 500.0, 250.0, 250.0, 125.0, 125.0, 62.5, 62.5, 31.25, 31.25, 15.625, 15.625, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null] },
+        { title: "Dilution", values: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2] },
+        { title: "Reading", values: [2.748, 2.727, 2.272, 2.364, 1.853, 1.681, 1.166, 1.232, 0.724, 0.753, 0.421, 0.417, 0.263, 0.249, 0.047, 0.053, 0.484, 0.473, 0.639, 0.611, 0.448, 0.456, 0.448, 0.461, 0.497, 0.498, 0.523, 0.523, 0.695, 0.699, 0.831, 0.846, 0.732, 0.691, 0.996, 0.947, 0.657, 0.682, 0.647, 0.72, 1.39, 1.448, 0.955, 0.973, 1.144, 1.161, 0.964, 0.988, 1.217, 1.198, 1.256, 1.241] },
+      ]),
+  },
+  {
     id: 'mvSets',
     label: 'Sets: proteins found in three tissues',
     description: 'Invented protein codes detected in three tissues, one list per column. Try the Venn diagram or UpSet plot (Sets tab of Change Graph Type).',

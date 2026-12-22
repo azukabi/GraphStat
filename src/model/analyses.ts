@@ -511,6 +511,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { nboot: 5000, seed: 1, ciLevel: 0.95 },
   },
   {
+    type: 'elisa', label: 'Standard curve assay (ELISA)', group: 'Many variables',
+    description: 'Plate assays such as ELISA: subtract the blank, fit a 4PL, 5PL or straight standard curve, read each sample off it, multiply by the dilution and compare the groups.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { model: '4pl', weighting: 'none', blank: true, scope: 'plate', cvLimit: 15, compare: 'auto', units: '', ciLevel: 0.95 },
+  },
+  {
     type: 'parsurv', label: 'Parametric survival (Weibull and others)', group: 'Time to event',
     description: 'Smooth survival curves of a chosen shape (Weibull, exponential, log-normal, log-logistic): median survival, time ratios and which shape fits best.',
     minSets: 1, maxSets: 999, rawOnly: true, tables: ['survival'],
@@ -775,6 +781,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
       return `Mediation of ${table.name}`;
+    case 'elisa':
+      return `Standard curve of ${table.name}`;
     case 'parsurv':
       return `Parametric survival of ${table.name}`;
     case 'lda':
@@ -1027,6 +1035,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Multiple imputation (MICE) regression', type: 'mice' },
       { label: 'Repeated-measures correlation', type: 'rmcorr' },
       { label: 'qPCR relative expression (ΔΔCt)', type: 'qpcr' },
+      { label: 'Standard curve assay (ELISA)', type: 'elisa' },
       { label: 'Meta-analysis', type: 'meta' },
       { label: 'Compare two ROC curves (paired)', type: 'rocCompare' },
       { label: 'Competing risks (cumulative incidence)', type: 'cmprisk' },

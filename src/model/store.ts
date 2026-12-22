@@ -64,6 +64,8 @@ export type Dialog =
   | { kind: 'audit' }
   | { kind: 'help'; page?: string }
   | { kind: 'tour' }
+  | { kind: 'elisa' }
+  | { kind: 'gallery' }
   | null;
 
 /** The Draw and Write tools: select moves and edits objects, the others add one. */

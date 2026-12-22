@@ -281,6 +281,7 @@ async function buildMenu() {
       label: 'Insert',
       submenu: [
         item('New Data Table and Graph…', 'insert.table', 'CmdOrCtrl+T'),
+        item('Sample Data Gallery…', 'help.samples'),
         item('New Analysis…', 'analyze.new'),
         item('New Graph of Existing Data…', 'insert.graph'),
         item('New Layout…', 'insert.layout'),
@@ -337,6 +338,7 @@ async function buildMenu() {
         item('Recalculate All Analyses', 'analyze.recalcAll', 'CmdOrCtrl+Shift+R'),
         item('Power and Sample Size…', 'analyze.power'),
         item('Which Test?…', 'analyze.whichTest'),
+        item('ELISA Assistant (Standard Curve)…', 'analyze.elisa'),
         {
           label: 'Quick Transform to a New Table',
           submenu: [
@@ -471,6 +473,7 @@ async function buildMenu() {
       submenu: [
         item('Graph stat Help', 'help.pages', 'F1'),
         item('Quick Tour', 'help.tour'),
+        item('Sample Data Gallery…', 'help.samples'),
         item('Keyboard Shortcuts', 'help.shortcuts'),
         { type: 'separator' },
         item('Download the Latest Version', 'help.releases'),

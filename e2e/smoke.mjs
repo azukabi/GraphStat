@@ -2432,5 +2432,75 @@ await step('0.23: change log, version differences, Python script, help and tour'
   await win.locator('.tour-step h2', { hasText: '1. Make a data table' }).waitFor();
   await win.locator('.modal').getByRole('button', { name: 'Cancel' }).click();
 });
+await step('0.24: ELISA assistant: plate layout, standard curve, unknowns and group graph', async () => {
+  await sendCmd('analyze.elisa');
+  await win.locator('.elisa-plate').waitFor();
+  await win.locator('.elisa-saved').selectOption('__typical');
+  // Invented readings: a 4PL standard curve in A-G of columns 1-2, blanks in H, samples in pairs.
+  const f = (c) => 0.06 + (3.0 - 0.06) / (1 + Math.pow(200 / Math.max(c, 1e-9), 1.2));
+  let k = 0;
+  const jit = () => ((k = (k * 9301 + 49297) % 233280) / 233280 - 0.5) * 0.04;
+  const rows = [];
+  for (let i = 0; i < 8; i++) {
+    const r = [];
+    for (let j = 0; j < 12; j++) {
+      if (j < 2) r.push(i < 7 ? (f(1000 / 2 ** i) + 0.05 + jit()).toFixed(3) : (0.05 + jit() / 4).toFixed(3));
+      else {
+        const conc = (i < 4 ? 80 : 220) * (1 + 0.15 * Math.sin(i * 12 + Math.floor((j - 2) / 2)));
+        r.push((f(conc) + 0.05 + jit()).toFixed(3));
+      }
+    }
+    rows.push(r.join('\t'));
+  }
+  await win.locator('.elisa-readings').fill(rows.join('\n'));
+  // Rows E-H of the samples become the Treated group.
+  await win.locator('.elisa-tool-sample').click();
+  await win.locator('[data-well="E3"]').hover();
+  await win.mouse.down();
+  await win.locator('[data-well="H12"]').hover();
+  await win.mouse.up();
+  await win.locator('.elisa-group').fill('Treated');
+  await win.locator('.elisa-set-group').click();
+  await win.locator('[data-well="A3"]').hover();
+  await win.mouse.down();
+  await win.locator('[data-well="D12"]').hover();
+  await win.mouse.up();
+  await win.locator('.elisa-group').fill('Control');
+  await win.locator('.elisa-set-group').click();
+  await win.locator('.elisa-units').fill('pg/mL');
+  await win.locator('.elisa-summary', { hasText: '40 samples in 2 groups' }).waitFor();
+  await shot('360-elisa-assistant');
+  await win.locator('.modal').getByRole('button', { name: 'Create', exact: true }).click();
+  // The group graph opens when the results are in.
+  await win.locator('.nav-item', { hasText: 'Concentration by group: ELISA' }).first().waitFor({ timeout: 60000 });
+  await win.locator('.graph-page svg').first().waitFor();
+  await shot('361-elisa-group-graph');
+  await win.locator('.nav-item', { hasText: /^Standard curve of ELISA/ }).first().click();
+  await win.locator('.elisa-chart .elisa-fit').waitFor();
+  await win.locator('.res-table').getByText('4-parameter logistic (4PL)').first().waitFor();
+  await shot('362-elisa-curve');
+  await win.locator('.res-tabs .tab', { hasText: 'Samples' }).click();
+  await win.locator('.res-table').getByText('Treated').first().waitFor();
+  await shot('363-elisa-samples');
+  await win.locator('.res-tabs .tab', { hasText: 'Groups' }).click();
+  await win.locator('.res-table .res-stars').first().waitFor();
+});
+await step('0.24: sample data gallery and Try it in help', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-search').fill('dose response');
+  await win.locator('.gallery-item').first().waitFor();
+  await shot('364-gallery');
+  await win.locator('.gallery-search').fill('');
+  await win.locator('.gallery-kind').selectOption('Multiple variables');
+  await win.locator('.gallery-item[data-sample="mvMediation"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').waitFor();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'Cancel' }).click();
+  await win.locator('.nav-item', { hasText: /^Practice and exams/ }).first().waitFor();
+  await sendCmd('help.pages');
+  await win.locator('.help-link', { hasText: 'ELISA' }).click();
+  await win.locator('.help-try-btn').first().click();
+  await win.locator('.nav-item', { hasText: /^ELISA plate/ }).first().waitFor();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'Cancel' }).click();
+});
 console.log(errors.length ? 'Page errors:\n' + errors.join('\n') : 'No page errors');
 await app.evaluate(({ app }) => app.exit(0)).catch(() => {});

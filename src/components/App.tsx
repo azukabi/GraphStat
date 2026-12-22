@@ -24,6 +24,7 @@ import { runCommand, guardUnsaved } from '../actions';
 import { CommandPalette, CvdBanner, CvdFilters, PlateDialog, WhichTestDialog } from './dialogs/Stage21';
 import { CleaningDialog, PasteDialog, VersionsDialog } from './dialogs/Stage22';
 import { AuditDialog, HelpDialog, TourDialog } from './dialogs/Stage23';
+import { ElisaDialog, GalleryDialog } from './dialogs/Stage24';
 import { discardRecovery, openPath, recover, recoverable, save, startAutosave } from '../file/io';
 
 function Welcome() {
@@ -52,6 +53,9 @@ function Welcome() {
             Open project…
           </button>
         </div>
+        <button className="btn welcome-gallery" onClick={() => openDialog({ kind: 'gallery' })}>
+          Browse the sample data gallery
+        </button>
         {!localStorage.getItem('gs.tourDone') && (
           <button className="btn welcome-tour" onClick={() => openDialog({ kind: 'tour' })}>
             New here? Take the 1-minute tour
@@ -147,6 +151,10 @@ function DialogHost() {
       return <GraphStylesDialog graphId={d.graphId} />;
     case 'plate':
       return <PlateDialog />;
+    case 'elisa':
+      return <ElisaDialog />;
+    case 'gallery':
+      return <GalleryDialog />;
     case 'whichTest':
       return <WhichTestDialog />;
     case 'palette':
