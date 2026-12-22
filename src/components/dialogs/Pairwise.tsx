@@ -87,6 +87,18 @@ export function PairwiseDialog({ graphId, tab: initial }: { graphId: Id; tab?: '
                   <P label="Decimals:">
                     <Sel value={st.decimals ?? -1} disabled={st.label !== 'p'} onChange={(v) => set({ decimals: v < 0 ? null : v })} options={[{ id: -1, label: 'Auto' }, ...[2, 3, 4].map((d) => ({ id: d, label: String(d) }))]} />
                   </P>
+                  <P label="Also show:">
+                    <Sel
+                      className="inp sm stars-effect"
+                      value={st.effect ?? 'none'}
+                      onChange={(v) => set({ effect: v })}
+                      options={[
+                        { id: 'none', label: 'Nothing else' },
+                        { id: 'd', label: "Effect size (Cohen's d)" },
+                        { id: 'diff', label: 'Difference between means (Δ)' },
+                      ]}
+                    />
+                  </P>
                   <P label="Example:">
                     <span className="example">{bracketLabel(st, sampleP)}</span>
                   </P>
@@ -95,7 +107,7 @@ export function PairwiseDialog({ graphId, tab: initial }: { graphId: Id; tab?: '
               <Section title="Which comparisons">
                 <div className="pg">
                   <P label="Show:" wide>
-                    <Sel value={st.show} onChange={(v) => set({ show: v })} options={[{ id: 'significant', label: 'Only statistically significant ones' }, { id: 'all', label: 'All, labelling the others "ns"' }]} />
+                    <Sel className="inp sm stars-show" value={st.show} onChange={(v) => set({ show: v })} options={[{ id: 'significant', label: 'Only statistically significant ones' }, { id: 'all', label: 'All, labelling the others "ns"' }]} />
                   </P>
                   <P label="Threshold:">
                     <Sel value={st.threshold ?? -1} onChange={(v) => set({ threshold: v < 0 ? null : v })} options={THRESHOLDS} />

@@ -7,8 +7,49 @@ import { withConstants } from './liveResults';
 /** Page size in px at 96 per inch: US Letter. */
 export const PAGE = { w: 816, h: 1056, margin: 48 };
 
+const MM = 96 / 25.4;
+
+/** Figure widths of one, one and a half and two journal columns, in mm, and a default height. */
+export const PAPERS: Record<NonNullable<Layout['paper']>, { label: string; w?: number; h?: number }> = {
+  letter: { label: 'US Letter page' },
+  a4: { label: 'A4 page' },
+  col1: { label: 'Figure, single column (85 mm)', w: 85, h: 85 },
+  col15: { label: 'Figure, 1.5 columns (114 mm)', w: 114, h: 100 },
+  col2: { label: 'Figure, double column (174 mm)', w: 174, h: 120 },
+};
+
+export function isFigure(l: Layout) {
+  return !!l.paper && l.paper.startsWith('col');
+}
+
 export function pageSize(l: Layout): { w: number; h: number } {
-  return l.orientation === 'landscape' ? { w: PAGE.h, h: PAGE.w } : { w: PAGE.w, h: PAGE.h };
+  const paper = l.paper ?? 'letter';
+  if (paper.startsWith('col')) {
+    const d = PAPERS[paper];
+    return { w: Math.round(d.w! * MM), h: Math.round((l.heightMm ?? d.h!) * MM) };
+  }
+  const base = paper === 'a4' ? { w: Math.round(210 * MM), h: Math.round(297 * MM) } : { w: PAGE.w, h: PAGE.h };
+  return l.orientation === 'landscape' ? { w: base.h, h: base.w } : base;
+}
+
+/** Margin inside the page: small for a column-width figure, an inch-ish for a printed page. */
+export function pageMargin(l: Layout) {
+  return isFigure(l) ? 6 : PAGE.margin;
+}
+
+/** The text of panel letter i in the layout's style. */
+export function panelLetter(l: Layout, i: number) {
+  const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i % 26];
+  switch (l.letterStyle ?? 'upper') {
+    case 'lower':
+      return L.toLowerCase();
+    case 'paren':
+      return `(${L.toLowerCase()})`;
+    case 'upperParen':
+      return `(${L})`;
+    default:
+      return L;
+  }
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -29,12 +70,17 @@ export function placedGraphSvg(p: Project, it: LayoutItem): string {
   return `${head} x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet"${svg.slice(open)}`;
 }
 
+/** Panel letters: 18 px on a page, about 9 pt on a column-width figure. */
+export function labelSize(l: Layout) {
+  return l.labelSize ?? (isFigure(l) ? 12 : 18);
+}
+
 function itemSvg(p: Project, l: Layout, it: LayoutItem): string {
   let out = '';
   if (it.kind === 'graph') {
     out += placedGraphSvg(p, it);
     if (it.border) out += `<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="#222" stroke-width="1"/>`;
-    if (it.label) out += `<text x="${it.x + 4}" y="${it.y + (l.labelSize ?? 18)}" font-family="Arial, Helvetica, sans-serif" font-size="${l.labelSize ?? 18}" font-weight="bold" fill="#000">${esc(it.label)}</text>`;
+    if (it.label) out += `<text x="${it.x + 4}" y="${it.y + labelSize(l)}" font-family="Arial, Helvetica, sans-serif" font-size="${labelSize(l)}" font-weight="bold" fill="#000">${esc(it.label)}</text>`;
   } else if (it.kind === 'text') {
     const size = it.fontSize ?? 14;
     const anchor = it.align ?? 'start';
@@ -60,7 +106,8 @@ export function layoutSvg(p: Project, l: Layout): { svg: string; width: number; 
 /** Boxes for an rows x cols grid inside the page margins, with a gap between them. */
 export function gridBoxes(l: Layout, rows: number, cols: number, gap = 24): { x: number; y: number; w: number; h: number }[] {
   const { w, h } = pageSize(l);
-  const m = PAGE.margin;
+  const m = pageMargin(l);
+  if (isFigure(l)) gap = Math.min(gap, 8);
   const bw = (w - 2 * m - gap * (cols - 1)) / cols;
   const bh = (h - 2 * m - gap * (rows - 1)) / rows;
   const out = [];

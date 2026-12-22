@@ -12,6 +12,7 @@ from scipy import optimize, stats
 from scipy.special import gammaln
 
 from ._util import num, p_summary, row, row_cells
+from .stage22 import association, mcnemar
 
 
 def table_from(data):
@@ -195,6 +196,8 @@ def run(data, params):
     want_trend = bool(params.get("trend", False))
     z = float(stats.norm.ppf(1 - (1 - level) / 2))
     is2x2 = t.shape == (2, 2)
+    if test == "mcnemar":
+        return _run_mcnemar(t, rlabels, clabels, level)
     if test == "auto":
         test = "fisher" if is2x2 else "chi2"
     if test == "fisher" and not is2x2:
@@ -225,6 +228,16 @@ def run(data, params):
         row("One- or two-sided", "Two-sided" if tails == 2 else "One-sided", fmt="text"),
         row("Statistically significant (P < 0.05)?", "Yes" if p < 0.05 else "No", fmt="text"),
     ]
+
+    # ---------- strength of association (0.22) ----------
+    assoc = association(t)
+    if assoc:
+        rows.append(row("Strength of association", section=True))
+        if is2x2 and assoc.get("phi") is not None:
+            rows.append(row("Phi", num(assoc["phi"]), fmt="sig4"))
+        rows.append(row("Cramér's V", num(assoc["cramerV"]), fmt="sig4"))
+        rows.append(row("Contingency coefficient", num(assoc["contingencyC"]), fmt="sig4"))
+        values.update(cramerV=num(assoc["cramerV"]), phi=num(assoc.get("phi")))
 
     # ---------- trend ----------
     if want_trend and t.shape[1] == 2 and t.shape[0] >= 3:
@@ -304,3 +317,25 @@ def run(data, params):
     tabs.append({"title": "Data analyzed", "columns": head, "rows": summary})
     values["single"] = [{"i": 0, "p": values.get("p")}]
     return {"tabs": tabs, "values": values}
+
+
+def _run_mcnemar(t, rlabels, clabels, level):
+    """McNemar's test for paired yes/no results (0.22)."""
+    m = mcnemar(t, level)
+    lvl = f"{level * 100:g}% CI"
+    rows = [
+        row("McNemar's test", section=True),
+        row("Discordant pairs", f"{int(m['b'])} ({rlabels[0]} then {clabels[1]}) and {int(m['c'])} ({rlabels[1]} then {clabels[0]})", fmt="text"),
+        row("Chi-square (with continuity correction), df", {"chi": num(m.get("chi2cc")), "df": 1}, fmt="chidf"),
+        row("P value (chi-square)", num(m.get("pChi")), fmt="p"),
+        row("P value (exact binomial)", num(m.get("pExact")), fmt="p"),
+        row("P value summary", p_summary(m["p"]), fmt="text"),
+        row("P value reported", "Exact (fewer than 25 discordant pairs)" if m["discordant"] < 25 else "Chi-square", fmt="text"),
+        row("Statistically significant (P < 0.05)?", "Yes" if m["p"] < 0.05 else "No", fmt="text"),
+        row_cells("Effect size", ["Value", lvl], ["text", "text"]) | {"section": True},
+        row_cells("Odds ratio of discordant pairs", [num(m.get("ratio")), {"low": num(m.get("lo")), "high": num(m.get("hi"))}], ["sig4", "ci"]),
+        row_cells("Difference in proportions", [num(m.get("diff")), {"low": num(m.get("diffLo")), "high": num(m.get("diffHi"))}], ["sig4", "ci"]),
+        row("Layout", "Rows: the first result. Columns: the second result, for the same subjects.", fmt="text"),
+    ]
+    values = {"test": "mcnemar", "p": num(m["p"]), "pExact": num(m.get("pExact")), "chi2": num(m.get("chi2cc")), "ratio": num(m.get("ratio")), "single": [{"i": 0, "p": num(m["p"])}]}
+    return {"tabs": [{"title": "McNemar's test", "columns": ["", ""], "rows": rows}], "values": values}

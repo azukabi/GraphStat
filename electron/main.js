@@ -202,6 +202,7 @@ async function buildMenu() {
         { type: 'separator' },
         item('Save', 'file.save', 'CmdOrCtrl+S'),
         item('Save As…', 'file.saveAs', 'CmdOrCtrl+Shift+S'),
+        item('Project Versions…', 'file.versions'),
         item('Save as Template…', 'file.saveTemplate'),
         { type: 'separator' },
         item('Import Data (CSV, Excel, SPSS, Stata, SAS, Prism)…', 'file.import', 'CmdOrCtrl+I'),
@@ -357,6 +358,8 @@ async function buildMenu() {
             item('Reshape: Wide and Long…', 'data.tool:reshape'),
             item('Merge Two Tables…', 'data.tool:merge'),
             item('Plate Reader Layout…', 'data.plate'),
+            item('Paste with Preview…', 'data.pasteSpecial', 'CmdOrCtrl+Shift+V'),
+            item('Cleaning Steps…', 'data.clean'),
           ],
         },
         { type: 'separator' },
@@ -832,9 +835,70 @@ ipcMain.on('app:set-title', (e, title) => {
 
 ipcMain.handle('app:info', () => ({ version: app.getVersion(), platform: process.platform }));
 
+// ---------- command line export (0.22) ----------
+// "Graph stat" --export project.gstat --out folder [--format csv,png,svg,pdf] [--dpi 300]
+function cliArgs(argv) {
+  const i = argv.indexOf('--export');
+  if (i < 0) return null;
+  const get = (flag, d) => {
+    const k = argv.indexOf(flag);
+    return k >= 0 && argv[k + 1] && !argv[k + 1].startsWith('--') ? argv[k + 1] : d;
+  };
+  const file = argv[i + 1];
+  const out = get('--out', file ? path.join(path.dirname(file), path.basename(file, path.extname(file)) + ' export') : '');
+  const formats = String(get('--format', 'csv,png'))
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => ['csv', 'png', 'svg', 'pdf', 'tif', 'jpg'].includes(s));
+  return { file: file ? path.resolve(file) : '', out: out ? path.resolve(out) : '', formats: formats.length ? formats : ['csv'], dpi: Number(get('--dpi', '300')) || 300 };
+}
+
+const cli = cliArgs(process.argv);
+
+function runCli() {
+  const log = (s) => process.stdout.write(s + '\n');
+  if (!cli.file || !OPENABLE.test(cli.file)) {
+    log('Usage: graph-stat --export project.gstat [--out folder] [--format csv,png,svg,pdf,tif,jpg] [--dpi 300]');
+    app.exit(2);
+    return;
+  }
+  const written = [];
+  ipcMain.handle('cli:write', async (_e, name, bytes) => {
+    const safe = String(name).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 180);
+    await fs.mkdir(cli.out, { recursive: true });
+    const p = path.join(cli.out, safe);
+    await fs.writeFile(p, Buffer.from(bytes));
+    written.push(p);
+    log(`wrote ${p}`);
+    return p;
+  });
+  ipcMain.on('cli:done', (_e, msg) => {
+    if (msg) log(msg);
+    log(`${written.length} file${written.length === 1 ? '' : 's'} written.`);
+    app.exit(msg && msg.startsWith('Error') ? 1 : 0);
+  });
+  const win = new BrowserWindow({
+    show: false,
+    width: 1400,
+    height: 900,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  win.loadURL(`${SCHEME}://${HOST}/index.html`);
+  win.webContents.once('did-finish-load', () => win.webContents.send('cli:export', { file: cli.file, formats: cli.formats, dpi: cli.dpi }));
+  setTimeout(() => {
+    log('Error: timed out after 5 minutes.');
+    app.exit(1);
+  }, 300000);
+}
+
 // ---------- app ----------
-const gotLock = app.requestSingleInstanceLock();
-if (!gotLock) {
+const gotLock = cli ? true : app.requestSingleInstanceLock();
+if (cli) {
+  app.whenReady().then(() => {
+    serveApp();
+    runCli();
+  });
+} else if (!gotLock) {
   app.quit();
 } else {
   app.on('second-instance', (_e, argv) => {

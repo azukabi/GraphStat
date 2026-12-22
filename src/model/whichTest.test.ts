@@ -19,7 +19,7 @@ describe('which-test guide', () => {
     for (const goal of ['compare', 'relate', 'predict', 'survival', 'counts', 'agree', 'explore'] as const)
       for (const groups of ['one', 'two', 'more'] as const)
         for (const normal of ['yes', 'no'] as const)
-          for (const extra of [{}, { paired: true }, { factors: 2 as const }, { nested: true }, { shape: 'line' as const }, { shape: 'curve' as const }, { repeated: true }, { outcome: 'count' as const }, { agreeKind: 'raters' as const }, { agreeKind: 'items' as const }, { bayes: true }])
+          for (const extra of [{}, { paired: true }, { paired: true, factors: 2 as const }, { factors: 2 as const }, { nested: true }, { shape: 'line' as const }, { shape: 'curve' as const }, { repeated: true }, { outcome: 'count' as const }, { agreeKind: 'raters' as const }, { agreeKind: 'items' as const }, { bayes: true }])
             goals.push({ goal, groups, normal, ...extra });
     for (const a of goals)
       for (const s of suggestTests(a)) {

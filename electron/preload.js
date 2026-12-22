@@ -50,6 +50,13 @@ contextBridge.exposeInMainWorld('gs', {
     ipcRenderer.on('file:open-path', h);
     return () => ipcRenderer.removeListener('file:open-path', h);
   },
+  cliWrite: (name, bytes) => ipcRenderer.invoke('cli:write', name, bytes),
+  cliDone: (msg) => ipcRenderer.send('cli:done', msg),
+  onCliExport: (fn) => {
+    const h = (_e, job) => fn(job);
+    ipcRenderer.on('cli:export', h);
+    return () => ipcRenderer.removeListener('cli:export', h);
+  },
   onRequestClose: (fn) => {
     const h = () => fn();
     ipcRenderer.on('app:request-close', h);

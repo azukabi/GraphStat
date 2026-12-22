@@ -4,6 +4,7 @@ import { DataToolsDialog } from './dialogs/DataTools';
 import { openDialog, sheetKind, useStore } from '../model/store';
 import { SheetNotes } from './SheetNotes';
 import { startLinks } from '../file/links';
+import { startCli } from '../file/cli';
 import { Navigator, TableSheet, ResultsSheet, GraphSheet } from './Views';
 import { Ribbon } from './Ribbon';
 import { ImportDialog } from './dialogs/ImportDialog';
@@ -21,6 +22,7 @@ import { InfoSheet } from './InfoSheet';
 import { ColorSchemeDialog, DefineSchemeDialog, FormatPointDialog, FormatTablePointsDialog, ExportDialog, FormatAxesDialog, FormatGraphDialog, GraphTypeDialog, NewGraphDialog, PairwiseDialog } from './dialogs/GraphDialogs';
 import { runCommand, guardUnsaved } from '../actions';
 import { CommandPalette, CvdBanner, CvdFilters, PlateDialog, WhichTestDialog } from './dialogs/Stage21';
+import { CleaningDialog, PasteDialog, VersionsDialog } from './dialogs/Stage22';
 import { discardRecovery, openPath, recover, recoverable, save, startAutosave } from '../file/io';
 
 function Welcome() {
@@ -143,6 +145,12 @@ function DialogHost() {
       return <WhichTestDialog />;
     case 'palette':
       return <CommandPalette />;
+    case 'pasteSpecial':
+      return <PasteDialog />;
+    case 'cleaning':
+      return <CleaningDialog tableId={d.tableId} />;
+    case 'versions':
+      return <VersionsDialog />;
   }
 }
 
@@ -196,6 +204,7 @@ export function App() {
   useEffect(() => {
     startAutosave();
     const offLinks = startLinks();
+    const offCli = startCli();
     const offMenu = window.gs.onMenu((cmd) => runCommand(cmd));
     const offOpen = window.gs.onOpenPath(async (p) => {
       if (await guardUnsaved()) openPath(p);
@@ -209,6 +218,7 @@ export function App() {
       window.gs.closeNow();
     });
     return () => {
+      offCli?.();
       offMenu();
       offLinks();
       offOpen();

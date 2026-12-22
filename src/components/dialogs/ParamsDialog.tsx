@@ -14,6 +14,7 @@ import { STAGE18_FORMS } from './Stage18Forms';
 import { STAGE19_FORMS } from './Stage19Forms';
 import { STAGE20_FORMS } from './Stage20Forms';
 import { STAGE21_FORMS } from './Stage21Forms';
+import { STAGE22_FORMS } from './Stage22Forms';
 
 type Params = Record<string, unknown>;
 type Setter = (patch: Params) => void;
@@ -159,7 +160,7 @@ export function ParamsDialog({ analysisId, draft }: { analysisId?: Id; draft?: {
       break;
     default: {
       const F = STAGE10_FORMS[type];
-      const G = STAGE11_FORMS[type] ?? STAGE17_FORMS[type] ?? STAGE18_FORMS[type] ?? STAGE19_FORMS[type] ?? STAGE20_FORMS[type] ?? STAGE21_FORMS[type];
+      const G = STAGE11_FORMS[type] ?? STAGE17_FORMS[type] ?? STAGE18_FORMS[type] ?? STAGE19_FORMS[type] ?? STAGE20_FORMS[type] ?? STAGE21_FORMS[type] ?? STAGE22_FORMS[type];
       const levels: Record<string, string[]> = {};
       for (const id of dsIds) {
         const ds = table?.dataSets.find((d) => d.id === id);
@@ -685,6 +686,11 @@ function NonlinForm({ params, set, names }: FormProps) {
               ) : (
                 <>
                   <div className="equation">{model.equation}</div>
+                  {['logAgonist4', 'logAgonist3', 'logInhibitor4', 'logInhibitor3'].includes(key) && (
+                    <Field label={`Also report ${key.startsWith('logInhibitor') ? 'IC' : 'EC'} values (percent, separated by commas)`}>
+                      <input className="inp ec-list" value={String(params.ecList ?? '')} placeholder="e.g. 10, 20, 80, 90" onChange={(e) => set({ ecList: e.target.value })} />
+                    </Field>
+                  )}
                   {key === 'logAgonistF' && (
                     <Field label="F (percent of the maximal response)">
                       <NumberInput className="ec-f" value={Number(params.ecF ?? 80)} min={1} max={99} onChange={(v) => v !== null && v > 0 && v < 100 && set({ ecF: v })} />
@@ -887,6 +893,9 @@ function ContingencyForm({ params, set, names, rows }: FormProps & { rows: strin
             </Radio>
             <Radio checked={test === 'chi2yates'} onChange={() => set({ test: 'chi2yates' })} disabled={!is2x2}>
               Chi-square test with Yates' continuity correction
+            </Radio>
+            <Radio checked={test === 'mcnemar'} onChange={() => set({ test: 'mcnemar' })} disabled={!is2x2}>
+              <span className="mcnemar-opt">McNemar's test: the same subjects measured twice (rows = first result, columns = second result)</span>
             </Radio>
             <Check checked={!!params.trend} onChange={(v) => set({ trend: v })}>
               Chi-square test for trend (rows in a natural order, two columns)

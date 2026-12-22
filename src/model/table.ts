@@ -491,6 +491,25 @@ export const XY_SAMPLES: { id: string; label: string; description: string; build
       ),
   },
   {
+    id: 'xySchild',
+    label: 'Antagonist: agonist curves at three antagonist doses',
+    description: 'Agonist response without antagonist and with 10 nM, 100 nM and 1 µM of a competitive antagonist, in duplicate. X is log(molar concentration). Try Schild analysis.',
+    build: () =>
+      makeXYTable(
+        'Antagonist shift',
+        'raw',
+        2,
+        [-10, -9.5, -9, -8.5, -8, -7.5, -7, -6.5, -6, -5.5, -5, -4.5, -4],
+        [
+          { title: 'No antagonist', values: [[0.6, 1.3, 1.7, 5.9, 18.8, 30.6, 66.3, 89.2, 94.7, 97.0, 100.8, 102.9, 105.4], [6.3, 8.3, 3.9, 5.3, 10.9, 31.7, 63.0, 86.5, 92.3, 100.8, 99.4, 98.3, 98.1]] },
+          { title: '10 nM', values: [[9.1, 4.5, 2.1, 2.7, 12.2, 14.3, 38.8, 68.8, 80.9, 99.2, 98.3, 96.9, 98.5], [5.4, 5.0, 5.4, 3.2, 10.8, 19.5, 40.4, 67.7, 91.5, 101.1, 100.6, 101.9, 101.4]] },
+          { title: '100 nM', values: [[5.4, 6.2, -0.2, 3.3, 5.7, 0.3, 5.7, 24.4, 42.0, 72.2, 91.6, 96.0, 97.0], [2.7, 2.9, 2.6, 4.6, 8.5, 6.4, 13.4, 22.3, 46.8, 74.9, 89.9, 98.2, 99.9]] },
+          { title: '1 µM', values: [[1.2, 5.9, 5.4, 4.9, 2.6, -2.5, 8.1, 5.5, 4.1, 22.8, 44.1, 76.0, 90.8], [6.8, 4.6, 4.7, 4.4, 7.1, 0.9, 7.4, 7.4, 8.2, 21.1, 44.7, 74.5, 93.4]] },
+        ],
+        'log[Agonist], M',
+      ),
+  },
+  {
     id: 'xyDecay',
     label: 'Drug clearance over time, in duplicate',
     description: 'Plasma concentration after one dose. Try nonlinear regression with one phase decay.',
@@ -625,6 +644,16 @@ export const CONTINGENCY_SAMPLES: { id: string; label: string; description: stri
       makeContingencyTable('Solvent exposure', ['Exposed', 'Not exposed'], [
         { title: 'Cases', counts: [42, 58] },
         { title: 'Controls', counts: [21, 79] },
+      ]),
+  },
+  {
+    id: 'ctPaired',
+    label: 'Paired: the same 80 students before and after a course',
+    description: 'Whether each student passed a skills check before the course (rows) and after it (columns). Try McNemar\'s test.',
+    build: () =>
+      makeContingencyTable('Before and after', ['Passed before', 'Failed before'], [
+        { title: 'Passed after', counts: [31, 17] },
+        { title: 'Failed after', counts: [4, 28] },
       ]),
   },
   {

@@ -20,6 +20,7 @@ import { graphBrackets } from '../graph/stars';
 import { Y_FORMAT_LABELS } from '../model/table';
 import { DataGrid } from './DataGrid';
 import { addTableToGraph, exportResultsXlsx, graphResultTable, runCommand } from '../actions';
+import { analysisName } from '../model/analyses';
 
 // ---------------- navigator ----------------
 /** Move a sheet to the place of another in the project's order (drag in the navigator, 0.20). */
@@ -363,6 +364,25 @@ export function ResultsSheet({ id }: { id: Id }) {
                 <li key={i} className={`chk chk-${c.level}`}>
                   <span className="chk-mark">{c.level === 'ok' ? '✓' : c.level === 'warn' ? '!' : 'i'}</span>
                   {c.text}
+                  {c.fix && (
+                    <button
+                      className="btn small chk-fix"
+                      onClick={() => {
+                        const f = c.fix!;
+                        if (f.cmd) return runCommand(f.cmd);
+                        edit(f.label, (p) => {
+                          const an = p.analyses[analysis.id];
+                          if (!an) return;
+                          const before = table ? analysisName(an.type, table, an.params) : '';
+                          an.params = { ...an.params, ...f.params };
+                          if (table && before && an.name.startsWith(before)) an.name = analysisName(an.type, table, an.params) + an.name.slice(before.length);
+                        });
+                        showToast(`${f.label.replace(/^Use /, 'Now using ')}.`);
+                      }}
+                    >
+                      {c.fix.label}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

@@ -1,8 +1,8 @@
-## What's new in 0.21
+## What's new in 0.22
 
-- **Bayesian t test and ANOVA**, **robust regression**, **restricted mean survival time**, **repeated-measures correlation**.
-- **qPCR fold change (ΔΔCt)** and **plate reader layouts** (96 and 384 wells).
-- **Which Test?** guide, **command search** (Ctrl+K) and a **colour-blind check** for graphs.
+- **McNemar's test**, **Cramér's V and Phi**, **Scheirer-Ray-Hare**, **Schild analysis (pA2)**, the **operational model** and **EC10 to EC90** values; power for correlation and McNemar.
+- **Figure pages at journal sizes** with panel letters, **effect sizes beside stars**, and checks with one-click fixes.
+- **Paste with preview**, saved **cleaning steps**, **project versions**, methods applied to several tables, and **command-line export** (`--export file.gstat --out folder`).
 
 ## Which file do I download?
 

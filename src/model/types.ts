@@ -50,6 +50,7 @@ export type AnalysisType = 'descriptive' | 'ttest.unpaired' | 'ttest' | 'onesamp
   | 'meta' | 'glm' | 'rocCompare' | 'cmprisk'
   | 'lmm' | 'gee' | 'finegray' | 'quantreg' | 'passingBablok' | 'mice'
   | 'bayesT' | 'bayesAnova' | 'robustReg' | 'rmst' | 'rmcorr' | 'qpcr'
+  | 'srh' | 'schild'
   // the combined summary of one analysis run on several tables (0.16)
   | 'batchSummary';
 
@@ -365,6 +366,8 @@ export interface StarOptions {
   distance?: number; // px between data and bracket
   hidden?: string[]; // "i:j" comparisons turned off on the Comparisons on Graph tab
   decimals?: number | null;
+  /** Effect size written after the stars or P value (0.22): Cohen's d, or the difference between means. */
+  effect?: 'none' | 'd' | 'diff';
 }
 
 /** One thing placed on a layout page, in px (96 per inch) from the page's top left. */
@@ -397,6 +400,14 @@ export interface Layout {
   labelSize?: number;
   /** Page background. */
   background?: string;
+  /** Paper (0.22): a printed page, or a figure as wide as one or two journal columns. */
+  paper?: 'letter' | 'a4' | 'col1' | 'col15' | 'col2';
+  /** Height of a column-width figure, in mm. */
+  heightMm?: number;
+  /** How the panel letters look (0.22). */
+  letterStyle?: 'upper' | 'lower' | 'paren' | 'upperParen';
+  /** Resolution used when the page is exported as a picture. */
+  dpi?: number;
 }
 
 /** An info sheet: notes and named constants kept with the project (0.13). */
@@ -420,6 +431,15 @@ export interface Project {
   /** Notes on any sheet, by sheet id (0.14). */
   notes?: Record<Id, string>;
   order: Id[]; // Navigator order of every sheet
+  /** Named snapshots of the whole project, kept inside the file (0.22). data = the project as JSON, without versions. */
+  versions?: ProjectVersion[];
+}
+
+export interface ProjectVersion {
+  id: Id;
+  name: string;
+  at: number;
+  data: string;
 }
 
 export type SheetKind = 'table' | 'analysis' | 'graph' | 'layout' | 'info';

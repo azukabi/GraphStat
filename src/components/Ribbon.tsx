@@ -626,6 +626,8 @@ export function Ribbon() {
             { label: 'Reshape: Wide and Long…', cmd: 'data.tool:reshape' },
             { label: 'Merge Two Tables…', cmd: 'data.tool:merge' },
             { label: 'Plate Reader Layout…', cmd: 'data.plate' },
+            { label: 'Paste with Preview…', cmd: 'data.pasteSpecial' },
+            { label: 'Cleaning Steps…', cmd: 'data.clean' },
             { sep: true },
             { head: true, label: 'Quick transform to a new table' },
             ...QUICK_OPS.map((q) => ({ label: q.label, cmd: `table.quick:${q.op}` })),

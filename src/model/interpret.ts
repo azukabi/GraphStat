@@ -220,8 +220,34 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('r runs from -1 to 1: near 0 means no linear relationship, near ±1 a tight one. The P value tests whether r differs from 0. Correlation does not show cause.');
       break;
     case 'contingency':
+      if (values.test === 'mcnemar') {
+        out.push(verdict(p, alpha, 'the proportion of positive results changed between the two measurements', 'the data do not show a change between the two measurements'));
+        out.push("McNemar's test only uses the pairs whose two results differ.");
+        break;
+      }
       out.push(verdict(p, alpha, 'the outcome is associated with the group', 'the data do not show an association between group and outcome'));
+      if (n(values.cramerV) !== null) {
+        const v = n(values.cramerV)!;
+        out.push(`Cramér's V = ${v.toFixed(2)}: a ${v < 0.1 ? 'negligible' : v < 0.3 ? 'weak' : v < 0.5 ? 'moderate' : 'strong'} association (0 = none, 1 = complete).`);
+      }
       break;
+    case 'srh': {
+      const v = values as Record<string, { p?: number }>;
+      const pi = n(v.inter?.p);
+      if (pi !== null) out.push(pi < alpha ? `The interaction is significant (${P(pi)}): the effect of one factor depends on the other.` : `The interaction is not significant (${P(pi)}).`);
+      const pr = n(v.row?.p);
+      const pc = n(v.col?.p);
+      if (pr !== null) out.push(`Row factor: ${P(pr)}. Column factor (data sets): ${pc !== null ? P(pc) : 'not tested'}.`);
+      out.push('This test uses ranks, so it is not thrown off by skewed values or outliers, but it has less power than ANOVA when the values are Gaussian.');
+      break;
+    }
+    case 'schild': {
+      const s = n(values.slope);
+      const pa2 = n(values.pA2);
+      if (pa2 !== null) out.push(`pA2 = ${pa2.toFixed(2)}: the antagonist concentration that doubles the agonist EC50 is 10^-${pa2.toFixed(2)} M.`);
+      if (s !== null) out.push(Math.abs(s - 1) < 0.2 ? 'The Schild slope is close to 1, as expected for a competitive antagonist; then pA2 estimates pKB.' : 'The Schild slope is far from 1, so the antagonism may not be simple and competitive; treat pA2 as descriptive.');
+      break;
+    }
     case 'survival':
       out.push(verdict(n(values.logrankP), alpha, 'the survival curves differ', 'the data do not show that the survival curves differ'));
       out.push('The hazard ratio compares the rate of events; 1 means no difference.');

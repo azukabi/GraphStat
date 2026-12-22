@@ -56,6 +56,7 @@ export function suggestTests(a: Answers): Suggestion[] {
           normal === 'no'
             ? S('art', 'Aligned rank transform ANOVA', 'grouped', 'Two factors, values far from bell-shaped: ART tests main effects and the interaction on ranks.')
             : S('anova2', 'Two-way ANOVA', 'grouped', `Two factors and their interaction${a.paired ? ', with repeated measures' : ''}.`),
+          ...(normal === 'no' ? [S('srh', 'Scheirer-Ray-Hare test', 'grouped', 'A simpler rank-based two-way test; less powerful than ART.')] : []),
           S('multit', 'Multiple t tests, one per row', 'grouped', 'When you only want to compare the two groups at each row, with a false discovery rate.'),
         ];
       }
@@ -98,6 +99,7 @@ export function suggestTests(a: Answers): Suggestion[] {
         S('cox', 'Cox proportional hazards regression', 'multivar', 'Hazard ratios adjusted for several predictors.'),
       ];
     case 'counts':
+      if (a.paired) return [S('contingency', "McNemar's test", 'contingency', 'The same subjects classified twice (before and after, or two tests): choose McNemar in the test options. Rows are the first result, columns the second.')];
       return [S('contingency', "Chi-square or Fisher's exact test", 'contingency', 'Counts of subjects in each group and outcome; gives relative risk or odds ratio for 2×2 tables.')];
     case 'agree':
       if (a.agreeKind === 'raters') return [S('kappa', "Cohen's kappa", 'contingency', 'Two raters sorting the same subjects into categories.'), S('icc', 'Intraclass correlation (ICC)', 'column', 'Raters giving measured scores.')];

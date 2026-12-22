@@ -146,6 +146,7 @@ export function WhichTestDialog() {
             )}
           </>
         )}
+        {a.goal === 'counts' && <Field label="The same subjects classified twice (before and after)?">{yesNo(a.paired, (paired) => set({ paired }))}</Field>}
         {a.goal === 'predict' && (
           <Field label="The outcome is">
             <Pick value={a.outcome ?? 'measure'} onChange={(outcome) => set({ outcome })} options={[['measure', 'A measurement'], ['yesno', 'Yes or no'], ['count', 'A count']]} />

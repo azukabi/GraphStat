@@ -331,6 +331,9 @@ export function runCommand(cmd: string) {
   if (cmd === 'view.palette') return openDialog({ kind: 'palette' });
   if (cmd === 'analyze.whichTest') return openDialog({ kind: 'whichTest' });
   if (cmd === 'data.plate') return openDialog({ kind: 'plate' });
+  if (cmd === 'data.pasteSpecial') return openDialog({ kind: 'pasteSpecial' });
+  if (cmd === 'data.clean') return openDialog({ kind: 'cleaning', tableId });
+  if (cmd === 'file.versions') return openDialog({ kind: 'versions' });
   if (cmd.startsWith('view.cvd:')) {
     const mode = cmd.slice('view.cvd:'.length) as 'none' | 'deutan' | 'protan' | 'tritan' | 'gray';
     useStore.setState({ cvd: mode });

@@ -307,6 +307,32 @@ _add(Model(
 ))
 
 
+# 0.22: the operational model of agonism (Black and Leff, 1983), transducer slope 1, X = log agonist.
+# Em is the system maximum: fix it (Constrain tab) from a full agonist, or KA and tau cannot both be found.
+def _op_f(x, p):
+    a = _pow10(x)
+    tau, ka = _pow10(p["LogTau"]), _pow10(p["LogKA"])
+    return p["Basal"] + (p["Em"] - p["Basal"]) * tau * a / (ka + a * (1 + tau))
+
+
+def _op_guess(x, y):
+    g = _g_sigmoid(x, y)
+    return {"Basal": g["Bottom"], "Em": g["Top"] * 1.25 if g["Top"] > 0 else g["Top"] + abs(g["Top"] - g["Bottom"]) * 0.25,
+            "LogKA": g["x50"] + 0.6, "LogTau": 0.6}
+
+
+_add(Model(
+    "operational", "Operational model of agonism (log dose; fix Em)",
+    ["Basal", "Em", "LogKA", "LogTau"],
+    _op_f,
+    _op_guess,
+    derived=[("KA", lambda p: 10 ** p["LogKA"], "LogKA", True), ("Tau", lambda p: 10 ** p["LogTau"], "LogTau", True),
+             ("LogEC50", lambda p: p["LogKA"] - math.log10(1 + 10 ** p["LogTau"]), None, None),
+             ("Emax (observed)", lambda p: p["Basal"] + (p["Em"] - p["Basal"]) * 10 ** p["LogTau"] / (1 + 10 ** p["LogTau"]), None, None)],
+    equation="Y=Basal + (Em-Basal)*Tau*10^X/(KA + 10^X*(1+Tau)); KA=10^LogKA; Tau=10^LogTau",
+))
+
+
 # ---------------------------------------------------------------------------
 
 
@@ -478,7 +504,39 @@ def get_model(key, params, which="equation"):
         return _ecf_model(params.get("ecF"))
     if key not in MODELS:
         raise ValueError(f"Unknown model: {key}")
-    return MODELS[key]
+    m = MODELS[key]
+    ecs = _ec_list(params.get("ecList"))
+    if ecs and key in ("logAgonist4", "logAgonist3", "logInhibitor4", "logInhibitor3"):
+        name = "LogEC50" if "Agonist" in key else "LogIC50"
+        lab = "EC" if "Agonist" in key else "IC"
+        extra = []
+        for F in ecs:
+            # Agonists: F% of the way up from Bottom. Inhibitors: F% inhibition, so (100-F)% of the way up.
+            shift = math.log10(F / (100 - F)) if "Agonist" in key else math.log10((100 - F) / F)
+            if key.endswith("3"):
+                hill = (lambda p: 1.0) if "Agonist" in key else (lambda p: -1.0)
+            else:
+                hill = (lambda p: p["HillSlope"])
+            # Response F% of the way from Bottom to Top: log X = logEC50 + log10(F/(100-F))/HillSlope.
+            extra.append((f"{lab}{F:g}", (lambda s_, h_: (lambda p: 10 ** (p[name] + s_ / h_(p)) if h_(p) else math.nan))(shift, hill), None, None))
+        m = Model(m.key, m.label, m.params, m.f, m.guess, positive=m.positive, derived=list(m.derived) + extra, log_x=m.log_x, equation=m.equation)
+    return m
+
+
+def _ec_list(raw):
+    if raw in (None, ""):
+        return []
+    out = []
+    for v in str(raw).replace(";", ",").split(","):
+        v = v.strip().lstrip("ECIec")
+        if not v:
+            continue
+        F = float(v)
+        if not 0 < F < 100:
+            raise ValueError("Each EC value must be between 0 and 100 (for example 10, 20, 80, 90).")
+        if F != 50:
+            out.append(F)
+    return out
 
 
 class _GlobalFree:

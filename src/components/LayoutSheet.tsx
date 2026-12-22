@@ -6,11 +6,10 @@ import { graphTable } from '../model/table';
 import { newId } from '../model/ids';
 import { graphSvg, exportSvg, type ExportFormat } from '../graph/export';
 import { withConstants } from '../graph/liveResults';
-import { GRID_CHOICES, gridBoxes, layoutSvg, pageSize } from '../graph/layout';
+import { GRID_CHOICES, PAPERS, gridBoxes, isFigure, labelSize, layoutSvg, pageSize, panelLetter } from '../graph/layout';
 
 const SNAP = 8;
 const snap = (v: number) => Math.round(v / SNAP) * SNAP;
-const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 type Drag = { id: string; mode: 'move' | 'resize'; sx: number; sy: number; orig: LayoutItem; cur: LayoutItem };
 
@@ -19,6 +18,23 @@ function changeLayout(id: Id, label: string, fn: (l: Layout) => void) {
     const l = p.layouts?.[id];
     if (l) fn(l as Layout);
   });
+}
+
+/** Smallest font size in each graph's own SVG (px) and the graph's size, to check text on small figures (0.22). */
+const FONT_INFO = new Map<string, { min: number; w: number; h: number }>();
+
+/** The smallest text on the page in points, once graphs are scaled into their boxes. */
+export function smallestTextPt(layout: Layout): number | null {
+  let min: number | null = null;
+  for (const it of layout.items) {
+    if (it.kind !== 'graph' || !it.graphId) continue;
+    const f = FONT_INFO.get(it.graphId);
+    if (!f) continue;
+    const k = Math.min(it.w / f.w, it.h / f.h);
+    const pt = (f.min * k * 72) / 96;
+    min = min === null ? pt : Math.min(min, pt);
+  }
+  return min;
 }
 
 /** Graph pictures are made once per change of the project or results, not on every drag frame. */
@@ -36,6 +52,8 @@ function useGraphPictures(layout: Layout) {
         continue;
       }
       const { svg, width, height } = graphSvg(g, t);
+      const sizes = [...svg.matchAll(/font-size="([\d.]+)"/g)].map((m) => Number(m[1])).filter((v) => v > 0);
+      FONT_INFO.set(it.graphId, { min: sizes.length ? Math.min(...sizes) : 12, w: width, h: height });
       out[it.graphId] = svg.replace(/width="[\d.]+" height="[\d.]+"( viewBox="[^"]*")?/, `width="100%" height="100%" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet"`);
     }
     return out;
@@ -124,7 +142,10 @@ export function LayoutSheet({ id }: { id: Id }) {
   const addGraph = (graphId: Id, at?: { x: number; y: number }) => {
     const g = graphs[graphId];
     if (!g) return;
-    const box = at ? { x: snap(at.x - 160), y: snap(at.y - 120), w: 320, h: 240 } : (() => {
+    const page = pageSize(layout);
+    const bw = Math.min(320, Math.round(page.w / 2));
+    const bh = Math.round((bw * 3) / 4);
+    const box = at ? { x: Math.max(0, snap(at.x - bw / 2)), y: Math.max(0, snap(at.y - bh / 2)), w: bw, h: bh } : (() => {
       const free = gridBoxes(layout, 2, 2)[layout.items.filter((x) => x.kind === 'graph').length % 4];
       return free;
     })();
@@ -174,11 +195,50 @@ export function LayoutSheet({ id }: { id: Id }) {
         <h2>{layout.name}</h2>
         <label>
           Page{' '}
+          <select
+            className="inp sm layout-paper"
+            value={layout.paper ?? 'letter'}
+            onChange={(e) => changeLayout(id, 'Page size', (l) => {
+              l.paper = e.target.value as NonNullable<Layout['paper']>;
+              if (isFigure(l)) {
+                // Keep the panels' arrangement, scaled into the new page.
+                const before = { w: 0, h: 0 };
+                for (const it of l.items) (before.w = Math.max(before.w, it.x + it.w)), (before.h = Math.max(before.h, it.y + it.h));
+                const { w, h } = pageSize(l);
+                const k = before.w > 0 ? Math.min((w - 12) / before.w, (h - 12) / before.h, 1) : 1;
+                if (k < 1) for (const it of l.items) Object.assign(it, { x: Math.round(it.x * k), y: Math.round(it.y * k), w: Math.round(it.w * k), h: Math.round(it.h * k) });
+              }
+            })}
+          >
+            {Object.entries(PAPERS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {isFigure(layout) ? (
+          <label>
+            Height (mm){' '}
+            <input
+              className="inp sm layout-height"
+              style={{ width: 56 }}
+              type="number"
+              min={20}
+              max={240}
+              value={layout.heightMm ?? PAPERS[layout.paper!].h}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                if (v >= 20 && v <= 240) changeLayout(id, 'Figure height', (l) => (l.heightMm = v));
+              }}
+            />
+          </label>
+        ) : (
           <select className="inp sm layout-orient" value={layout.orientation} onChange={(e) => changeLayout(id, 'Page orientation', (l) => (l.orientation = e.target.value as Layout['orientation']))}>
             <option value="portrait">Portrait</option>
             <option value="landscape">Landscape</option>
           </select>
-        </label>
+        )}
         <select className="inp sm layout-arrange" value="" onChange={(e) => arrange(e.target.value)} title="Place the graphs in a grid; empty boxes take graphs not yet on the page">
           <option value="">Arrange graphs…</option>
           {GRID_CHOICES.map((c) => (
@@ -198,7 +258,8 @@ export function LayoutSheet({ id }: { id: Id }) {
         <button
           className="btn small layout-text"
           onClick={() => {
-            const item: LayoutItem = { id: newId(), kind: 'text', x: 48, y: 16, w: 320, h: 32, text: 'Figure 1', fontSize: 16, bold: true };
+            const fig = isFigure(layout);
+            const item: LayoutItem = { id: newId(), kind: 'text', x: fig ? 6 : 48, y: fig ? 4 : 16, w: Math.min(320, pageSize(layout).w - 12), h: fig ? 20 : 32, text: 'Figure 1', fontSize: fig ? 10 : 16, bold: true };
             changeLayout(id, 'Add text to layout', (l) => l.items.push(item));
             setSel(item.id);
             setEditing(item.id);
@@ -230,15 +291,41 @@ export function LayoutSheet({ id }: { id: Id }) {
             changeLayout(id, 'Panel letters', (l) => {
               const gs = l.items.filter((x) => x.kind === 'graph');
               const on = gs.some((x) => !x.label);
-              [...gs].sort((a, b) => (Math.abs(a.y - b.y) > 20 ? a.y - b.y : a.x - b.x)).forEach((x, i) => (x.label = on ? LETTERS[i % 26] : undefined));
+              [...gs].sort((a, b) => (Math.abs(a.y - b.y) > 20 ? a.y - b.y : a.x - b.x)).forEach((x, i) => (x.label = on ? panelLetter(l, i) : undefined));
             })
           }
         >
           A B C
         </button>
+        <select
+          className="inp sm layout-letter-style"
+          value={layout.letterStyle ?? 'upper'}
+          title="How panel letters look"
+          onChange={(e) =>
+            changeLayout(id, 'Panel letter style', (l) => {
+              l.letterStyle = e.target.value as Layout['letterStyle'];
+              const gs = l.items.filter((x) => x.kind === 'graph' && x.label);
+              [...gs].sort((a, b) => (Math.abs(a.y - b.y) > 20 ? a.y - b.y : a.x - b.x)).forEach((x, i) => (x.label = panelLetter(l, i)));
+            })
+          }
+        >
+          <option value="upper">A B C</option>
+          <option value="lower">a b c</option>
+          <option value="paren">(a) (b)</option>
+          <option value="upperParen">(A) (B)</option>
+        </select>
+        {(() => {
+          const pt = smallestTextPt(layout);
+          if (pt === null) return null;
+          return (
+            <span className={`layout-textsize ${pt < 6 ? 'warn-text' : 'muted'}`} title="Journals usually ask for text of at least 6 to 7 pt in the printed figure">
+              Smallest text {pt.toFixed(1)} pt{pt < 6 ? ': too small to read in print. Make the graph boxes bigger or the graph fonts larger.' : ''}
+            </span>
+          );
+        })()}
         <span style={{ flex: 1 }} />
         <select className="inp sm" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} title="Zoom (screen only)">
-          {[0.5, 0.75, 1].map((z) => (
+          {[0.5, 0.75, 1, 1.5, 2].map((z) => (
             <option key={z} value={z}>
               {z * 100}%
             </option>
@@ -251,7 +338,16 @@ export function LayoutSheet({ id }: { id: Id }) {
             </option>
           ))}
         </select>
-        <button className="btn small layout-export" onClick={() => void exportLayout(id, fmt).catch((e) => showToast(`Export failed: ${e}`, 'error'))}>
+        {fmt !== 'svg' && fmt !== 'pdf' && (
+          <select className="inp sm layout-dpi" value={layout.dpi ?? 600} title="Resolution of the exported picture" onChange={(e) => changeLayout(id, 'Export resolution', (l) => (l.dpi = Number(e.target.value)))}>
+            {[300, 600, 1200].map((d) => (
+              <option key={d} value={d}>
+                {d} dpi
+              </option>
+            ))}
+          </select>
+        )}
+        <button className="btn small layout-export" onClick={() => void exportLayout(id, fmt, layout.dpi ?? 600).catch((e) => showToast(`Export failed: ${e}`, 'error'))}>
           Export Page…
         </button>
         <button className="btn small" onClick={() => printLayout(id)}>
@@ -342,7 +438,7 @@ export function LayoutSheet({ id }: { id: Id }) {
                 >
                   {it.kind === 'graph' && <div className="layout-graph" dangerouslySetInnerHTML={{ __html: pics[it.graphId ?? ''] || '<div class="muted">Graph not found</div>' }} />}
                   {it.kind === 'graph' && it.label && (
-                    <span className="layout-letter" style={{ fontSize: layout.labelSize ?? 18 }}>
+                    <span className="layout-letter" style={{ fontSize: labelSize(layout) }}>
                       {it.label}
                     </span>
                   )}

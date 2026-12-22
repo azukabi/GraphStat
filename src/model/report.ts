@@ -93,6 +93,12 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'passingBablok':
       s.push('The two methods were compared by Passing-Bablok regression (Passing and Bablok, 1983), with confidence intervals for the slope and intercept from the ranks of the pairwise slopes and linearity checked with the cusum test.');
       break;
+    case 'srh':
+      s.push('A Scheirer-Ray-Hare test (two-way ANOVA on ranks; Scheirer, Ray and Hare, 1976) was used.');
+      break;
+    case 'schild':
+      s.push('Agonist concentration-response curves were fitted with a shared bottom, top and Hill slope; dose ratios were analysed by Schild regression of log(DR − 1) on log[antagonist] (Arunlakshana and Schild, 1959).');
+      break;
     case 'bayesT':
       s.push(`A Bayesian t test (${String(p.test ?? 'unpaired') === 'paired' ? 'paired' : String(p.test) === 'oneSample' ? 'one-sample' : 'independent groups'}) was computed with a Cauchy prior of scale ${Number(p.prior ?? 0.7071).toPrecision(3)} on the standardized effect size (JZS Bayes factor; Rouder et al., 2009).`);
       break;
@@ -153,6 +159,10 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
       s.push(`Curves were fitted by nonlinear least-squares regression (model: ${String(p.model ?? 'dose-response')}), with ${pct(p.ciLevel)} ${p.ciMethod === 'asymptotic' ? 'asymptotic' : 'profile likelihood'} confidence intervals for the parameters.`);
       break;
     case 'contingency':
+      if (p.test === 'mcnemar') {
+        s.push("Paired proportions were compared with McNemar's test (exact binomial P value when there were fewer than 25 discordant pairs).");
+        break;
+      }
       s.push(`Proportions were compared with ${p.test === 'chi2' ? 'a chi-square test' : p.test === 'fisher' ? "Fisher's exact test" : "Fisher's exact test (2×2 tables) or a chi-square test (larger tables)"} (${tails(p.tails)}).`);
       break;
     case 'survival':
@@ -201,6 +211,8 @@ function excludedCount(table: DataTable, ids: string[]): number {
 export interface Check {
   level: 'ok' | 'warn' | 'info';
   text: string;
+  /** A one-click change of this analysis that avoids the problem (0.22). */
+  fix?: { label: string; params?: Record<string, unknown>; cmd?: string };
 }
 
 const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
@@ -259,8 +271,26 @@ export function analysisChecklist(a: Analysis, table: DataTable | undefined): Ch
     else out.push({ level: 'ok', text: `Every group has at least 5 values (smallest n = ${Math.min(...groups.map((g) => g.v.length))}).` });
     if (PARAMETRIC(a)) {
       const skewed = groups.filter((g) => g.v.length >= 8 && Math.abs(skew(g.v)) > 1);
-      if (skewed.length)
-        out.push({ level: 'warn', text: `Skewed data: ${skewed.map((g) => `${g.title} (skewness ${skew(g.v).toFixed(2)})`).join(', ')}. This test assumes Gaussian data (or residuals). Consider a log transform, a nonparametric test, a permutation test or bootstrap intervals.` });
+      if (skewed.length) {
+        const t = String(a.params.test ?? '');
+        const fix =
+          a.type === 'ttest'
+            ? t === 'paired'
+              ? { label: 'Use the Wilcoxon matched-pairs test', params: { test: 'wilcoxon' } }
+              : t === 'unpaired' || t === 'welch' || t === ''
+                ? { label: 'Use the Mann-Whitney test', params: { test: 'mannWhitney' } }
+                : undefined
+            : a.type === 'anova1'
+              ? ['ordinary', 'welch', 'brownForsythe', ''].includes(t)
+                ? { label: 'Use the Kruskal-Wallis test', params: { test: 'kruskal' } }
+                : t === 'rm'
+                  ? { label: 'Use the Friedman test', params: { test: 'friedman' } }
+                  : undefined
+              : a.type === 'anova2'
+                ? { label: 'Run the aligned rank transform ANOVA', cmd: 'analyze.pick:art' }
+                : undefined;
+        out.push({ level: 'warn', text: `Skewed data: ${skewed.map((g) => `${g.title} (skewness ${skew(g.v).toFixed(2)})`).join(', ')}. This test assumes Gaussian data (or residuals). Consider a log transform, a nonparametric test, a permutation test or bootstrap intervals.`, fix });
+      }
       else out.push({ level: 'ok', text: 'No group is strongly skewed (|skewness| below 1 where n ≥ 8). Run Normality and Lognormality Tests for a formal check.' });
       const pos = groups.filter((g) => g.v.length >= 2);
       if (pos.length >= 2) {
@@ -268,7 +298,11 @@ export function analysisChecklist(a: Analysis, table: DataTable | undefined): Ch
         const ratio = sds.length >= 2 ? Math.max(...sds) / Math.min(...sds) : 1;
         const equalAssumed = (a.type === 'ttest' && a.params.test === 'unpaired') || (a.type === 'anova1' && (a.params.test ?? 'ordinary') === 'ordinary') || (a.type === 'anova2' && !['stacked', 'rows'].includes(String(a.params.matching)));
         if (ratio > 2 && equalAssumed)
-          out.push({ level: 'warn', text: `Unequal spread: the largest SD is ${ratio.toFixed(1)} times the smallest. This test assumes equal SDs; ${a.type === 'ttest' ? "Welch's t test" : a.type === 'anova1' ? 'Welch or Brown-Forsythe ANOVA' : 'a transform of the data'} does not.` });
+          out.push({
+            level: 'warn',
+            text: `Unequal spread: the largest SD is ${ratio.toFixed(1)} times the smallest. This test assumes equal SDs; ${a.type === 'ttest' ? "Welch's t test" : a.type === 'anova1' ? 'Welch or Brown-Forsythe ANOVA' : 'a transform of the data'} does not.`,
+            fix: a.type === 'ttest' ? { label: "Use Welch's t test", params: { test: 'welch' } } : a.type === 'anova1' ? { label: 'Use Welch ANOVA', params: { test: 'welch' } } : undefined,
+          });
         else if (equalAssumed) out.push({ level: 'ok', text: `The SDs are similar (largest/smallest = ${ratio.toFixed(1)}).` });
       }
     }
@@ -303,7 +337,7 @@ export function analysisChecklist(a: Analysis, table: DataTable | undefined): Ch
       else out.push({ level: 'ok', text: 'Every expected count is at least 5, so the chi-square approximation is good.' });
     }
   }
-  if (a.type === 'survival') out.push({ level: 'info', text: 'The log-rank test and the hazard ratio assume proportional hazards: curves that cross suggest this does not hold.' });
+  if (a.type === 'survival') out.push({ level: 'info', text: 'The log-rank test and the hazard ratio assume proportional hazards: curves that cross suggest this does not hold. Restricted mean survival time does not need that assumption.', fix: { label: 'Run restricted mean survival time', cmd: 'analyze.pick:rmst' } });
   if (a.type === 'bootstrap' && groups.some((g) => g.v.length < 15)) out.push({ level: 'warn', text: 'Bootstrap intervals are too narrow with fewer than about 15 values per group.' });
   if (!out.length) out.push({ level: 'info', text: 'No automatic checks apply to this analysis. Look at a graph of the data before relying on the results.' });
   return out;

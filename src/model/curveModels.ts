@@ -183,4 +183,11 @@ export const CURVE_MODELS: CurveModel[] = [
     equation: "Y=B0 + B1*X + B2*X^2 + B3*X^3 + B4*X^4",
     group: "Polynomial",
   },
+  {
+    key: "operational",
+    label: "Operational model of agonism (log dose; fix Em)",
+    params: ["Basal",  "Em",  "LogKA",  "LogTau"],
+    equation: "Y=Basal + (Em-Basal)*Tau*10^X/(KA + 10^X*(1+Tau)); KA=10^LogKA; Tau=10^LogTau",
+    group: "Dose-response",
+  },
 ];

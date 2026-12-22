@@ -9,6 +9,9 @@ declare global {
       shortcutsSet(map: Record<string, string>): Promise<{ cmd: string; label: string; builtIn: string; current: string }[]>;
       recentList(): Promise<{ path: string; name: string; folder: string; mtime: number }[]>;
       importPick(): Promise<{ name: string; path?: string; bytes: Uint8Array } | null>;
+      cliWrite(name: string, bytes: Uint8Array): Promise<string>;
+      cliDone?(msg: string): void;
+      onCliExport?(fn: (job: { file: string; formats: string[]; dpi: number }) => void): () => void;
       linkRead(path: string): Promise<{ name: string; bytes: Uint8Array; mtime: number }>;
       linkWatch(paths: string[]): Promise<boolean>;
       onLinkChanged(fn: (path: string) => void): () => void;

@@ -334,6 +334,10 @@ export function LibraryDialog({ kind, tableId }: { kind: 'template' | 'method'; 
     });
   useEffect(load, [kind]);
   const table = useStore((s) => (tableId ? s.project.tables[tableId] : undefined));
+  const allTables = useStore((s) => s.project.tables);
+  // 0.22: apply one saved method to several tables of the same kind at once.
+  const [others, setOthers] = useState<Set<string>>(new Set());
+  const sameKind = table ? Object.values(allTables).filter((t) => t.id !== table.id && t.kind === table.kind) : [];
   const ok = async () => {
     if (!pick) return;
     try {
@@ -354,8 +358,15 @@ export function LibraryDialog({ kind, tableId }: { kind: 'template' | 'method'; 
           showToast(`This method was made for a ${m.tableKind} table, and ${table.name} is a ${table.kind} table.`, 'error');
           return;
         }
-        const r = applyMethod(m, tableId);
-        showToast(`Applied "${pick}": ${r.analyses} analys${r.analyses === 1 ? 'is' : 'es'} and ${r.graphs} graph${r.graphs === 1 ? '' : 's'}.`);
+        const targets = [tableId, ...sameKind.filter((t) => others.has(t.id)).map((t) => t.id)];
+        let na = 0;
+        let ng = 0;
+        for (const id of targets) {
+          const r = applyMethod(m, id);
+          na += r.analyses;
+          ng += r.graphs;
+        }
+        showToast(`Applied "${pick}"${targets.length > 1 ? ` to ${targets.length} tables` : ''}: ${na} analys${na === 1 ? 'is' : 'es'} and ${ng} graph${ng === 1 ? '' : 's'}.`);
       }
       closeDialog();
     } catch (e) {
@@ -388,6 +399,29 @@ export function LibraryDialog({ kind, tableId }: { kind: 'template' | 'method'; 
             </option>
           ))}
         </select>
+      )}
+      {kind === 'method' && sameKind.length > 0 && (
+        <div className="method-others">
+          <div className="side-head">Also apply to</div>
+          {sameKind.map((t) => (
+            <label key={t.id} className="check-row">
+              <input
+                type="checkbox"
+                className="method-other"
+                checked={others.has(t.id)}
+                onChange={(e) =>
+                  setOthers((s) => {
+                    const n = new Set(s);
+                    if (e.target.checked) n.add(t.id);
+                    else n.delete(t.id);
+                    return n;
+                  })
+                }
+              />{' '}
+              {t.name}
+            </label>
+          ))}
+        </div>
       )}
     </Modal>
   );

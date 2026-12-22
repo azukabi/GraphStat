@@ -1,6 +1,7 @@
 import type { Analysis, DataTable, Graph, Project, StarOptions } from '../model/types';
 import type { ResultState } from '../model/store';
-import { pValue } from '../model/format';
+import { pValue, sig4 } from '../model/format';
+import { columnValues } from '../model/table';
 import type { Bracket } from './ColumnGraph';
 
 export function starText(p: number): string {
@@ -18,6 +19,24 @@ export function bracketLabel(opt: StarOptions, p: number): string {
   const d = opt.decimals;
   if (p < 0.0001 && (d === null || d === undefined)) return pre === '' ? '<0.0001' : `${pre.replace('=', '').trimEnd()}<0.0001`;
   return pre + (d === null || d === undefined ? pValue(p) : p.toFixed(d));
+}
+
+/** Effect size of two data sets of a column table: Cohen's d (pooled SD) or the difference between means (0.22). */
+export function effectText(table: DataTable, idA: string, idB: string, kind: StarOptions['effect']): string {
+  if (!kind || kind === 'none') return '';
+  const a = table.dataSets.find((d) => d.id === idA);
+  const b = table.dataSets.find((d) => d.id === idB);
+  if (!a || !b) return '';
+  const x = columnValues(a);
+  const y = columnValues(b);
+  if (x.length < 2 || y.length < 2) return '';
+  const mean = (v: number[]) => v.reduce((s, t) => s + t, 0) / v.length;
+  const ss = (v: number[], m: number) => v.reduce((s, t) => s + (t - m) ** 2, 0);
+  const mx = mean(x);
+  const my = mean(y);
+  if (kind === 'diff') return `Δ = ${sig4(my - mx)}`;
+  const sp = Math.sqrt((ss(x, mx) + ss(y, my)) / (x.length + y.length - 2));
+  return sp > 0 ? `d = ${Math.abs((my - mx) / sp).toFixed(2)}` : '';
 }
 
 /** Every comparison an analysis made, labelled with the data set titles. */
@@ -62,7 +81,8 @@ export function graphBrackets(project: Project, results: Record<string, ResultSt
     const da = ids[c.i];
     const db = ids[c.j];
     if (!da || !db) continue;
-    out.push({ a: da, b: db, label: bracketLabel(opt, c.p) });
+    const eff = table.kind === 'column' ? effectText(table, da, db, opt.effect) : '';
+    out.push({ a: da, b: db, label: eff ? `${bracketLabel(opt, c.p)}  ${eff}` : bracketLabel(opt, c.p) });
   }
   return out;
 }

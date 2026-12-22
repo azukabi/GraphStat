@@ -68,6 +68,22 @@ def _power_logrank(n, hr, pevent, alpha, tails):
     return float(stats.norm.cdf(abs(math.log(hr)) * math.sqrt(d / 4) - z))
 
 
+def _power_corr(n, r, alpha, tails):
+    # Fisher z: z(r) * sqrt(n - 3) against the normal critical value.
+    if n < 4:
+        return 0.0
+    z = stats.norm.ppf(1 - alpha / (2 if tails == 2 else 1))
+    return float(stats.norm.cdf(abs(math.atanh(r)) * math.sqrt(n - 3) - z))
+
+
+def _power_mcnemar(n, p10, p01, alpha, tails):
+    # Connor (1987): n pairs, discordant proportions p10 and p01.
+    pd_, d = p10 + p01, abs(p10 - p01)
+    z = stats.norm.ppf(1 - alpha / (2 if tails == 2 else 1))
+    den = math.sqrt(max(1e-300, pd_ - d * d))
+    return float(stats.norm.cdf((d * math.sqrt(n) - z * math.sqrt(pd_)) / den))
+
+
 def _solve_n(power_fn, target):
     lo, hi = 2, 4
     while power_fn(hi) < target:
@@ -91,7 +107,8 @@ def run(data, params):
     if not 0 < alpha < 1:
         raise ValueError("Alpha must be between 0 and 1.")
     rows = [row("Design", {"ttest2": "Unpaired t test", "paired": "Paired t test", "anova1": "One-way ANOVA",
-                           "prop2": "Compare two proportions", "logrank": "Survival (logrank test)"}[design], fmt="text"),
+                           "prop2": "Compare two proportions", "logrank": "Survival (logrank test)",
+                           "corr": "Correlation (Pearson r)", "mcnemar": "Paired proportions (McNemar)"}[design], fmt="text"),
             row("Alpha", f"{alpha:g}", fmt="text")]
     if design in ("ttest2", "paired"):
         delta, sd = _f(params, "delta"), _f(params, "sd")
@@ -129,6 +146,21 @@ def run(data, params):
         rows += [row("Tails", "Two" if tails == 2 else "One", fmt="text"),
                  row("Hazard ratio", num(hr), fmt="sig4"), row("Fraction with an event", num(pev), fmt="sig4")]
         unit = "per group"
+    elif design == "corr":
+        r = _f(params, "r")
+        if not 0 < abs(r) < 1:
+            raise ValueError("Enter a correlation between -1 and 1, other than 0.")
+        pf = lambda n: _power_corr(n, r, alpha, tails)
+        rows += [row("Tails", "Two" if tails == 2 else "One", fmt="text"), row("Correlation to detect (r)", num(r), fmt="sig4")]
+        unit = "subjects"
+    elif design == "mcnemar":
+        p10, p01 = _f(params, "p10"), _f(params, "p01")
+        if not (0 <= p10 < 1 and 0 <= p01 < 1) or p10 == p01 or p10 + p01 > 1:
+            raise ValueError("Enter two different proportions of discordant pairs (0 to 1, adding up to at most 1).")
+        pf = lambda n: _power_mcnemar(n, p10, p01, alpha, tails)
+        rows += [row("Tails", "Two" if tails == 2 else "One", fmt="text"),
+                 row("Pairs positive then negative", num(p10), fmt="sig4"), row("Pairs negative then positive", num(p01), fmt="sig4")]
+        unit = "pairs"
     else:
         raise ValueError(f"Unknown design: {design}")
 

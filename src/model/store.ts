@@ -58,6 +58,9 @@ export type Dialog =
   | { kind: 'plate' }
   | { kind: 'whichTest' }
   | { kind: 'palette' }
+  | { kind: 'pasteSpecial' }
+  | { kind: 'cleaning'; tableId: Id | null }
+  | { kind: 'versions' }
   | null;
 
 /** The Draw and Write tools: select moves and edits objects, the others add one. */

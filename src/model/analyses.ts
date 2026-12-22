@@ -487,6 +487,18 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { imputations: 20, seed: 1, ciLevel: 0.95 },
   },
   {
+    type: 'srh', label: 'Scheirer-Ray-Hare test (nonparametric two-way)', group: 'Two factors (grouped)',
+    description: 'A rank-based two-way ANOVA: both factors and their interaction, without assuming Gaussian values. Simpler and less powerful than the aligned rank transform.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['grouped'],
+    defaults: { alpha: 0.05 },
+  },
+  {
+    type: 'schild', label: 'Schild analysis (antagonist pA2)', group: 'Curves and relationships (XY)',
+    description: 'Agonist dose-response curves without and with several concentrations of an antagonist (X = log agonist). Finds the dose ratios, the Schild slope and pA2.',
+    minSets: 3, maxSets: 999, rawOnly: false, tables: ['xy'],
+    defaults: { concs: '', unit: 'm', ciLevel: 0.95 },
+  },
+  {
     type: 'bayesT', label: 'Bayesian t test (Bayes factor)', group: 'Compare groups (column)',
     description: 'How strongly do the data favour a difference, or no difference? A Bayes factor for two groups, paired data or one group against a value, with the classical t test beside it.',
     minSets: 1, maxSets: 2, rawOnly: true, tables: ['column'],
@@ -711,6 +723,10 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Multiple imputation regression of ${table.name}`;
     case 'passingBablok':
       return `Passing-Bablok of ${table.name}`;
+    case 'srh':
+      return `Scheirer-Ray-Hare of ${table.name}`;
+    case 'schild':
+      return `Schild analysis of ${table.name}`;
     case 'bayesT':
       return `Bayesian t test of ${table.name}`;
     case 'bayesAnova':
@@ -872,6 +888,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Curve fitting (nonlinear regression)', type: 'nonlin' },
       { label: 'Linear regression', type: 'linreg' },
       { label: 'Robust linear regression', type: 'robustReg' },
+      { label: 'Schild analysis (antagonist pA2)', type: 'schild' },
       { label: 'Logistic regression (one X)', type: 'logistic' },
       { label: 'Spline or LOWESS fit', type: 'spline' },
       { label: 'Smooth, derivative or integral', type: 'smooth' },
@@ -910,7 +927,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
   {
     label: 'Two factors (grouped)',
     kind: 'grouped',
-    items: [{ label: 'Two-way ANOVA', type: 'anova2' }, { label: 'Aligned rank transform ANOVA (nonparametric)', type: 'art' }, { label: 'Three-way ANOVA', type: 'anova3' }, { label: 'Statistics for each row', type: 'rowStats' }, { label: 'Multiple t tests, one per row', type: 'multit' }],
+    items: [{ label: 'Two-way ANOVA', type: 'anova2' }, { label: 'Aligned rank transform ANOVA (nonparametric)', type: 'art' }, { label: 'Scheirer-Ray-Hare test (nonparametric)', type: 'srh' }, { label: 'Three-way ANOVA', type: 'anova3' }, { label: 'Statistics for each row', type: 'rowStats' }, { label: 'Multiple t tests, one per row', type: 'multit' }],
   },
   {
     label: 'Counts and proportions',

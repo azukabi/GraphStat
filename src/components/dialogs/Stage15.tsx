@@ -8,18 +8,20 @@ import { runOnce } from '../../stats/engine';
 import { SpecChart, type SpecChartData } from '../../graph/ResultCharts';
 import { Sel } from './controls';
 
-type Design = 'ttest2' | 'paired' | 'anova1' | 'prop2' | 'logrank';
+type Design = 'ttest2' | 'paired' | 'anova1' | 'prop2' | 'logrank' | 'corr' | 'mcnemar';
 const DESIGNS: { id: Design; label: string }[] = [
   { id: 'ttest2', label: 'Unpaired t test (two groups)' },
   { id: 'paired', label: 'Paired t test' },
   { id: 'anova1', label: 'One-way ANOVA' },
   { id: 'prop2', label: 'Compare two proportions' },
   { id: 'logrank', label: 'Survival: logrank test' },
+  { id: 'corr', label: 'Correlation (Pearson r)' },
+  { id: 'mcnemar', label: 'Paired proportions (McNemar)' },
 ];
 
 /** Power and sample size calculator (Analyze menu). */
 export function PowerDialog() {
-  const [p, setP] = useState<Record<string, string | number>>({ design: 'ttest2', find: 'n', alpha: 0.05, tails: 2, power: 0.8, n: 20, delta: 5, sd: 10, means: '10, 12, 15', p1: 0.2, p2: 0.35, hr: 0.5, pevent: 0.6 });
+  const [p, setP] = useState<Record<string, string | number>>({ design: 'ttest2', find: 'n', alpha: 0.05, tails: 2, power: 0.8, n: 20, delta: 5, sd: 10, means: '10, 12, 15', p1: 0.2, p2: 0.35, hr: 0.5, pevent: 0.6, r: 0.3, p10: 0.2, p01: 0.08 });
   const [res, setRes] = useState<AnalysisResult | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const set = (patch: Record<string, string | number>) => setP((q) => ({ ...q, ...patch }));
@@ -61,7 +63,7 @@ export function PowerDialog() {
           <label className="radio-row">
             <input type="radio" name="pfind" className="pw-find-power" checked={p.find === 'power'} onChange={() => set({ find: 'power' })} /> Power for a given sample size
           </label>
-          {p.find === 'n' ? num('power', 'Desired power (0 to 1)') : num('n', d === 'paired' ? 'Number of pairs' : 'Subjects per group')}
+          {p.find === 'n' ? num('power', 'Desired power (0 to 1)') : num('n', d === 'paired' || d === 'mcnemar' ? 'Number of pairs' : d === 'corr' ? 'Number of subjects' : 'Subjects per group')}
           {num('alpha', 'Alpha')}
           {d !== 'anova1' && (
             <Field label="Tails">
@@ -85,6 +87,13 @@ export function PowerDialog() {
             <>
               {num('p1', 'Proportion in group 1 (0 to 1)')}
               {num('p2', 'Proportion in group 2 (0 to 1)')}
+            </>
+          )}
+          {d === 'corr' && num('r', 'Correlation to detect (r)')}
+          {d === 'mcnemar' && (
+            <>
+              {num('p10', 'Fraction of pairs positive, then negative')}
+              {num('p01', 'Fraction of pairs negative, then positive')}
             </>
           )}
           {d === 'logrank' && (
