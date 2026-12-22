@@ -76,6 +76,8 @@ export type ColumnGraphType =
   | 'heatmap' | 'forest'
   // 0.23
   | 'ridgeline' | 'venn' | 'upset'
+  // 0.24
+  | 'slope' | 'radar'
   // XY family
   | 'xy' | 'xyLine' | 'xyLineOnly' | 'xySpikes' | 'xyArea'
   // survival family
@@ -288,7 +290,7 @@ export interface Graph {
   /** Waterfall graphs (0.18): dashed reference lines at these Y values (such as 20 and -30). */
   waterfallLines?: number[];
   /** Heat map graphs (0.20): colour map, value labels and optional scaling of each row or column to z scores. */
-  heat?: { map?: string; values?: boolean; scale?: 'none' | 'row' | 'column'; cell?: number };
+  heat?: { map?: string; values?: boolean; scale?: 'none' | 'row' | 'column'; cell?: number; cluster?: 'none' | 'rows' | 'columns' | 'both' };
   /** Forest plot graphs (0.20) from a multiple variables table: the label, estimate and limit columns (data set positions). */
   forest?: { label: number | null; est: number; lo: number; hi: number; log?: boolean; ref?: number };
   /** 5 for graphs made by version 0.5 or later. */

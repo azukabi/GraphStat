@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { DataTable, Graph } from '../model/types';
 import { isExcluded, summaryCell } from '../model/table';
+import { placeLabels, type LabelReq } from './labelPlace';
 import { tQuantile } from '../stats/describe';
 import { defaultAxis, formatFor } from './defaults';
 import { symbolPath, type GraphEvents } from './ColumnGraph';
@@ -178,6 +179,9 @@ export function XYGraph({ graph, table, events, fits = [] }: { graph: Graph; tab
   };
 
   const marks: ReactNode[] = [];
+  // Point labels are placed together after every data set is drawn, so they avoid each other (0.24).
+  const labelReqs: LabelReq[] = [];
+  const allPts: { x: number; y: number; r: number }[] = [];
   sets.forEach((s) => {
     const f = s.f;
     const parts: ReactNode[] = [];
@@ -268,15 +272,11 @@ export function XYGraph({ graph, table, events, fits = [] }: { graph: Graph; tab
         parts.push(<path key={`p${k}`} className="gs-point" d={symbolPath(pf.symbolShape, px(p.x), py(p.y), pf.symbolSize)} {...(pf === f ? paint : symbolPaint(pf))} onContextMenu={ev && p.row !== undefined ? ctxPt(s.id, p.row) : undefined} />);
       });
     }
+    pts.forEach((p) => allPts.push({ x: px(p.x), y: py(p.y), r: f.symbolSize / 2 + 1 }));
     if (f.labelPoints)
-      pts.forEach((p, k) => {
+      pts.forEach((p) => {
         const t = p.row !== undefined ? table.rowTitles[p.row] : null;
-        if (t)
-          parts.push(
-            <text key={`lb${k}`} x={px(p.x) + f.symbolSize / 2 + 3} y={py(p.y) - 3} fontSize={10} fill="#333">
-              {t}
-            </text>,
-          );
+        if (t) labelReqs.push({ x: px(p.x), y: py(p.y), text: String(t), r: f.symbolSize / 2 + 1 });
       });
     marks.push(
       <g key={s.id} className="xy-set" onClick={clickDs(s.id)} onContextMenu={ctxDs(s.id)} style={ev ? { cursor: 'pointer' } : undefined} opacity={sel && sel !== s.id ? 0.45 : 1}>
@@ -285,6 +285,19 @@ export function XYGraph({ graph, table, events, fits = [] }: { graph: Graph; tab
     );
   });
 
+  if (labelReqs.length)
+    marks.push(
+      <g key="point-labels" className="point-labels">
+        {placeLabels(labelReqs, { width: W, height: H }, { points: allPts, max: 200 }).map((l, i) => (
+          <g key={i}>
+            {l.leader && <line x1={l.leader.x1} y1={l.leader.y1} x2={l.leader.x2} y2={l.leader.y2} stroke="#9aa4b2" strokeWidth={0.7} />}
+            <text x={l.x} y={l.y} fontSize={10} fill="#333" textAnchor={l.anchor}>
+              {l.text}
+            </text>
+          </g>
+        ))}
+      </g>,
+    );
   const curveMarks = curves.map((c, k) => {
     const f = g.formats[c.dataSetId] ?? formatFor(k, g.colorScheme);
     const pts: string[] = [];

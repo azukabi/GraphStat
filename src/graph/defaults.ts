@@ -262,6 +262,8 @@ export interface GraphTab {
   plot: 'center' | 'centerError' | 'whiskers' | 'violin' | 'floating' | 'xy' | 'heat' | 'none';
 }
 
+const RADAR_GROUPED_TAB: GraphTab = { id: 'radar', label: 'Radar', plot: 'center', types: [{ id: 'radar', label: 'Radar chart (each data set a shape, each row a spoke)', rawOnly: false }] };
+
 /** Graph types by family and tab, as shown in Change Graph Type. */
 export const GRAPH_CATALOG: Record<GraphFamily, { label: string; tabs: GraphTab[] }> = {
   column: {
@@ -276,6 +278,7 @@ export const GRAPH_CATALOG: Record<GraphFamily, { label: string; tabs: GraphTab[
           { id: 'scatterBar', label: 'Scatter dot plot with bar', rawOnly: true },
           { id: 'aligned', label: 'Aligned dot plot', rawOnly: true },
           { id: 'beforeAfter', label: 'Before-after', rawOnly: true },
+          { id: 'slope', label: 'Slope chart (each change coloured up or down, mean in bold)', rawOnly: true },
           { id: 'stackedDots', label: 'Stacked dot plot', rawOnly: true },
         ],
       },
@@ -360,6 +363,7 @@ export const GRAPH_CATALOG: Record<GraphFamily, { label: string; tabs: GraphTab[
       },
       { id: 'heat', label: 'Heat Map', plot: 'heat', types: [{ id: 'heatmap', label: 'Heat map', rawOnly: false }] },
       { id: 'box', label: 'Box and violin', plot: 'whiskers', types: [{ id: 'groupedBox', label: 'Box and whiskers', rawOnly: true }] },
+      RADAR_GROUPED_TAB,
     ],
   },
   contingency: {
@@ -442,12 +446,13 @@ export const PANELS_TAB: GraphTab = { id: 'panels', label: 'Panels', plot: 'none
 export const HEAT_TAB: GraphTab = { id: 'heat', label: 'Heat Map', plot: 'heat', types: [{ id: 'heatmap', label: 'Heat map', rawOnly: false }] };
 export const FOREST_TAB: GraphTab = { id: 'forest', label: 'Forest', plot: 'none', types: [{ id: 'forest', label: 'Forest plot', rawOnly: true }] };
 export const SETS_TAB: GraphTab = { id: 'sets', label: 'Sets', plot: 'none', types: [{ id: 'venn', label: 'Venn diagram (2 or 3 sets)', rawOnly: true }, { id: 'upset', label: 'UpSet plot (any number of sets)', rawOnly: true }] };
+export const RADAR_TAB: GraphTab = { id: 'radar', label: 'Radar', plot: 'none', types: [{ id: 'radar', label: 'Radar chart (each row a shape, each column a spoke)', rawOnly: true }] };
 export const MATRIX_TAB: GraphTab = { id: 'matrix', label: 'Scatterplot matrix', plot: 'none', types: [{ id: 'scatterMatrix', label: 'Scatterplot matrix', rawOnly: true }] };
 
 /** The Change Graph Type tabs for a table. */
 export function catalogFor(table: DataTable): { label: string; tabs: GraphTab[] } {
   const cat = GRAPH_CATALOG[familyOf(table)];
-  return table.kind === 'multivar' ? { label: 'Multiple variables', tabs: [...cat.tabs, BUBBLE_TAB, MATRIX_TAB, PANELS_TAB, HEAT_TAB, FOREST_TAB, SETS_TAB] } : cat;
+  return table.kind === 'multivar' ? { label: 'Multiple variables', tabs: [...cat.tabs, BUBBLE_TAB, MATRIX_TAB, PANELS_TAB, HEAT_TAB, FOREST_TAB, SETS_TAB, RADAR_TAB] } : cat;
 }
 
 export function tabOfType(family: GraphFamily, type: Graph['type']): GraphTab {
@@ -456,6 +461,7 @@ export function tabOfType(family: GraphFamily, type: Graph['type']): GraphTab {
   if (type === 'panels') return PANELS_TAB;
   if (type === 'forest') return FOREST_TAB;
   if (type === 'venn' || type === 'upset') return SETS_TAB;
+  if (type === 'radar') return family === 'grouped' ? RADAR_GROUPED_TAB : RADAR_TAB;
   if (type === 'heatmap' && family !== 'grouped' && family !== 'contingency') return HEAT_TAB;
   const tabs = GRAPH_CATALOG[family].tabs;
   return tabs.find((t) => t.types.some((x) => x.id === type)) ?? tabs[0];
@@ -472,6 +478,7 @@ export function typeLabel(type: Graph['type']): string {
   if (type === 'forest') return 'Forest plot';
   if (type === 'venn') return 'Venn diagram';
   if (type === 'upset') return 'UpSet plot';
+  if (type === 'radar') return 'Radar chart';
   for (const f of Object.values(GRAPH_CATALOG)) for (const t of f.tabs) for (const x of t.types) if (x.id === type) return x.label;
   return type;
 }

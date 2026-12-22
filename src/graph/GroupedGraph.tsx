@@ -1,3 +1,4 @@
+import { dendroSegments, hclust } from './hclust';
 import type { ReactNode } from 'react';
 import type { DataTable, Graph } from '../model/types';
 import { isExcluded, summaryRows, trimRowCount } from '../model/table';
@@ -326,8 +327,11 @@ export function GroupedGraph({ graph, table, events, brackets = [] }: { graph: G
 
 /** Heat map of a grouped table: one cell per row and data set, coloured by its mean (or median). */
 export function HeatMap({ graph: g, table, events }: { graph: Graph; table: DataTable; events?: GraphEvents }) {
-  const { rows, cells } = groupedCells(g, table);
-  const sets = g.dataSetIds.map((id) => ({ id, title: table.dataSets.find((d) => d.id === id)?.title ?? '' }));
+  const base = groupedCells(g, table);
+  const sets0 = g.dataSetIds.map((id) => ({ id, title: table.dataSets.find((d) => d.id === id)?.title ?? '' }));
+  let rows = base.rows;
+  let cells = base.cells;
+  let sets = sets0;
   // Values, optionally scaled to z scores within each row or column (0.20) so rows on different scales compare.
   const raw = cells.map((ln) => ln.map((s) => (s && s.n ? centerOf(g, s) : NaN)));
   const scale = g.heat?.scale ?? 'none';
@@ -343,6 +347,20 @@ export function HeatMap({ graph: g, table, events }: { graph: Graph; table: Data
     const cols = raw[0].map((_, j) => z(raw.map((ln) => ln[j])));
     M = raw.map((ln, i) => ln.map((_, j) => cols[j][i]));
   }
+  // Clustering (0.24): rows and/or columns reordered by average-linkage clustering, with dendrograms.
+  const clus = g.heat?.cluster ?? 'none';
+  const rowTree = (clus === 'rows' || clus === 'both') && M.length > 2 ? hclust(M) : null;
+  const colTree = (clus === 'columns' || clus === 'both') && sets.length > 2 && M.length ? hclust(M[0].map((_, j) => M.map((ln) => ln[j]))) : null;
+  if (rowTree) {
+    rows = rowTree.order.map((i) => rows[i]);
+    cells = rowTree.order.map((i) => cells[i]);
+    M = rowTree.order.map((i) => M[i]);
+  }
+  if (colTree) {
+    sets = colTree.order.map((j) => sets[j]);
+    cells = cells.map((ln) => colTree.order.map((j) => ln[j]));
+    M = M.map((ln) => colTree.order.map((j) => ln[j]));
+  }
   const vals = M.flat().filter(Number.isFinite);
   const amax = vals.length ? Math.max(...vals.map(Math.abs)) : 1;
   const lo = scale !== 'none' ? -amax : g.y.min ?? (vals.length ? Math.min(...vals) : 0);
@@ -353,10 +371,19 @@ export function HeatMap({ graph: g, table, events }: { graph: Graph; table: Data
   const W = sets.length * cw;
   const H = rows.length * ch;
   const fs = g.y.fontSize;
-  const ml = Math.max(...rows.map((r) => r.length * fs * 0.56), 20) + 14;
-  const mt = (g.showTitle && g.title ? g.titleSize * 2.2 : 16) + Math.max(...sets.map((s) => s.title.length * g.x.fontSize * 0.5), 20) * 0.75 + 8;
-  const width = Math.round(ml + W + 90);
-  const height = Math.round(mt + H + 24);
+  const DEN = 56;
+  const labW = Math.max(...rows.map((r) => r.length * fs * 0.56), 20) + 14;
+  const colLab = Math.max(...sets.map((s) => s.title.length * g.x.fontSize * 0.5), 20) * 0.75 + 8;
+  // Row labels sit left of the cells, or right of them when a row tree takes the left side.
+  const ml = rowTree ? DEN + 8 : labW;
+  const mt = (g.showTitle && g.title ? g.titleSize * 2.2 : 16) + (colTree ? DEN + 8 : colLab);
+  const legendX = W + 18 + (rowTree ? labW : 0);
+  const width = Math.round(ml + legendX + 72);
+  const height = Math.round(mt + H + 24 + (colTree ? colLab + 6 : 0));
+  const rowSegs = rowTree ? dendroSegments(rowTree, (k) => k * ch + ch / 2) : [];
+  const colSegs = colTree ? dendroSegments(colTree, (k) => k * cw + cw / 2) : [];
+  const rh = rowTree ? Math.max(1e-9, ...rowTree.merges.map((m) => m.height)) : 1;
+  const chh = colTree ? Math.max(1e-9, ...colTree.merges.map((m) => m.height)) : 1;
   const ann = g.annotations && g.annotations.show !== 'none' ? g.annotations : null;
   const ev = events;
   const fmt = (v: number) => (Math.abs(hi - lo) >= 10 ? v.toFixed(0) : +v.toPrecision(3) + '');
@@ -365,16 +392,36 @@ export function HeatMap({ graph: g, table, events }: { graph: Graph; table: Data
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + W / 2} onTitle={ev ? () => ev.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>
-        {sets.map((s, j) => (
-          <text key={`c${s.id}`} transform={`translate(${j * cw + cw / 2},-6) rotate(-45)`} fontSize={g.x.fontSize} onDoubleClick={() => ev?.onAxis?.('x')}>
-            {s.title}
-          </text>
-        ))}
+        {sets.map((s, j) =>
+          colTree ? (
+            <text key={`c${s.id}`} transform={`translate(${j * cw + cw / 2},${H + 12}) rotate(45)`} fontSize={g.x.fontSize} onDoubleClick={() => ev?.onAxis?.('x')}>
+              {s.title}
+            </text>
+          ) : (
+            <text key={`c${s.id}`} transform={`translate(${j * cw + cw / 2},-6) rotate(-45)`} fontSize={g.x.fontSize} onDoubleClick={() => ev?.onAxis?.('x')}>
+              {s.title}
+            </text>
+          ),
+        )}
         {rows.map((r, i) => (
-          <text key={`r${i}`} x={-6} y={i * ch + ch / 2 + fs * 0.35} textAnchor="end" fontSize={fs} onDoubleClick={() => ev?.onAxis?.('y')}>
+          <text key={`r${i}`} x={rowTree ? W + 6 : -6} y={i * ch + ch / 2 + fs * 0.35} textAnchor={rowTree ? 'start' : 'end'} fontSize={fs} onDoubleClick={() => ev?.onAxis?.('y')}>
             {r}
           </text>
         ))}
+        {rowSegs.length > 0 && (
+          <g className="heat-dendro-rows" fill="none" stroke="#333" strokeWidth={1}>
+            {rowSegs.map((sg, k) => (
+              <polyline key={k} points={sg.pos.map((p, q) => `${-4 - (sg.h[q] / rh) * DEN},${p}`).join(' ')} />
+            ))}
+          </g>
+        )}
+        {colSegs.length > 0 && (
+          <g className="heat-dendro-cols" fill="none" stroke="#333" strokeWidth={1}>
+            {colSegs.map((sg, k) => (
+              <polyline key={k} points={sg.pos.map((p, q) => `${p},${-4 - (sg.h[q] / chh) * DEN}`).join(' ')} />
+            ))}
+          </g>
+        )}
         {cells.map((ln, i) =>
           ln.map((s, j) => {
             const v = M[i][j];
@@ -394,7 +441,7 @@ export function HeatMap({ graph: g, table, events }: { graph: Graph; table: Data
             );
           }),
         )}
-        <g transform={`translate(${W + 18},0)`} className="heat-legend">
+        <g transform={`translate(${legendX},0)`} className="heat-legend">
           {Array.from({ length: 40 }, (_, k) => (
             <rect key={k} x={0} y={(Math.min(H, 160) * k) / 40} width={14} height={Math.min(H, 160) / 40 + 0.5} fill={heatColor(map, 1 - k / 39)} />
           ))}

@@ -1,4 +1,5 @@
 import { scaleLinear } from 'd3-scale';
+import { placeLabels } from './labelPlace';
 import { tickLabel } from '../model/format';
 
 export interface VolcanoPoint {
@@ -55,16 +56,25 @@ export function Volcano({ points, xTitle = 'Difference' }: { points: VolcanoPoin
         </text>
         {pts.map((p, i) => (
           <g key={i}>
-            <circle cx={x(p.diff)} cy={y(-Math.log10(p.p))} r={4} fill={p.disc ? '#c0392b' : '#fff'} stroke={p.disc ? '#c0392b' : '#4a5563'} strokeWidth={1.2}>
+            <circle cx={x(p.diff)} cy={y(-Math.log10(p.p))} r={4} fill={p.disc ? (p.diff < 0 ? '#0057ff' : '#ff1e56') : '#fff'} stroke={p.disc ? (p.diff < 0 ? '#0057ff' : '#ff1e56') : '#9aa4b2'} strokeWidth={1.2}>
               <title>{`${p.row}: difference ${p.diff.toPrecision(4)}, P = ${p.p.toPrecision(3)}`}</title>
             </circle>
-            {p.disc && (
-              <text x={x(p.diff) + 6} y={y(-Math.log10(p.p)) - 5} fontSize={10}>
-                {p.row}
-              </text>
-            )}
           </g>
         ))}
+        <g className="volcano-labels">
+          {placeLabels(
+            pts.filter((p) => p.disc).map((p) => ({ x: x(p.diff), y: y(-Math.log10(p.p)), text: String(p.row), r: 4, priority: -Math.log10(p.p) })),
+            { width: W, height: H },
+            { points: pts.map((p) => ({ x: x(p.diff), y: y(-Math.log10(p.p)), r: 4 })), max: 40 },
+          ).map((l, i) => (
+            <g key={i}>
+              {l.leader && <line x1={l.leader.x1} y1={l.leader.y1} x2={l.leader.x2} y2={l.leader.y2} stroke="#9aa4b2" strokeWidth={0.7} />}
+              <text x={l.x} y={l.y} fontSize={10} textAnchor={l.anchor}>
+                {l.text}
+              </text>
+            </g>
+          ))}
+        </g>
       </g>
     </svg>
   );

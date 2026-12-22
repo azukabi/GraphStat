@@ -344,6 +344,25 @@ export function GraphTypeIcon({ type }: { type: Graph['type'] }) {
           {[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => <circle key={`${r}${c}`} cx={13 + c * 9} cy={23 + r * 5} r={1.8} fill={(c + r) % 2 ? '#d5d7de' : '#0057ff'} />))}
         </svg>
       );
+    case 'slope':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          <line x1={12} x2={12} y1={4} y2={32} stroke="#d5d9df" />
+          <line x1={36} x2={36} y1={4} y2={32} stroke="#d5d9df" />
+          <line x1={12} y1={26} x2={36} y2={10} stroke="#0057ff" strokeWidth={1.4} />
+          <line x1={12} y1={22} x2={36} y2={14} stroke="#0057ff" strokeWidth={1.4} />
+          <line x1={12} y1={12} x2={36} y2={24} stroke="#ff1e56" strokeWidth={1.4} />
+          <line x1={12} y1={20} x2={36} y2={15} stroke="#1b1b3a" strokeWidth={3} />
+        </svg>
+      );
+    case 'radar':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          <polygon points="24,3 39,13 34,31 14,31 9,13" fill="none" stroke="#d5d9df" />
+          <polygon points="24,8 34,14 30,26 17,27 14,15" fill="#0057ff" fillOpacity={0.25} stroke="#0057ff" strokeWidth={1.4} />
+          <polygon points="24,12 37,13 27,23 19,24 11,13" fill="#ff1e56" fillOpacity={0.2} stroke="#ff1e56" strokeWidth={1.4} />
+        </svg>
+      );
     case 'ridgeline':
       return (
         <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>

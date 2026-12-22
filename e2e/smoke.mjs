@@ -2525,5 +2525,47 @@ await step("0.24: Cochran's Q, Mantel-Haenszel, mixed logistic, partial correlat
   await runSample('mvChildren', null, 'r (partial)', null);
   await runSample('mvFish', null, 'Akaike weight', '368-model-comparison');
 });
+await step('0.24: radar and slope charts, clustered heat map graph, volcano labels', async () => {
+  const sample = async (kind, label) => {
+    await menuPick('New sheet', 'New Data Table');
+    await win.locator('.kind', { hasText: kind }).first().click();
+    await win.getByText('Start with sample data').click();
+    await win.getByText(label).click();
+    await win.getByRole('button', { name: 'Create' }).click();
+    await win.locator('.grid-wrap').waitFor();
+  };
+  const pick = async (tab, label) => {
+    await sendCmd('change.graphType');
+    if (await win.locator('.cgt-tab', { hasText: tab }).count()) await win.locator('.cgt-tab', { hasText: tab }).first().click();
+    await win.locator(`.cgt-icon[aria-label^="${label}"]`).first().click();
+    await win.getByRole('button', { name: 'OK', exact: true }).click();
+  };
+  await sample('Grouped', 'Two-way ANOVA: diet and mouse strain');
+  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await pick('Radar', 'Radar chart');
+  await win.locator('.radar-graph .radar-shape').nth(1).waitFor();
+  await shot('369-radar');
+  await sample('Column', 'Three groups: plant height');
+  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await pick('Individual', 'Slope chart');
+  await win.locator('.slope-graph .slope-lines polyline').nth(3).waitFor();
+  await shot('370-slope');
+  await sample('Multiple variables', 'Plant growth: five measured variables');
+  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await pick('Heat Map', 'Heat map');
+  await sendCmd('change.formatGraph');
+  await win.locator('.heat-scale').selectOption('column');
+  await win.locator('.heat-cluster').selectOption('both');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.graph-page .heat-dendro-rows polyline').first().waitFor();
+  await win.locator('.graph-page .heat-dendro-cols polyline').first().waitFor();
+  await shot('371-clustered-heat-graph');
+  await sample('Grouped', 'Multiple t tests: gene expression');
+  await analyze('Multiple t tests');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-tabs .tab', { hasText: 'Volcano plot' }).click();
+  await win.locator('svg.volcano .volcano-labels text').first().waitFor();
+  await shot('372-volcano-labels');
+});
 console.log(errors.length ? 'Page errors:\n' + errors.join('\n') : 'No page errors');
 await app.evaluate(({ app }) => app.exit(0)).catch(() => {});

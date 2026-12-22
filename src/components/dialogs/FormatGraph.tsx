@@ -326,6 +326,19 @@ function HeatAppearance({ draft, setDraft }: { draft: Graph; setDraft: (g: Graph
               ]}
             />
           </P>
+          <P label="Cluster:">
+            <Sel
+              className="inp sm heat-cluster"
+              value={draft.heat?.cluster ?? 'none'}
+              onChange={(v) => setDraft({ ...draft, heat: { ...draft.heat, cluster: v as 'none' | 'rows' | 'columns' | 'both' } })}
+              options={[
+                { id: 'none', label: 'No: keep the table order' },
+                { id: 'rows', label: 'Rows, with a tree' },
+                { id: 'columns', label: 'Columns, with a tree' },
+                { id: 'both', label: 'Rows and columns' },
+              ]}
+            />
+          </P>
         </div>
       </Section>
       <Section title="Gaps">
