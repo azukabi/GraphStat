@@ -62,7 +62,7 @@ export function BubbleGraph({ graph, table, events }: { graph: Graph; table: Dat
   const [cLo, cHi] = colors.length ? [Math.min(...colors), Math.max(...colors)] : [0, 1];
   const lowC = b.colorLow ?? '#cfe0f3';
   const highC = b.colorHigh ?? '#1f4e8c';
-  const fill = (c: number | null) => (c === null ? g.formats[table.dataSets[b.y]?.id]?.color ?? '#2c6bb3' : mix(lowC, highC, cHi > cLo ? (c - cLo) / (cHi - cLo) : 0.5));
+  const fill = (c: number | null) => (c === null ? g.formats[table.dataSets[b.y]?.id]?.color ?? '#0057ff' : mix(lowC, highC, cHi > cLo ? (c - cLo) / (cHi - cLo) : 0.5));
   const name = (i: number | null) => (i === null ? '' : table.dataSets[i]?.title ?? '');
   const xAxis = { ...g.x, title: g.x.title || name(b.x) };
   const yAxis = { ...g.y, title: g.y.title || name(b.y) };

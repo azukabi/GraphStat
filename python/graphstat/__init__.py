@@ -1,7 +1,7 @@
 """Graph stat statistics engine. Runs in Pyodide inside the app and on CPython in tests."""
 import json
 
-from . import power, readers, stage16, stage17, stage18, stage19, stage20, stage21, stage22
+from . import power, readers, stage16, stage17, stage18, stage19, stage20, stage21, stage22, stage23
 from . import anova, colextra, generate, mvmodels, transforms, xyextra, contingency, multivar, nested, parts, descriptive, survival, nonlin, normality, onesample, ttest, twoway, xy
 
 ANALYSES = {
@@ -85,6 +85,13 @@ ANALYSES = {
     "qpcr": stage21.run_qpcr,
     "srh": stage22.run_srh,
     "schild": stage22.run_schild,
+    "manova": stage23.run_manova,
+    "ordinal": stage23.run_ordinal,
+    "zeroinfl": stage23.run_zeroinfl,
+    "mediation": stage23.run_mediation,
+    "parsurv": stage23.run_parsurv,
+    "lda": stage23.run_lda,
+    "factor": stage23.run_factor,
     "rocCompare": stage19.run_roccompare,
     "cmprisk": stage19.run_cmprisk,
 }

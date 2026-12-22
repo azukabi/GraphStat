@@ -241,6 +241,48 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('This test uses ranks, so it is not thrown off by skewed values or outliers, but it has less power than ANOVA when the values are Gaussian.');
       break;
     }
+    case 'manova': {
+      const pp = n(values.p);
+      out.push(verdict(pp, alpha, 'the groups differ on the outcomes taken together (Pillai\'s trace)', 'the data do not show that the groups differ on the outcomes taken together'));
+      out.push("Pillai's trace holds up best when the groups have unequal spread. The one-way ANOVA of each outcome shows which outcomes drive the difference.");
+      break;
+    }
+    case 'ordinal':
+      out.push(verdict(n(values.p), alpha, 'the predictors together are related to the outcome', 'the data do not show that the predictors are related to the outcome'));
+      out.push('An odds ratio above 1 means higher values of that predictor (or that group) go with higher categories of the outcome. The model assumes the effect is the same at every cut point.');
+      break;
+    case 'zeroinfl': {
+      const a = n(values.aic);
+      const b = n(values.aicPlain);
+      if (a !== null && b !== null) out.push(a < b - 2 ? `The zero-inflated model fits better than the plain one (AIC ${a.toFixed(1)} against ${b.toFixed(1)}).` : `The zero-inflated model does not fit clearly better than the plain one (AIC ${a.toFixed(1)} against ${b.toFixed(1)}); the simpler model may be enough.`);
+      out.push('Rate ratios describe the counts of those who can have events; odds ratios describe who is an extra zero.');
+      break;
+    }
+    case 'mediation': {
+      const lo = n(values.lo);
+      const hi = n(values.hi);
+      const ind = n(values.indirect);
+      if (lo !== null && hi !== null && ind !== null) out.push(lo > 0 || hi < 0 ? `The indirect effect (${ind.toPrecision(3)}) has an interval that leaves out 0: the data are consistent with X acting through the mediator.` : `The interval of the indirect effect includes 0: the data do not show mediation.`);
+      out.push('Mediation is a causal claim: it needs the order X, then mediator, then outcome to make sense, and no unmeasured cause shared by the mediator and the outcome.');
+      break;
+    }
+    case 'parsurv':
+      out.push(`The ${String(values.best ?? '')} shape has the lowest AIC of the four.`.replace('loglogistic', 'log-logistic').replace('lognormal', 'log-normal'));
+      out.push('A time ratio of 2 means that group takes twice as long to reach the same share of events.');
+      break;
+    case 'lda': {
+      const a = n(values.accuracy);
+      const c = n(values.accuracyLoo);
+      if (a !== null && c !== null) out.push(`${(a * 100).toFixed(0)}% of rows are sorted into their own group, ${(c * 100).toFixed(0)}% when each row is left out of the fit (the fairer figure).`);
+      out.push(verdict(n(values.p), alpha, 'the variables separate the groups', 'the data do not show that the variables separate the groups'));
+      break;
+    }
+    case 'factor': {
+      const k = n(values.kmo);
+      if (k !== null) out.push(k >= 0.6 ? `KMO = ${k.toFixed(2)}: the variables share enough to look for factors.` : `KMO = ${k.toFixed(2)} is low: the variables may not share enough for factor analysis.`);
+      out.push('Loadings above about 0.4 show which variables belong to each factor. Name each factor from what its variables have in common.');
+      break;
+    }
     case 'schild': {
       const s = n(values.slope);
       const pa2 = n(values.pA2);

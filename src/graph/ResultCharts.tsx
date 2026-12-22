@@ -56,7 +56,7 @@ export function RocChart({ curve, area }: { curve: { fpr: number; tpr: number }[
   return (
     <Chart className="roc-chart" x={x} y={y} xTitle="100% - Specificity%" yTitle="Sensitivity%">
       <line x1={x(0)} y1={y(0)} x2={x(100)} y2={y(100)} stroke="#9aa4b2" strokeDasharray="4 3" />
-      <path className="roc-curve" d={d} fill="none" stroke="#2c6bb3" strokeWidth={2} />
+      <path className="roc-curve" d={d} fill="none" stroke="#0057ff" strokeWidth={2} />
       {area !== undefined && Number.isFinite(area) && (
         <text x={x(96)} y={y(6)} fontSize={12} textAnchor="end">
           Area = {area.toFixed(4)}
@@ -81,7 +81,7 @@ export function BlandAltmanChart({ points, bias, loaLow, loaHigh, yTitle }: { po
   const y = scaleLinear().domain([ylo - padY, yhi + padY]).range([H, 0]).nice(6);
   const lines: [number, string, string][] = [
     [loaHigh, '#d0473f', `Upper ${loaHigh.toPrecision(4)}`],
-    [bias, '#2c6bb3', `Bias ${bias.toPrecision(4)}`],
+    [bias, '#0057ff', `Bias ${bias.toPrecision(4)}`],
     [loaLow, '#d0473f', `Lower ${loaLow.toPrecision(4)}`],
   ];
   return (
@@ -89,7 +89,7 @@ export function BlandAltmanChart({ points, bias, loaLow, loaHigh, yTitle }: { po
       {lines.map(([v, c, l]) =>
         Number.isFinite(v) ? (
           <g key={l}>
-            <line x1={0} x2={W} y1={y(v)} y2={y(v)} stroke={c} strokeDasharray={c === '#2c6bb3' ? undefined : '5 3'} strokeWidth={1.4} />
+            <line x1={0} x2={W} y1={y(v)} y2={y(v)} stroke={c} strokeDasharray={c === '#0057ff' ? undefined : '5 3'} strokeWidth={1.4} />
             <text x={W + 4} y={y(v) + 4} fontSize={10} fill={c}>
               {l}
             </text>
@@ -185,27 +185,27 @@ export function ActualPredictedChart({ points, yTitle }: { points: { x: number; 
     <Chart className="ap-chart" x={x} y={y} xTitle={`Predicted ${yTitle}`} yTitle={`Actual ${yTitle}`}>
       <line x1={x(a)} y1={y(a)} x2={x(b)} y2={y(b)} stroke="#9aa4b2" strokeDasharray="4 3" />
       {pts.map((p, i) => (
-        <circle key={i} cx={x(p.x)} cy={y(p.y)} r={3} fill="#2c6bb3" fillOpacity={0.7} />
+        <circle key={i} cx={x(p.x)} cy={y(p.y)} r={3} fill="#0057ff" fillOpacity={0.7} />
       ))}
     </Chart>
   );
 }
 
 /** PCA scree plot: eigenvalue of each component, with the parallel-analysis threshold when it was run. */
-export function ScreeChart({ eigenvalues, parallel, selected }: { eigenvalues: number[]; parallel?: number[] | null; selected: number }) {
+export function ScreeChart({ eigenvalues, parallel, selected, xTitle = 'Principal component' }: { eigenvalues: number[]; parallel?: number[] | null; selected: number; xTitle?: string }) {
   const n = eigenvalues.length;
   const x = scaleLinear().domain([0.5, n + 0.5]).range([0, W]);
   const y = scaleLinear().domain([0, Math.max(...eigenvalues, ...(parallel ?? [])) * 1.1]).range([H, 0]).nice(6);
   const line = (v: number[]) => v.map((e, i) => `${i ? 'L' : 'M'}${x(i + 1)},${y(e)}`).join('');
   return (
-    <Chart className="scree-chart" x={x} y={y} xTitle="Principal component" yTitle="Eigenvalue">
-      <path d={line(eigenvalues)} fill="none" stroke="#2c6bb3" strokeWidth={2} />
+    <Chart className="scree-chart" x={x} y={y} xTitle={xTitle} yTitle="Eigenvalue">
+      <path d={line(eigenvalues)} fill="none" stroke="#0057ff" strokeWidth={2} />
       {eigenvalues.map((e, i) => (
-        <circle key={i} cx={x(i + 1)} cy={y(e)} r={4.5} fill={i < selected ? '#2c6bb3' : '#fff'} stroke="#2c6bb3" strokeWidth={1.5} />
+        <circle key={i} cx={x(i + 1)} cy={y(e)} r={4.5} fill={i < selected ? '#0057ff' : '#fff'} stroke="#0057ff" strokeWidth={1.5} />
       ))}
-      {parallel && <path d={line(parallel)} fill="none" stroke="#c0504d" strokeWidth={1.5} strokeDasharray="5 3" />}
+      {parallel && <path d={line(parallel)} fill="none" stroke="#ff1e56" strokeWidth={1.5} strokeDasharray="5 3" />}
       {parallel && (
-        <text x={W - 4} y={12} fontSize={11} textAnchor="end" fill="#c0504d">
+        <text x={W - 4} y={12} fontSize={11} textAnchor="end" fill="#ff1e56">
           - - parallel analysis threshold
         </text>
       )}
@@ -227,17 +227,17 @@ export function BiplotChart({ scores, loadings, names, proportion }: { scores: n
       <line x1={x(x.domain()[0])} x2={x(x.domain()[1])} y1={y(0)} y2={y(0)} stroke="#ccc" />
       <line x1={x(0)} x2={x(0)} y1={y(y.domain()[0])} y2={y(y.domain()[1])} stroke="#ccc" />
       {scores.map((s, i) => (
-        <circle key={i} cx={x(s[0])} cy={y(s[1] ?? 0)} r={2.8} fill="#2c6bb3" fillOpacity={0.6} />
+        <circle key={i} cx={x(s[0])} cy={y(s[1] ?? 0)} r={2.8} fill="#0057ff" fillOpacity={0.6} />
       ))}
       <defs>
         <marker id="bpArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0,0L10,5L0,10Z" fill="#c0504d" />
+          <path d="M0,0L10,5L0,10Z" fill="#ff1e56" />
         </marker>
       </defs>
       {loadings.map((l, i) => (
         <g key={`l${i}`}>
-          <line x1={x(0)} y1={y(0)} x2={x(l[0] * k)} y2={y((l[1] ?? 0) * k)} stroke="#c0504d" strokeWidth={1.5} markerEnd="url(#bpArrow)" />
-          <text x={x(l[0] * k * 1.08)} y={y((l[1] ?? 0) * k * 1.08) + 4} fontSize={11} fill="#c0504d" textAnchor={l[0] >= 0 ? 'start' : 'end'}>
+          <line x1={x(0)} y1={y(0)} x2={x(l[0] * k)} y2={y((l[1] ?? 0) * k)} stroke="#ff1e56" strokeWidth={1.5} markerEnd="url(#bpArrow)" />
+          <text x={x(l[0] * k * 1.08)} y={y((l[1] ?? 0) * k * 1.08) + 4} fontSize={11} fill="#ff1e56" textAnchor={l[0] >= 0 ? 'start' : 'end'}>
             {names[i]}
           </text>
         </g>
@@ -246,7 +246,7 @@ export function BiplotChart({ scores, loadings, names, proportion }: { scores: n
   );
 }
 
-const SERIES = ['#2c6bb3', '#c0504d', '#3a9a5b', '#8064a2', '#e08a1e', '#4bacc6'];
+const SERIES = ['#0057ff', '#ff1e56', '#00b37e', '#8a2be2', '#ff8a00', '#00b4d8'];
 
 export type SpecChartData =
   | { kind: 'curves'; yLabel?: string; xRange?: (number | null)[]; yRange?: (number | null)[]; curves: { title: string; x: (number | null)[]; y: (number | null)[] }[]; points?: { title: string; x: (number | null)[]; y: (number | null)[] }[] }
@@ -257,7 +257,8 @@ export type SpecChartData =
   | { kind: 'pRank'; p: (number | null)[]; disc: boolean[] }
   | { kind: 'dendrogram'; icoord: number[][]; dcoord: number[][]; leaves: string[] }
   | ClusterHeatSpec
-  | { kind: 'clusterScatter'; x: (number | null)[]; y: (number | null)[]; cluster: number[]; xLabel: string; yLabel: string }
+  | { kind: 'clusterScatter'; x: (number | null)[]; y: (number | null)[]; cluster: number[]; xLabel: string; yLabel: string; names?: string[] }
+  | { kind: 'scree'; eigenvalues: number[]; selected: number; xLabel?: string }
   | { kind: 'residuals'; sets: { title: string; x: number[]; r: (number | null)[] }[] }
   | { kind: 'ciDiff'; label: string; rows: { label: string; diff: number; lo: number; hi: number }[]; margins?: (number | null)[] }
   | EstimationSpec;
@@ -362,6 +363,7 @@ export function SpecChart({ spec, xTitle }: { spec: SpecChartData; xTitle: strin
       </Chart>
     );
   }
+  if (spec.kind === 'scree') return <ScreeChart eigenvalues={spec.eigenvalues} selected={spec.selected} xTitle={spec.xLabel} />;
   if (spec.kind === 'dendrogram') return <Dendrogram spec={spec} />;
   if (spec.kind === 'clusterHeat') return <ClusterHeat spec={spec} />;
   if (spec.kind === 'clusterScatter') {
@@ -374,7 +376,7 @@ export function SpecChart({ spec, xTitle }: { spec: SpecChartData; xTitle: strin
         {pts.map((p, i) => (
           <circle key={i} cx={x(p[0])} cy={y(p[1])} r={3.6} fill={SERIES[(p[2] - 1) % SERIES.length]} fillOpacity={0.75} />
         ))}
-        <Legend names={ks.map((k) => `Cluster ${k}`)} />
+        <Legend names={ks.map((k) => spec.names?.[k - 1] ?? `Cluster ${k}`)} />
       </Chart>
     );
   }
@@ -421,9 +423,9 @@ export function SpecChart({ spec, xTitle }: { spec: SpecChartData; xTitle: strin
   return (
     <Chart className="spec-chart" x={x} y={y} xTitle="Rank" yTitle="P value">
       {p.map((v, i) => (
-        <circle key={i} cx={x(i + 1)} cy={y(v)} r={3.5} fill={spec.disc[i] ? '#c0504d' : '#fff'} stroke={spec.disc[i] ? '#c0504d' : '#2c6bb3'} strokeWidth={1.5} />
+        <circle key={i} cx={x(i + 1)} cy={y(v)} r={3.5} fill={spec.disc[i] ? '#ff1e56' : '#fff'} stroke={spec.disc[i] ? '#ff1e56' : '#0057ff'} strokeWidth={1.5} />
       ))}
-      <text x={W - 4} y={12} fontSize={11} textAnchor="end" fill="#c0504d">
+      <text x={W - 4} y={12} fontSize={11} textAnchor="end" fill="#ff1e56">
         ● discovery
       </text>
     </Chart>
@@ -536,7 +538,7 @@ function CiDiff({ spec }: { spec: { label: string; rows: { label: string; diff: 
         {spec.rows.map((r, i) => {
           const cy = i * rowH + rowH / 2;
           const sig = r.lo > 0 || r.hi < 0;
-          const c = sig ? '#c0504d' : '#2c6bb3';
+          const c = sig ? '#ff1e56' : '#0057ff';
           return (
             <g key={i}>
               <text x={-8} y={cy + 4} fontSize={11} textAnchor="end">
@@ -580,7 +582,7 @@ function Dendrogram({ spec }: { spec: { icoord: number[][]; dcoord: number[][]; 
           Distance
         </text>
         {spec.icoord.map((xs, i) => (
-          <path key={i} d={xs.map((xv, j) => `${j ? 'L' : 'M'}${x(xv)},${y(spec.dcoord[i][j])}`).join('')} fill="none" stroke="#2c6bb3" strokeWidth={1.4} />
+          <path key={i} d={xs.map((xv, j) => `${j ? 'L' : 'M'}${x(xv)},${y(spec.dcoord[i][j])}`).join('')} fill="none" stroke="#0057ff" strokeWidth={1.4} />
         ))}
         {spec.leaves.map((l, i) => (
           <text key={i} transform={`translate(${i * step + step / 2 + 3},${h + 6}) rotate(60)`} fontSize={Math.min(11, step * 0.8)}>
@@ -700,10 +702,10 @@ export function ClusterHeat({ spec }: { spec: ClusterHeatSpec }) {
     <svg className="cluster-heat" xmlns="http://www.w3.org/2000/svg" width={W2} height={H2} fontFamily="Arial, Helvetica, sans-serif" style={{ background: '#fff' }}>
       {/* row tree, root on the left */}
       {spec.rowTree.icoord.map((ys, i) => (
-        <path key={`r${i}`} d={ys.map((yv, j) => `${j ? 'L' : 'M'}${treeW - (spec.rowTree.dcoord[i][j] / rTop) * (treeW - 4)},${top + ((yv - 5) / 10) * ch + ch / 2}`).join('')} fill="none" stroke="#2c6bb3" strokeWidth={1.1} />
+        <path key={`r${i}`} d={ys.map((yv, j) => `${j ? 'L' : 'M'}${treeW - (spec.rowTree.dcoord[i][j] / rTop) * (treeW - 4)},${top + ((yv - 5) / 10) * ch + ch / 2}`).join('')} fill="none" stroke="#0057ff" strokeWidth={1.1} />
       ))}
       {spec.colTree?.icoord.map((xs, i) => (
-        <path key={`c${i}`} d={xs.map((xv, j) => `${j ? 'L' : 'M'}${left + ((xv - 5) / 10) * cw + cw / 2},${treeH - (spec.colTree!.dcoord[i][j] / cTop) * (treeH - 4)}`).join('')} fill="none" stroke="#2c6bb3" strokeWidth={1.1} />
+        <path key={`c${i}`} d={xs.map((xv, j) => `${j ? 'L' : 'M'}${left + ((xv - 5) / 10) * cw + cw / 2},${treeH - (spec.colTree!.dcoord[i][j] / cTop) * (treeH - 4)}`).join('')} fill="none" stroke="#0057ff" strokeWidth={1.1} />
       ))}
       {spec.z.map((r, i) =>
         r.map((v, j) => <rect key={`${i}-${j}`} x={left + j * cw} y={top + i * ch} width={cw} height={ch} fill={color(v)} stroke="#fff" strokeWidth={0.3} />),

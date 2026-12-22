@@ -10,7 +10,11 @@ export interface Scheme {
 }
 
 const BASE: Scheme[] = [
-  { id: 'harbor', name: 'Harbor (default)', colors: ['#2c6bb3', '#d0473f', '#1b998b', '#e3a33b', '#6b4fa0', '#5c8a3c', '#a1583a', '#cf5f9c'], barOpacity: 0.3 },
+  // Bright, saturated colours with a deep navy: the default since 0.23.
+  { id: 'vivid', name: 'Vivid (default)', colors: ['#0057ff', '#ff1e56', '#00b37e', '#ff8a00', '#8a2be2', '#00b4d8', '#e6007e', '#1b1b3a'], barOpacity: 0.8 },
+  { id: 'deep', name: 'Deep', colors: ['#0b2a6f', '#9b0d2a', '#00524a', '#4b0f73', '#b34700', '#0b5d7a', '#7a0a45', '#1f1f1f'], barOpacity: 0.85 },
+  { id: 'boldContrast', name: 'Bold contrast (dark and bright)', colors: ['#10216b', '#ff3d00', '#00897b', '#ffc400', '#6a1b9a', '#00b0ff', '#c51162', '#212121'], barOpacity: 0.85 },
+  { id: 'harbor', name: 'Harbor (soft)', colors: ['#2c6bb3', '#d0473f', '#1b998b', '#e3a33b', '#6b4fa0', '#5c8a3c', '#a1583a', '#cf5f9c'], barOpacity: 0.3 },
   { id: 'mono', name: 'Black and White', colors: ['#000000'], barOpacity: 0, hollow: false },
   { id: 'gray', name: 'Grayscale', colors: ['#222222', '#666666', '#999999', '#444444', '#bbbbbb', '#777777', '#333333', '#aaaaaa'], barOpacity: 0.35 },
   { id: 'colors', name: 'Colors', colors: ['#1f4fd8', '#e0262b', '#1f9e3a', '#8e2bb5', '#f08a00', '#00a2c7', '#c2185b', '#6d6d6d'], barOpacity: 0.35 },
@@ -30,7 +34,7 @@ const BASE: Scheme[] = [
 /** Every colour scheme, with semi-transparent versions of the coloured ones. */
 export const SCHEMES: Scheme[] = [
   ...BASE,
-  ...BASE.filter((s) => ['colors', 'viridis', 'magma', 'inferno', 'plasma', 'okabe'].includes(s.id)).map((s) => ({ ...s, id: `${s.id}-semi`, name: `${s.name.replace(/ \(.*\)$/, '')} (semi-transparent)`, colors: s.colors.map((c) => c + 'b3'), barOpacity: 0.25 })),
+  ...BASE.filter((s) => ['vivid', 'colors', 'viridis', 'magma', 'inferno', 'plasma', 'okabe'].includes(s.id)).map((s) => ({ ...s, id: `${s.id}-semi`, name: `${s.name.replace(/ \(.*\)$/, '')} (semi-transparent)`, colors: s.colors.map((c) => c + 'b3'), barOpacity: 0.25 })),
 ];
 
 export function schemeById(id: string): Scheme {

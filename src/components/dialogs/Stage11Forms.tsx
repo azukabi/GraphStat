@@ -16,7 +16,7 @@ function Radio({ checked, onChange, children }: { checked: boolean; onChange: ()
   );
 }
 
-function Check({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
+export function Check({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
   return (
     <label className="check-row">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} /> {children}

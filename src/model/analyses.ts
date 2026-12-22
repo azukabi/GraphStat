@@ -487,6 +487,48 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { imputations: 20, seed: 1, ciLevel: 0.95 },
   },
   {
+    type: 'manova', label: 'MANOVA (several outcomes)', group: 'Many variables',
+    description: 'One-way multivariate ANOVA: do the groups differ on two or more outcomes taken together? Pillai, Wilks, Hotelling-Lawley and Roy, then ANOVA of each outcome.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: {},
+  },
+  {
+    type: 'ordinal', label: 'Ordinal logistic regression', group: 'Many variables',
+    description: 'Regression for an outcome with ordered categories (proportional odds). Odds ratios of a higher category, and the cut points.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { link: 'logit', ciLevel: 0.95 },
+  },
+  {
+    type: 'zeroinfl', label: 'Zero-inflated count regression', group: 'Many variables',
+    description: 'Poisson or negative binomial regression with a separate part for extra zeros. Rate ratios, odds ratios of an extra zero, and AIC against the plain model.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { dist: 'poisson', inflation: 'const', ciLevel: 0.95 },
+  },
+  {
+    type: 'mediation', label: 'Mediation analysis', group: 'Many variables',
+    description: 'Does X act on the outcome through a mediator? Paths a, b, direct and total effects, and the indirect effect with a bootstrap interval.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { nboot: 5000, seed: 1, ciLevel: 0.95 },
+  },
+  {
+    type: 'parsurv', label: 'Parametric survival (Weibull and others)', group: 'Time to event',
+    description: 'Smooth survival curves of a chosen shape (Weibull, exponential, log-normal, log-logistic): median survival, time ratios and which shape fits best.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['survival'],
+    defaults: { dist: 'weibull', ciLevel: 0.95 },
+  },
+  {
+    type: 'lda', label: 'Discriminant analysis (LDA)', group: 'Many variables',
+    description: 'Linear discriminant analysis: the combinations of variables that best separate the groups, and how well they classify each row.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: {},
+  },
+  {
+    type: 'factor', label: 'Factor analysis', group: 'Many variables',
+    description: 'Exploratory factor analysis: loadings, communalities and a rotation, with the Kaiser-Meyer-Olkin measure and Bartlett\'s test.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { method: 'ml', rotation: 'varimax' },
+  },
+  {
     type: 'srh', label: 'Scheirer-Ray-Hare test (nonparametric two-way)', group: 'Two factors (grouped)',
     description: 'A rank-based two-way ANOVA: both factors and their interaction, without assuming Gaussian values. Simpler and less powerful than the aligned rank transform.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['grouped'],
@@ -725,6 +767,20 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Passing-Bablok of ${table.name}`;
     case 'srh':
       return `Scheirer-Ray-Hare of ${table.name}`;
+    case 'manova':
+      return `MANOVA of ${table.name}`;
+    case 'ordinal':
+      return `Ordinal regression of ${table.name}`;
+    case 'zeroinfl':
+      return `Zero-inflated regression of ${table.name}`;
+    case 'mediation':
+      return `Mediation of ${table.name}`;
+    case 'parsurv':
+      return `Parametric survival of ${table.name}`;
+    case 'lda':
+      return `Discriminant analysis of ${table.name}`;
+    case 'factor':
+      return `Factor analysis of ${table.name}`;
     case 'schild':
       return `Schild analysis of ${table.name}`;
     case 'bayesT':
@@ -937,7 +993,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
   {
     label: 'Time to event',
     kind: 'survival',
-    items: [{ label: 'Kaplan-Meier survival', type: 'survival' }, { label: 'Restricted mean survival time', type: 'rmst' }, { label: 'Cox proportional hazards regression', type: 'cox' }],
+    items: [{ label: 'Kaplan-Meier survival', type: 'survival' }, { label: 'Restricted mean survival time', type: 'rmst' }, { label: 'Parametric survival (Weibull and others)', type: 'parsurv' }, { label: 'Cox proportional hazards regression', type: 'cox' }],
   },
   {
     label: 'Shares of a total',
@@ -959,8 +1015,12 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Curve fit of one variable', type: 'mvNonlin' },
       { label: 'Multiple linear regression', type: 'mlr' },
       { label: 'Multiple logistic regression', type: 'mlogistic' },
+      { label: 'Ordinal logistic regression', type: 'ordinal' },
       { label: 'Poisson regression', type: 'poisson' },
+      { label: 'Zero-inflated count regression', type: 'zeroinfl' },
       { label: 'Generalized linear model (GLM)', type: 'glm' },
+      { label: 'MANOVA (several outcomes)', type: 'manova' },
+      { label: 'Mediation analysis', type: 'mediation' },
       { label: 'Linear mixed model (random slopes)', type: 'lmm' },
       { label: 'Generalized estimating equations (GEE)', type: 'gee' },
       { label: 'Quantile regression', type: 'quantreg' },
@@ -978,6 +1038,8 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Kaplan-Meier survival', type: 'mvSurvival' },
       { label: 'Cox proportional hazards regression', type: 'cox' },
       { label: 'Principal Component Analysis (PCA)', type: 'pca' },
+      { label: 'Factor analysis', type: 'factor' },
+      { label: 'Discriminant analysis (LDA)', type: 'lda' },
       { label: 'Hierarchical clustering', type: 'hclust' },
       { label: 'K-means clustering', type: 'kmeans' },
     ],

@@ -18,7 +18,7 @@ export function ScatterMatrix({ graph, table, events }: { graph: Graph; table: D
   const width = ml + span + 16;
   const height = mt + span + mb;
   const fs = Math.max(8, Math.min(11, g.y.fontSize - 2));
-  const color = g.formats[vars[0]?.id]?.color ?? '#2c6bb3';
+  const color = g.formats[vars[0]?.id]?.color ?? '#0057ff';
   const scales = vars.map((d) => {
     const v = d.sub[0].filter((x): x is number => typeof x === 'number');
     const lo = Math.min(...v);

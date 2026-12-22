@@ -292,7 +292,7 @@ export function GraphTypeIcon({ type }: { type: Graph['type'] }) {
           {[
             [10, 14], [14, 11], [18, 8], [28, 15], [33, 10], [12, 30], [17, 27], [29, 31], [35, 26],
           ].map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r={1.3} fill="#2c6bb3" />
+            <circle key={i} cx={x} cy={y} r={1.3} fill="#0057ff" />
           ))}
         </>
       );
@@ -309,7 +309,7 @@ export function GraphTypeIcon({ type }: { type: Graph['type'] }) {
             [33, 30],
             [29, 33],
           ].map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r={1.3} fill="#2c6bb3" />
+            <circle key={i} cx={x} cy={y} r={1.3} fill="#0057ff" />
           ))}
         </>
       );
@@ -323,7 +323,7 @@ export function GraphTypeIcon({ type }: { type: Graph['type'] }) {
             [34, 20, 5],
             [38, 9, 3],
           ].map(([x, y, r], i) => (
-            <circle key={i} cx={x} cy={y} r={r} fill="#2c6bb3" fillOpacity={0.35 + i * 0.15} />
+            <circle key={i} cx={x} cy={y} r={r} fill="#0057ff" fillOpacity={0.35 + i * 0.15} />
           ))}
         </>
       );

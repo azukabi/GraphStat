@@ -93,6 +93,27 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'passingBablok':
       s.push('The two methods were compared by Passing-Bablok regression (Passing and Bablok, 1983), with confidence intervals for the slope and intercept from the ranks of the pairwise slopes and linearity checked with the cusum test.');
       break;
+    case 'manova':
+      s.push("Groups were compared on several outcomes at once by one-way MANOVA, reporting Pillai's trace, Wilks' lambda, the Hotelling-Lawley trace and Roy's largest root, followed by one-way ANOVA of each outcome.");
+      break;
+    case 'ordinal':
+      s.push(`An ordinal ${String(p.link ?? 'logit') === 'probit' ? 'probit' : 'logistic (proportional odds)'} regression was fitted by maximum likelihood.`);
+      break;
+    case 'zeroinfl':
+      s.push(`A zero-inflated ${String(p.dist ?? 'poisson') === 'negbin' ? 'negative binomial' : 'Poisson'} regression (Lambert, 1992) was fitted by maximum likelihood, with a logistic model for the excess zeros, and compared with the model without zero inflation by AIC.`);
+      break;
+    case 'mediation':
+      s.push(`Mediation was assessed with the product-of-coefficients method; the indirect effect was given a percentile bootstrap confidence interval from ${Number(p.nboot ?? 5000)} resamples (Preacher and Hayes, 2008), and the Sobel test is also reported.`);
+      break;
+    case 'parsurv':
+      s.push(`A parametric accelerated failure time model with a ${String(p.dist ?? 'weibull').replace('lognormal', 'log-normal').replace('loglogistic', 'log-logistic')} distribution was fitted by maximum likelihood, and the distributions were compared by AIC.`);
+      break;
+    case 'lda':
+      s.push('Groups were separated by linear discriminant analysis (Fisher), with classification accuracy checked by leave-one-out cross-validation.');
+      break;
+    case 'factor':
+      s.push(`Exploratory factor analysis was performed by ${String(p.method ?? 'ml') === 'pa' ? 'principal axis factoring' : 'maximum likelihood'} with ${String(p.rotation ?? 'varimax') === 'none' ? 'no' : String(p.rotation ?? 'varimax')} rotation; sampling adequacy was checked with the Kaiser-Meyer-Olkin measure and Bartlett's test of sphericity.`);
+      break;
     case 'srh':
       s.push('A Scheirer-Ray-Hare test (two-way ANOVA on ranks; Scheirer, Ray and Hare, 1976) was used.');
       break;

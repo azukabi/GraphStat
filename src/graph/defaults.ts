@@ -91,7 +91,7 @@ function baseGraph(table: DataTable): Graph {
 }
 
 function baseGraph0(table: DataTable): Graph {
-  const schemeId = 'harbor';
+  const schemeId = 'vivid';
   const formats: Graph['formats'] = {};
   table.dataSets.forEach((ds, i) => (formats[ds.id] = formatFor(i, schemeId)));
   const summary = table.yFormat !== 'raw';
