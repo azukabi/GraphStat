@@ -35,8 +35,24 @@ async function init() {
 const ready = init();
 let full: Promise<unknown> | null = null;
 let restDone = false;
+// Engine modules import one at a time while the worker is idle (0.24), so the engine is
+// ready as soon as NumPy and SciPy are in, and a calculation asked for meanwhile waits for
+// one module at most.
+const pause = () => new Promise((r) => setTimeout(r, 0));
+const warmUp = async () => {
+  const order = JSON.parse(String(py!.runPython('import json, graphstat\njson.dumps(graphstat.WARM_ORDER)'))) as string[];
+  for (const m of order) {
+    await pause();
+    try {
+      py!.runPython(`import graphstat\ngraphstat.warm_up(${JSON.stringify(m)})`);
+    } catch {
+      /* loads again on first use */
+    }
+  }
+};
 const loadRest = () =>
   (full ??= ready
+    .then(warmUp)
     .then(() => py!.loadPackage(['pandas', 'statsmodels'], { messageCallback: () => {}, errorCallback: () => {} }))
     .then(() => { restDone = true; }));
 void ready.then(loadRest);

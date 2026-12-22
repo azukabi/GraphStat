@@ -1,10 +1,8 @@
-## What's new in 0.23
+## What's new in 0.24
 
-- **0.23.1**: results sheets use Graph stat's own wording and layout: the estimate first, groups by name, stars beside the P value.
-
-- **Brighter graphs**: the new Vivid colours are the default, with Deep and Bold contrast schemes.
-- **MANOVA**, **ordinal** and **zero-inflated** regression, **mediation**, **parametric survival**, **discriminant** and **factor analysis**; **Venn**, **UpSet** and **ridgeline** graphs; **Match Axes** on figure pages.
-- **Export an analysis as a Python script**, a **data change log**, **version comparison**, built-in **help** and a quick tour.
+- **ELISA assistant**: mark plate wells, fit a 4PL/5PL standard curve, read unknowns with dilution and CI, then graph and compare groups.
+- **Sample data gallery** with "Try it" links in help; **Cochran's Q**, **Mantel-Haenszel**, **mixed logistic/Poisson**, **partial correlation** and **model comparison**.
+- **Radar** and **slope** charts, **clustered heat maps**, labels that avoid each other; units in column titles name the Y axis; allowed ranges in Check Data; faster start.
 
 ## Which file do I download?
 

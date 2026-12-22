@@ -2602,5 +2602,18 @@ await step('0.24: units from column titles on the Y axis, allowed ranges', async
   await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
   await win.locator('.graph-page svg text', { hasText: 'Value (mU/mg)' }).first().waitFor();
 });
+if (process.env.GS_SAS_FILE) await step('0.24: SAS .sas7bdat import inside the app (GS_SAS_FILE)', async () => {
+  const file = path.join(userData, 'sas-check.sas7bdat');
+  fs.copyFileSync(process.env.GS_SAS_FILE, file);
+  await saveTo(file);
+  await sendCmd('file.import');
+  const imp = win.locator('.modal').getByRole('button', { name: 'Import', exact: true });
+  await imp.waitFor({ timeout: 90000 });
+  await shot('376-sas-import-preview');
+  await imp.click();
+  await win.locator('.nav-item', { hasText: 'sas-check' }).first().waitFor({ timeout: 60000 });
+  await win.locator('.grid-wrap .g-cell').nth(5).waitFor();
+  await shot('377-sas-imported');
+});
 console.log(errors.length ? 'Page errors:\n' + errors.join('\n') : 'No page errors');
 await app.evaluate(({ app }) => app.exit(0)).catch(() => {});
