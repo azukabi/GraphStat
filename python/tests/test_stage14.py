@@ -143,4 +143,4 @@ def test_mixed_two_way_keeps_subjects_with_missing_values():
     d["columns"][1]["reps"][2][1] = None
     b = run("anova2", d, {"matching": "stacked", "fit": "mixed"})
     rows = {r["label"]: r["cells"][0] for r in b["tabs"][0]["rows"] if r["cells"]}
-    assert rows["Number of subjects (Subject)"] == 8 and rows["Number of missing values"] == 1
+    assert rows["Subjects"] == 8 and rows["Blank values"] == 1

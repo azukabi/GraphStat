@@ -41,7 +41,7 @@ function tableHtml(t: Project['tables'][string], maxRows = 60): string {
 }
 
 function resultRowHtml(r: ResultRow): string {
-  const cells = (r.cells ?? []).map((c, j) => (c === null || c === undefined ? '' : esc(formatResult(r, c as never, j))));
+  const cells = (r.cells ?? []).map((c, j) => (c === null || c === undefined ? '' : esc(formatResult(r, c as never, j) + (j === 0 && r.stars ? ` ${r.stars}` : ''))));
   return `<tr${r.section ? ' class="sec"' : ''}><td>${esc(r.label)}</td>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
 }
 

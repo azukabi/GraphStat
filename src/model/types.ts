@@ -467,6 +467,8 @@ export interface ResultRow {
   fmts?: CellFmt[];
   indent?: number;
   section?: boolean;
+  /** Star summary of the P value in this row (0.24), shown beside it. */
+  stars?: string;
 }
 export type CellFmt = 'sig4' | 'int' | 'pct' | 'p' | 'text' | 'tdf' | 'pm' | 'ci' | 'fdf' | 'df' | 'chidf';
 

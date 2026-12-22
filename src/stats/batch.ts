@@ -39,9 +39,9 @@ export function summarizeBatch(project: Project, results: Record<string, ResultS
     const cells: ResultCell[] = byTable.map((m) => {
       const r = m.get(key);
       if (!r || !r.cells?.length) return null;
-      const shown = r.cells.map((c, j) => formatResult(r, c, j)).filter((x) => x !== '');
+      const shown = r.cells.map((c, j) => formatResult(r, c, j) + (j === 0 && r.stars ? ` ${r.stars}` : '')).filter((x) => x !== '');
       // A single number keeps its format; several cells are joined as text.
-      return r.cells.length === 1 && typeof r.cells[0] === 'number' && !r.fmt ? r.cells[0] : shown.join('  ');
+      return r.cells.length === 1 && typeof r.cells[0] === 'number' && !r.fmt && !r.stars ? r.cells[0] : shown.join('  ');
     });
     return { label: key, cells };
   });

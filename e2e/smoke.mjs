@@ -100,7 +100,7 @@ await step('t test', async () => {
   await shot('04-params');
   await win.getByRole('button', { name: 'OK', exact: true }).click();
   await win.locator('.res-table').waitFor();
-  await win.getByText('P value summary').first().waitFor();
+  await win.locator('.res-table .res-stars').first().waitFor();
   await win.waitForTimeout(300);
   await shot('05-ttest');
 });
@@ -199,7 +199,7 @@ await step('summary-data table and t test', async () => {
   await shot('15-summary-table');
   await analyze('Two groups: t tests');
   await win.getByRole('button', { name: 'OK', exact: true }).click();
-  await win.getByText('P value summary').first().waitFor();
+  await win.locator('.res-table .res-stars').first().waitFor();
   await shot('16-summary-ttest');
 });
 
@@ -244,7 +244,7 @@ await step('paired t test and Wilcoxon', async () => {
   await shot('23-paired-params');
   await win.getByRole('button', { name: 'OK', exact: true }).click();
   await win.getByText('Number of pairs').first().waitFor();
-  await win.getByText('How effective was the pairing?').waitFor();
+  await win.getByText('Effect of pairing').waitFor();
   await shot('24-paired');
 });
 await step('normality and outliers', async () => {
@@ -297,7 +297,7 @@ await step('XY standard curve and linear regression', async () => {
   await analyze('Linear regression');
   await shot('29-linreg-params');
   await win.getByRole('button', { name: 'OK', exact: true }).click();
-  await win.getByText('Goodness of Fit').first().waitFor();
+  await win.getByText('How well it fits').first().waitFor();
   await win.locator('.res-tabs .tab', { hasText: 'Interpolated' }).click();
   await win.getByText('Sample 1').first().waitFor();
   await shot('30-linreg');
@@ -637,7 +637,7 @@ await step('nested table, nested t test and nested graph', async () => {
   await win.getByRole('button', { name: 'Create' }).click();
   await analyze('Nested t test');
   await win.getByRole('button', { name: 'OK', exact: true }).click();
-  await win.getByText('P value summary').first().waitFor();
+  await win.locator('.res-table .res-stars').first().waitFor();
   await shot('83-nested-t');
   await win.locator('.nav-item', { hasText: 'Cell size by culture' }).last().click();
   await win.locator('.graph-page svg:not(.draw-layer)').waitFor();
@@ -1453,7 +1453,7 @@ await step('0.16: analyze several tables at once, export all results to Excel', 
   await win.locator('.sheet-head h2', { hasText: 'Summary:' }).waitFor();
   await win.locator('.res-table').getByText('P value', { exact: true }).first().waitFor({ timeout: 60000 });
   await win.locator('.res-tabs .tab').nth(1).click();
-  await win.locator('.res-table').getByText('P value summary').first().waitFor();
+  await win.locator('.res-table').getByText('Size of the effect').first().waitFor();
   await shot('166-batch-summary');
   const out = path.join(userData, 'results.xlsx');
   await saveTo(out);

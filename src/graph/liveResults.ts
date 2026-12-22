@@ -17,7 +17,7 @@ export function resultLines(analysisId: string, maxRows = 14): string[] | undefi
     ...tab.rows
       .filter((r) => !r.section && r.cells.some((c) => c !== null && c !== ''))
       .slice(0, maxRows)
-      .map((r) => `${r.label}  ${r.cells.map((c, i) => formatResult(r, c, i)).filter(Boolean).join('  ')}`),
+      .map((r) => `${r.label}  ${r.cells.map((c, i) => formatResult(r, c, i)).filter(Boolean).join('  ')}${r.stars ? ` ${r.stars}` : ''}`),
   ];
 }
 

@@ -1,5 +1,7 @@
 ## What's new in 0.23
 
+- **0.23.1**: results sheets use Graph stat's own wording and layout: the estimate first, groups by name, stars beside the P value.
+
 - **Brighter graphs**: the new Vivid colours are the default, with Deep and Bold contrast schemes.
 - **MANOVA**, **ordinal** and **zero-inflated** regression, **mediation**, **parametric survival**, **discriminant** and **factor analysis**; **Venn**, **UpSet** and **ridgeline** graphs; **Match Axes** on figure pages.
 - **Export an analysis as a Python script**, a **data change log**, **version comparison**, built-in **help** and a quick tour.

@@ -492,6 +492,7 @@ export function ResultsSheet({ id }: { id: Id }) {
                     {r.cells.map((c, j) => (
                       <td key={j} className={typeof c === 'number' ? 'num' : ''}>
                         {formatResult(r, c, j)}
+                        {j === 0 && r.stars && <span className="res-stars"> {r.stars}</span>}
                       </td>
                     ))}
                   </tr>

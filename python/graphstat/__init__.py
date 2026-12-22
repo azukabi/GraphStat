@@ -96,14 +96,16 @@ ANALYSES = {
     "cmprisk": stage19.run_cmprisk,
 }
 
-VERSION = "0.23.0"
+VERSION = "0.23.1"
 
 
 def run(analysis_type, data, params):
     """Run one analysis. `data` and `params` are plain dicts. Returns a plain dict."""
     if analysis_type not in ANALYSES:
         raise ValueError(f"Unknown analysis: {analysis_type}")
-    return ANALYSES[analysis_type](data, params)
+    from .style import house_style
+
+    return house_style(ANALYSES[analysis_type](data, params))
 
 
 def run_json(analysis_type, data_json, params_json):

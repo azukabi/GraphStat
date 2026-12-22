@@ -697,3 +697,4 @@ legend { font-weight: 600; padding: 0 4px; }
 .tour-dots span { width: 8px; height: 8px; border-radius: 50%; background: #c8ccd6; }
 .tour-dots span.on { background: #0057ff; }
 .welcome-tour { margin-top: 14px; background: none; border: 1px dashed #0057ff; color: #0057ff; }
+.res-stars { color: #ff1e56; font-weight: 600; margin-left: 4px; }

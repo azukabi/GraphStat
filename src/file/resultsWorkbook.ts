@@ -36,7 +36,7 @@ export function resultsSheets(project: Project, results: Record<string, ResultSt
       sh.rows.push([t.title, ...t.columns.slice(1)]);
       for (const r of t.rows) {
         if (r.section) sh.bold!.push(sh.rows.length);
-        sh.rows.push([r.label, ...(r.cells ?? []).map((c, j) => cellOut(r, c, j))]);
+        sh.rows.push([r.label, ...(r.cells ?? []).map((c, j) => cellOut(r, c, j)), ...(r.stars ? [r.stars] : [])]);
       }
     }
     const wide = Math.max(1, ...sh.rows.map((r) => r.length));
