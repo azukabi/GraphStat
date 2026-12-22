@@ -1,0 +1,33 @@
+import type { DataTable, Graph } from '../model/types';
+import { ColumnGraph, type Bracket, type GraphEvents } from './ColumnGraph';
+import { XYGraph, type FitCurve } from './XYGraph';
+import { GroupedGraph } from './GroupedGraph';
+import { SurvivalGraph } from './SurvivalGraph';
+import { PartsGraph } from './PartsGraph';
+import { BubbleGraph } from './BubbleGraph';
+import { ScatterMatrix } from './ScatterMatrix';
+import { PanelsGraph } from './PanelsGraph';
+import { WaterfallGraph } from './WaterfallGraph';
+import { EstimationGraph } from './EstimationGraph';
+import { ForestGraph } from './ForestGraph';
+import { HeatMap } from './GroupedGraph';
+
+/** Draws a graph with the renderer that fits its table. */
+export function AnyGraph({ graph, table, events, brackets, fits }: { graph: Graph; table: DataTable; events?: GraphEvents; brackets?: Bracket[]; fits?: FitCurve[] }) {
+  if (graph.type === 'panels' && table.kind === 'multivar') return <PanelsGraph graph={graph} table={table} events={events} />;
+  if (graph.type === 'scatterMatrix' && table.kind === 'multivar') return <ScatterMatrix graph={graph} table={table} events={events} />;
+  if (graph.type === 'bubble' && table.kind === 'multivar') return <BubbleGraph graph={graph} table={table} events={events} />;
+  if (graph.type === 'forest' && table.kind === 'multivar') return <ForestGraph graph={graph} table={table} events={events} />;
+  if (graph.type === 'heatmap' && table.kind === 'multivar') {
+    // Text columns (categories) have no values to colour.
+    const ids = graph.dataSetIds.filter((id) => !table.dataSets.find((d) => d.id === id)?.text?.some((t) => t));
+    return <HeatMap graph={{ ...graph, dataSetIds: ids }} table={table} events={events} />;
+  }
+  if (graph.type === 'estimationMulti' && table.kind === 'column') return <EstimationGraph graph={graph} table={table} events={events} />;
+  if (graph.type === 'waterfall' && table.kind === 'column') return <WaterfallGraph graph={graph} table={table} events={events} />;
+  if (table.kind === 'parts') return <PartsGraph graph={graph} table={table} events={events} />;
+  if (table.kind === 'survival') return <SurvivalGraph graph={graph} table={table} events={events} />;
+  if (table.kind === 'grouped' || table.kind === 'contingency') return <GroupedGraph graph={graph} table={table} events={events} brackets={brackets} />;
+  if (table.kind === 'xy') return <XYGraph graph={graph} table={table} events={events} fits={fits} />;
+  return <ColumnGraph graph={graph} table={table} events={events} brackets={brackets} />;
+}

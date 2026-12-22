@@ -1,0 +1,292 @@
+// 0.18: a methods paragraph for each analysis, and an analysis checklist that warns when the
+// data do not suit the test's assumptions. Both are built from the analysis settings and the data.
+import type { Analysis, DataSet, DataTable } from './types';
+import { analysisDef } from './analyses';
+import { columnValues, isExcluded } from './table';
+
+const pct = (v: unknown, d = 0.95) => `${Math.round(100 * (typeof v === 'number' ? v : d))}%`;
+const tails = (v: unknown) => (Number(v ?? 2) === 1 ? 'one-tailed' : 'two-tailed');
+const alpha = (p: Record<string, unknown>) => Number(p.alpha ?? 0.05) || 0.05;
+
+const POSTTESTS: Record<string, string> = {
+  tukey: "Tukey's multiple comparisons test",
+  dunnett: "Dunnett's multiple comparisons test",
+  sidak: "Šídák's multiple comparisons test",
+  holm: 'the Holm-Šídák method',
+  holmSidak: 'the Holm-Šídák method',
+  bonferroni: 'the Bonferroni correction',
+  fisher: "Fisher's LSD test (no correction for multiple comparisons)",
+  gamesHowell: 'the Games-Howell test',
+  dunn: "Dunn's multiple comparisons test",
+  tamhane: "Tamhane's T2 test",
+  dunnettT3: "Dunnett's T3 test",
+  bky: 'the two-stage step-up method of Benjamini, Krieger and Yekutieli (false discovery rate)',
+  bh: 'the Benjamini-Hochberg false discovery rate method',
+};
+
+const TTEST: Record<string, string> = {
+  unpaired: "an unpaired two-sample t test",
+  welch: "an unpaired t test with Welch's correction (not assuming equal SDs)",
+  mannWhitney: 'a Mann-Whitney test',
+  ks: 'a Kolmogorov-Smirnov test',
+  paired: 'a paired t test',
+  ratioPaired: 'a ratio paired t test (on the logarithms of the values)',
+  wilcoxon: 'a Wilcoxon matched-pairs signed rank test',
+};
+const ANOVA1: Record<string, string> = {
+  ordinary: 'an ordinary one-way ANOVA',
+  welch: 'a Welch ANOVA',
+  brownForsythe: 'a Brown-Forsythe ANOVA',
+  rm: 'a repeated measures one-way ANOVA',
+  mixed: 'a mixed-effects model (REML)',
+  kruskal: 'a Kruskal-Wallis test',
+  friedman: 'a Friedman test',
+};
+
+/** One paragraph, ready to paste into a paper's methods section. */
+export function methodsParagraph(a: Analysis, table: DataTable | undefined, version: string): string {
+  const p = a.params;
+  const sets = table ? a.dataSetIds.map((id) => table.dataSets.find((d) => d.id === id)?.title).filter(Boolean) : [];
+  const what = sets.length ? ` of ${sets.length === 1 ? sets[0] : `${sets.slice(0, -1).join(', ')} and ${sets[sets.length - 1]}`}` : '';
+  const post = (key: unknown) => (key && key !== 'none' ? POSTTESTS[String(key)] ?? String(key) : '');
+  const s: string[] = [];
+  switch (a.type) {
+    case 'ttest':
+    case 'ttest.unpaired':
+      s.push(`Groups were compared with ${TTEST[String(p.test ?? 'welch')] ?? 'a t test'} (${tails(p.tails)}), with ${pct(p.ciLevel)} confidence intervals for the difference.`);
+      break;
+    case 'anova1': {
+      s.push(`Groups were compared with ${ANOVA1[String(p.test ?? 'ordinary')] ?? 'a one-way ANOVA'}.`);
+      if ((p.test === 'rm' || p.test === 'mixed') && !p.sphericity) s.push(`Sphericity was not assumed; the ${p.correction === 'hf' ? 'Huynh-Feldt' : 'Geisser-Greenhouse'} correction was applied.`);
+      const pt = post(p.posttest);
+      if (pt) s.push(`${p.compare === 'control' ? 'Each group was compared with the control group' : 'Every pair of groups was compared'} using ${pt}.`);
+      break;
+    }
+    case 'anova2': {
+      const rm = p.matching === 'stacked' || p.matching === 'rows';
+      s.push(`Data were analyzed with ${rm ? (p.fit === 'mixed' ? 'a two-way mixed-effects model (REML)' : 'a two-way repeated measures ANOVA') : 'an ordinary two-way ANOVA (type III sums of squares)'}${p.interaction === false ? ' without an interaction term' : ', including the interaction'}.`);
+      const pt = post(p.posttest);
+      if (pt) s.push(`Multiple comparisons used ${pt}.`);
+      break;
+    }
+    case 'art':
+      s.push('Because the residuals were not assumed to be Gaussian, the two factors and their interaction were tested with an aligned rank transform (ART) ANOVA (Wobbrock et al., 2011): for each effect the responses were aligned, ranked, and analyzed with a full factorial ANOVA.');
+      break;
+    case 'meta':
+      s.push(`Study estimates were pooled with a ${p.model === 'fixed' ? 'fixed-effect (inverse variance)' : `random-effects model, with the between-study variance estimated by ${p.tau2 === 'dl' ? 'the DerSimonian-Laird method' : p.tau2 === 'pm' ? 'the Paule-Mandel method' : 'restricted maximum likelihood'}`}${p.measure === 'ratio' ? ', on the log scale' : ''}. Heterogeneity was summarized with Cochran's Q and I², and small-study effects with Egger's regression test.`);
+      break;
+    case 'glm':
+      s.push(`A generalized linear model with a ${String(p.family ?? 'gaussian') === 'gaussian' ? 'Gaussian' : String(p.family) === 'negbin' ? 'negative binomial' : String(p.family) === 'invgauss' ? 'inverse Gaussian' : String(p.family)} distribution and ${String(p.link ?? 'its canonical')} link was fitted by maximum likelihood (iteratively reweighted least squares).`);
+      break;
+    case 'lmm':
+      s.push(`A linear mixed-effects model with random intercepts${p.slope && p.slope !== 'none' ? ` and random slopes for ${String(p.slope)}` : ''} for each subject was fitted by ${p.method === 'ml' ? 'maximum likelihood' : 'restricted maximum likelihood (REML)'}.${p.slope && p.slope !== 'none' ? ' The random slope was tested with a likelihood ratio test against a 50:50 mixture of chi-square distributions with 1 and 2 degrees of freedom.' : ''}`);
+      break;
+    case 'gee':
+      s.push(`Generalized estimating equations (Liang and Zeger, 1986) with a ${String(p.family ?? 'gaussian') === 'gaussian' ? 'Gaussian' : String(p.family)} distribution and ${String(p.corr ?? 'exchangeable') === 'ar1' ? 'first-order autoregressive' : String(p.corr ?? 'exchangeable')} working correlation were used, with robust (sandwich) standard errors.`);
+      break;
+    case 'finegray':
+      s.push(`Subdistribution hazard ratios were estimated by Fine-Gray regression (Fine and Gray, 1999), with inverse probability of censoring weights from the Kaplan-Meier estimate of censoring and ${p.se === 'model' ? 'model-based' : 'robust (sandwich)'} standard errors.`);
+      break;
+    case 'quantreg':
+      s.push(`Quantile regression (Koenker and Bassett, 1978) was fitted at quantile${((p.quantiles as number[] | undefined) ?? [0.5]).length > 1 ? 's' : ''} ${((p.quantiles as number[] | undefined) ?? [0.5]).join(', ')}, with standard errors from a kernel estimate of the sparsity.`);
+      break;
+    case 'passingBablok':
+      s.push('The two methods were compared by Passing-Bablok regression (Passing and Bablok, 1983), with confidence intervals for the slope and intercept from the ranks of the pairwise slopes and linearity checked with the cusum test.');
+      break;
+    case 'mice':
+      s.push(`Missing values were imputed ${Number(p.imputations ?? 20)} times by multivariate imputation by chained equations (MICE, predictive mean matching; random seed ${String(p.seed ?? 1)}), each completed data set was analyzed by multiple linear regression, and the results were pooled with Rubin's rules.`);
+      break;
+    case 'rocCompare':
+      s.push("The areas under two ROC curves were compared with DeLong's nonparametric method (DeLong, DeLong and Clarke-Pearson, 1988).");
+      break;
+    case 'cmprisk':
+      s.push(`Cumulative incidence of the event of interest, with other events as competing risks, was estimated by the Aalen-Johansen method; groups were compared with a Gray-type test whose P value came from ${Number(p.permutations ?? 2000).toLocaleString('en-US')} permutations of the group labels.`);
+      break;
+    case 'bootstrap':
+      s.push(`${pct(p.ciLevel)} confidence intervals for the ${String(p.statistic ?? 'mean') === 'sd' ? 'standard deviation' : String(p.statistic ?? 'mean') === 'trimmed' ? '20% trimmed mean' : String(p.statistic ?? 'mean')} were computed by ${p.method === 'percentile' ? 'percentile' : p.method === 'basic' ? 'basic' : 'bias-corrected and accelerated (BCa)'} bootstrap with ${Number(p.resamples ?? 10000).toLocaleString('en-US')} resamples (random seed ${String(p.seed ?? 18001)}).`);
+      if (p.difference && p.difference !== 'none') s.push(`The difference between the two groups was bootstrapped ${p.difference === 'paired' ? 'by resampling matched pairs' : 'by resampling each group independently'}.`);
+      break;
+    case 'permutation':
+      s.push(
+        p.design === 'anova'
+          ? `Groups were compared with a permutation test of the one-way ANOVA F statistic (${Number(p.permutations ?? 20000).toLocaleString('en-US')} random permutations unless every arrangement could be enumerated; seed ${String(p.seed ?? 18002)}).`
+          : `Groups were compared with a ${p.design === 'paired' ? 'paired (sign-flip)' : 'two-sample'} permutation test of the difference in ${p.statistic === 'median' ? 'medians' : 'means'} (${p.tail === 'greater' || p.tail === 'less' ? 'one-tailed' : 'two-tailed'}; exact when every arrangement could be enumerated, otherwise ${Number(p.permutations ?? 20000).toLocaleString('en-US')} random permutations; seed ${String(p.seed ?? 18002)}).`,
+      );
+      break;
+    case 'onesample':
+      s.push(`Each column was compared with a hypothetical ${p.test === 'wilcoxon' ? 'median' : 'mean'} of ${String(p.hypothetical ?? 0)} using ${p.test === 'wilcoxon' ? 'a Wilcoxon signed rank test' : 'a one sample t test'} (${tails(p.tails)}).`);
+      break;
+    case 'tost':
+      s.push(`Equivalence was assessed with two one-sided t tests (TOST) using margins of ${String(p.lower ?? -1)} and ${String(p.upper ?? 1)}, at alpha = ${alpha(p)}.`);
+      break;
+    case 'normality':
+      s.push('Normality was assessed with the D\'Agostino-Pearson, Anderson-Darling, Shapiro-Wilk and Kolmogorov-Smirnov tests.');
+      break;
+    case 'outliers':
+      s.push(p.method === 'rout' ? `Outliers were identified with the ROUT method (Q = ${String(p.Q ?? 1)}%).` : `Outliers were identified with ${p.method === 'iterGrubbs' ? 'the iterative' : 'a single'} Grubbs' test (alpha = ${alpha(p)}).`);
+      break;
+    case 'correlation':
+      s.push(`Correlation was quantified with ${p.method === 'spearman' ? "Spearman's rank correlation" : "Pearson's correlation coefficient"} (${tails(p.tails)}), with ${pct(p.ciLevel)} confidence intervals.`);
+      break;
+    case 'linreg':
+      s.push(`Data were fitted by simple linear regression${p.throughOrigin ? ' constrained through the origin' : ''}${p.compare ? '; slopes and intercepts were compared between data sets' : ''}.`);
+      break;
+    case 'nonlin':
+      s.push(`Curves were fitted by nonlinear least-squares regression (model: ${String(p.model ?? 'dose-response')}), with ${pct(p.ciLevel)} ${p.ciMethod === 'asymptotic' ? 'asymptotic' : 'profile likelihood'} confidence intervals for the parameters.`);
+      break;
+    case 'contingency':
+      s.push(`Proportions were compared with ${p.test === 'chi2' ? 'a chi-square test' : p.test === 'fisher' ? "Fisher's exact test" : "Fisher's exact test (2×2 tables) or a chi-square test (larger tables)"} (${tails(p.tails)}).`);
+      break;
+    case 'survival':
+      s.push(`Survival was estimated by the Kaplan-Meier method and curves were compared with the log-rank (Mantel-Cox) test; hazard ratios were estimated by the Mantel-Haenszel method${p.pairwise ? `, with pairwise comparisons corrected by ${p.pairwiseCorrection === 'bonferroni' ? 'Bonferroni' : p.pairwiseCorrection === 'none' ? 'no correction' : 'the Holm-Šídák method'}` : ''}.`);
+      break;
+    case 'kappa':
+      s.push(`Agreement between two raters was quantified with ${p.weights === 'linear' ? 'linearly weighted' : p.weights === 'quadratic' ? 'quadratically weighted' : 'unweighted'} Cohen's kappa with ${pct(p.ciLevel)} confidence intervals.`);
+      break;
+    case 'icc':
+      s.push(`Reliability was quantified with the intraclass correlation coefficient (${String(p.model ?? 'ICC2')}, Shrout and Fleiss) with ${pct(p.ciLevel)} confidence intervals.`);
+      break;
+    case 'cronbach':
+      s.push(`Internal consistency was quantified with Cronbach's alpha, with a ${pct(p.ciLevel)} confidence interval (Feldt).`);
+      break;
+    case 'hclust':
+      s.push(`Rows were clustered hierarchically (${String(p.linkage ?? 'average')} linkage, ${String(p.distance ?? 'euclidean')} distance) after ${p.scale === 'none' ? 'no scaling' : p.scale === 'center' ? 'centering' : 'standardizing'} each variable.`);
+      break;
+    case 'kmeans':
+      s.push(`K-means clustering was run for ${String(p.kMin ?? 1)} to ${String(p.kMax ?? 8)} clusters (${String(p.starts ?? 25)} random starts each); the number of clusters was chosen by the silhouette score.`);
+      break;
+    default: {
+      const label = analysisDef(a.type)?.label ?? a.type;
+      s.push(`Data were analyzed with ${label.replace(/\s*\(.*\)$/, '').toLowerCase()}.`);
+    }
+  }
+  const al = a.params.alpha;
+  if (typeof al === 'number' && !['tost', 'outliers'].includes(a.type)) s.push(`P values below ${al} were considered significant.`);
+  else if (['ttest', 'anova1', 'anova2', 'art', 'permutation', 'contingency', 'survival', 'correlation', 'onesample'].includes(a.type)) s.push('P values below 0.05 were considered significant.');
+  const ex = table ? excludedCount(table, a.dataSetIds) : 0;
+  if (ex) s.push(`${ex} value${ex === 1 ? ' was' : 's were'} excluded from the analysis.`);
+  if (what) s.unshift(`Data${what.replace(/^ of/, ':')}.`);
+  s.push(`Analyses were performed with Graph stat ${version}.`);
+  return s.join(' ');
+}
+
+function excludedCount(table: DataTable, ids: string[]): number {
+  let n = 0;
+  for (const id of ids) {
+    const ds = table.dataSets.find((d) => d.id === id);
+    if (!ds) continue;
+    ds.sub.forEach((col, k) => col.forEach((v, r) => v !== null && isExcluded(ds, k, r) && n++));
+  }
+  return n;
+}
+
+export interface Check {
+  level: 'ok' | 'warn' | 'info';
+  text: string;
+}
+
+const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+const sd = (v: number[]) => {
+  const m = mean(v);
+  return Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, v.length - 1));
+};
+function skew(v: number[]) {
+  if (v.length < 3) return 0;
+  const m = mean(v);
+  const s = sd(v) || 1;
+  const n = v.length;
+  return ((n / ((n - 1) * (n - 2))) * v.reduce((a, b) => a + ((b - m) / s) ** 3, 0));
+}
+function quart(sorted: number[], q: number) {
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos);
+  return sorted[lo] + (sorted[Math.min(sorted.length - 1, lo + 1)] - sorted[lo]) * (pos - lo);
+}
+function farOut(v: number[]) {
+  if (v.length < 5) return 0;
+  const s = [...v].sort((a, b) => a - b);
+  const q1 = quart(s, 0.25);
+  const q3 = quart(s, 0.75);
+  const iqr = q3 - q1;
+  return v.filter((x) => x < q1 - 3 * iqr || x > q3 + 3 * iqr).length;
+}
+
+/** Values of each chosen data set of a column-like table (all subcolumns of grouped tables pooled per data set). */
+function groupsOf(table: DataTable, ids: string[]): { title: string; v: number[] }[] {
+  return ids
+    .map((id) => table.dataSets.find((d) => d.id === id))
+    .filter((d): d is DataSet => !!d)
+    .map((d) => ({ title: d.title, v: table.kind === 'grouped' ? d.sub.flatMap((col, k) => col.filter((x, r): x is number => typeof x === 'number' && !isExcluded(d, k, r))) : columnValues(d) }));
+}
+
+const PARAMETRIC = (a: Analysis) =>
+  (a.type === 'ttest' && ['unpaired', 'welch', 'paired', 'ratioPaired'].includes(String(a.params.test ?? 'welch'))) ||
+  (a.type === 'anova1' && ['ordinary', 'welch', 'brownForsythe', 'rm', 'mixed'].includes(String(a.params.test ?? 'ordinary'))) ||
+  a.type === 'anova2' ||
+  a.type === 'onesample' && a.params.test !== 'wilcoxon' ||
+  a.type === 'tost';
+
+/** The analysis checklist: each assumption the data can be checked against, with a plain verdict. */
+export function analysisChecklist(a: Analysis, table: DataTable | undefined): Check[] {
+  if (!table) return [];
+  const out: Check[] = [];
+  const raw = table.yFormat === 'raw';
+  const columnLike = ['column', 'grouped', 'nested'].includes(table.kind);
+  const groups = columnLike && raw ? groupsOf(table, a.dataSetIds) : [];
+  const ex = excludedCount(table, a.dataSetIds);
+  if (ex) out.push({ level: 'info', text: `${ex} excluded value${ex === 1 ? ' is' : 's are'} left out of this analysis (shown in blue italics in the table).` });
+  if (groups.length) {
+    const small = groups.filter((g) => g.v.length < 5);
+    if (small.length) out.push({ level: 'warn', text: `Small samples: ${small.map((g) => `${g.title} (n = ${g.v.length})`).join(', ')}. With fewer than 5 values, tests of assumptions have little power and nonparametric tests cannot reach small P values.` });
+    else out.push({ level: 'ok', text: `Every group has at least 5 values (smallest n = ${Math.min(...groups.map((g) => g.v.length))}).` });
+    if (PARAMETRIC(a)) {
+      const skewed = groups.filter((g) => g.v.length >= 8 && Math.abs(skew(g.v)) > 1);
+      if (skewed.length)
+        out.push({ level: 'warn', text: `Skewed data: ${skewed.map((g) => `${g.title} (skewness ${skew(g.v).toFixed(2)})`).join(', ')}. This test assumes Gaussian data (or residuals). Consider a log transform, a nonparametric test, a permutation test or bootstrap intervals.` });
+      else out.push({ level: 'ok', text: 'No group is strongly skewed (|skewness| below 1 where n ≥ 8). Run Normality and Lognormality Tests for a formal check.' });
+      const pos = groups.filter((g) => g.v.length >= 2);
+      if (pos.length >= 2) {
+        const sds = pos.map((g) => sd(g.v)).filter((x) => x > 0);
+        const ratio = sds.length >= 2 ? Math.max(...sds) / Math.min(...sds) : 1;
+        const equalAssumed = (a.type === 'ttest' && a.params.test === 'unpaired') || (a.type === 'anova1' && (a.params.test ?? 'ordinary') === 'ordinary') || (a.type === 'anova2' && !['stacked', 'rows'].includes(String(a.params.matching)));
+        if (ratio > 2 && equalAssumed)
+          out.push({ level: 'warn', text: `Unequal spread: the largest SD is ${ratio.toFixed(1)} times the smallest. This test assumes equal SDs; ${a.type === 'ttest' ? "Welch's t test" : a.type === 'anova1' ? 'Welch or Brown-Forsythe ANOVA' : 'a transform of the data'} does not.` });
+        else if (equalAssumed) out.push({ level: 'ok', text: `The SDs are similar (largest/smallest = ${ratio.toFixed(1)}).` });
+      }
+    }
+    const far = groups.map((g) => ({ g, k: farOut(g.v) })).filter((x) => x.k);
+    if (far.length) out.push({ level: 'warn', text: `Far-out values (beyond 3 × IQR from the quartiles) in ${far.map((x) => `${x.g.title} (${x.k})`).join(', ')}. Check them for entry errors, or run Identify Outliers.` });
+    if ((a.type === 'ttest' && ['paired', 'ratioPaired', 'wilcoxon'].includes(String(a.params.test))) || (a.type === 'anova1' && ['rm', 'friedman', 'mixed'].includes(String(a.params.test)))) {
+      const n = groups.map((g) => g.v.length);
+      if (Math.min(...n) !== Math.max(...n)) out.push({ level: 'info', text: 'The groups have different numbers of values: rows with a missing value are left out of a matched analysis (a mixed-effects model keeps them).' });
+      if (a.params.test === 'ratioPaired' && groups.some((g) => g.v.some((x) => x <= 0))) out.push({ level: 'warn', text: 'A ratio paired t test needs values above 0; zeros and negative values cannot be analyzed.' });
+    }
+    if ((a.type === 'ttest' && ['mannWhitney', 'wilcoxon'].includes(String(a.params.test))) || (a.type === 'anova1' && ['kruskal', 'friedman'].includes(String(a.params.test)))) {
+      const all = groups.flatMap((g) => g.v);
+      const ties = all.length - new Set(all).size;
+      if (ties > all.length / 4) out.push({ level: 'info', text: `Many tied values (${ties}). Rank tests handle ties, but with many of them exact P values are not possible and the test loses power.` });
+    }
+    if (a.type === 'art' || a.type === 'anova2') {
+      const cellN = table.dataSets.filter((d) => a.dataSetIds.includes(d.id)).flatMap((d) => Array.from({ length: table.rowCount }, (_, r) => d.sub.filter((col, k) => typeof col[r] === 'number' && !isExcluded(d, k, r)).length)).filter((n) => n > 0);
+      if (cellN.length && Math.min(...cellN) !== Math.max(...cellN)) out.push({ level: 'info', text: `Unbalanced design: cells have ${Math.min(...cellN)} to ${Math.max(...cellN)} values. Type III sums of squares are used, but power is lower than with equal numbers.` });
+    }
+  }
+  if (a.type === 'contingency' && table.kind === 'contingency') {
+    const counts = table.dataSets.filter((d) => a.dataSetIds.includes(d.id)).map((d) => d.sub[0] ?? []);
+    const rows = Math.max(0, ...counts.map((c) => c.length));
+    const rs = Array.from({ length: rows }, (_, r) => counts.reduce((s, c) => s + (Number(c[r]) || 0), 0));
+    const cs = counts.map((c) => c.reduce<number>((s, v) => s + (Number(v) || 0), 0));
+    const N = cs.reduce((s, v) => s + v, 0);
+    if (N > 0) {
+      let low = 0;
+      let cells = 0;
+      rs.forEach((r) => cs.forEach((c) => r > 0 && c > 0 && (cells++, (r * c) / N < 5 && low++)));
+      if (low) out.push({ level: rows === 2 && cs.length === 2 ? 'info' : 'warn', text: `${low} of ${cells} cells have an expected count below 5. ${rows === 2 && cs.length === 2 ? "Fisher's exact test is accurate here." : 'The chi-square approximation may be poor; combine categories if that makes sense.'}` });
+      else out.push({ level: 'ok', text: 'Every expected count is at least 5, so the chi-square approximation is good.' });
+    }
+  }
+  if (a.type === 'survival') out.push({ level: 'info', text: 'The log-rank test and the hazard ratio assume proportional hazards: curves that cross suggest this does not hold.' });
+  if (a.type === 'bootstrap' && groups.some((g) => g.v.length < 15)) out.push({ level: 'warn', text: 'Bootstrap intervals are too narrow with fewer than about 15 values per group.' });
+  if (!out.length) out.push({ level: 'info', text: 'No automatic checks apply to this analysis. Look at a graph of the data before relying on the results.' });
+  return out;
+}

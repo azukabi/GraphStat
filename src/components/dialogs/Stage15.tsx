@@ -1,0 +1,208 @@
+import { useEffect, useState } from 'react';
+import { Field, Modal } from '../Modal';
+import { closeDialog, edit, showToast, useStore } from '../../model/store';
+import { formatResult } from '../../model/format';
+import type { AnalysisResult, Id } from '../../model/types';
+import { allStyles, applyStyle, deleteStyle, saveStyle, styleFromGraph, type GraphStyle } from '../../graph/styles';
+import { runOnce } from '../../stats/engine';
+import { SpecChart, type SpecChartData } from '../../graph/ResultCharts';
+import { Sel } from './controls';
+
+type Design = 'ttest2' | 'paired' | 'anova1' | 'prop2' | 'logrank';
+const DESIGNS: { id: Design; label: string }[] = [
+  { id: 'ttest2', label: 'Unpaired t test (two groups)' },
+  { id: 'paired', label: 'Paired t test' },
+  { id: 'anova1', label: 'One-way ANOVA' },
+  { id: 'prop2', label: 'Compare two proportions' },
+  { id: 'logrank', label: 'Survival: logrank test' },
+];
+
+/** Power and sample size calculator (Analyze menu). */
+export function PowerDialog() {
+  const [p, setP] = useState<Record<string, string | number>>({ design: 'ttest2', find: 'n', alpha: 0.05, tails: 2, power: 0.8, n: 20, delta: 5, sd: 10, means: '10, 12, 15', p1: 0.2, p2: 0.35, hr: 0.5, pevent: 0.6 });
+  const [res, setRes] = useState<AnalysisResult | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const set = (patch: Record<string, string | number>) => setP((q) => ({ ...q, ...patch }));
+  useEffect(() => {
+    let live = true;
+    const t = setTimeout(() => {
+      runOnce('power', {}, p)
+        .then((r) => live && (setRes(r), setErr(null)))
+        .catch((e: Error) => live && (setErr(e.message), setRes(null)));
+    }, 200);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [p]);
+  const num = (k: string, label: string, hint?: string) => (
+    <Field label={label} hint={hint}>
+      <input className={`inp sm pw-${k}`} value={String(p[k] ?? '')} onChange={(e) => set({ [k]: e.target.value })} />
+    </Field>
+  );
+  const d = p.design as Design;
+  const tab = res?.tabs[0];
+  const copy = () => {
+    if (!tab) return;
+    const text = tab.rows.map((r) => `${r.label}\t${r.cells.length ? formatResult(r, r.cells[0]) : ''}`).join('\n');
+    navigator.clipboard?.writeText(text).catch(() => {});
+  };
+  return (
+    <Modal title="Power and Sample Size" onOk={closeDialog} onCancel={closeDialog} okLabel="Close" width={820}>
+      <div className="power-dlg">
+        <div className="form">
+          <Field label="Design">
+            <Sel value={d} onChange={(v) => set({ design: v })} options={DESIGNS} />
+          </Field>
+          <div className="side-head">Find</div>
+          <label className="radio-row">
+            <input type="radio" name="pfind" checked={p.find === 'n'} onChange={() => set({ find: 'n' })} /> Sample size for a given power
+          </label>
+          <label className="radio-row">
+            <input type="radio" name="pfind" className="pw-find-power" checked={p.find === 'power'} onChange={() => set({ find: 'power' })} /> Power for a given sample size
+          </label>
+          {p.find === 'n' ? num('power', 'Desired power (0 to 1)') : num('n', d === 'paired' ? 'Number of pairs' : 'Subjects per group')}
+          {num('alpha', 'Alpha')}
+          {d !== 'anova1' && (
+            <Field label="Tails">
+              <Sel value={Number(p.tails)} onChange={(v) => set({ tails: v })} options={[{ id: 2, label: 'Two-tailed' }, { id: 1, label: 'One-tailed' }]} />
+            </Field>
+          )}
+          <div className="side-head">Effect to detect</div>
+          {(d === 'ttest2' || d === 'paired') && (
+            <>
+              {num('delta', d === 'paired' ? 'Mean difference' : 'Difference between means')}
+              {num('sd', d === 'paired' ? 'SD of the differences' : 'SD (each group)')}
+            </>
+          )}
+          {d === 'anova1' && (
+            <>
+              {num('means', 'Group means', 'Separated by commas')}
+              {num('sd', 'SD (each group)')}
+            </>
+          )}
+          {d === 'prop2' && (
+            <>
+              {num('p1', 'Proportion in group 1 (0 to 1)')}
+              {num('p2', 'Proportion in group 2 (0 to 1)')}
+            </>
+          )}
+          {d === 'logrank' && (
+            <>
+              {num('hr', 'Hazard ratio')}
+              {num('pevent', 'Fraction of subjects with an event (0 to 1)')}
+            </>
+          )}
+        </div>
+        <div className="power-out">
+          {err && <p className="warn-text">{err}</p>}
+          {tab && (
+            <>
+              <table className="res-table power-table">
+                <tbody>
+                  {tab.rows.map((r, i) =>
+                    r.section ? (
+                      <tr key={i} className="sec">
+                        <td colSpan={2}>{r.label}</td>
+                      </tr>
+                    ) : (
+                      <tr key={i}>
+                        <td>{r.label}</td>
+                        <td className="num">{r.cells.length ? formatResult(r, r.cells[0]) : ''}</td>
+                      </tr>
+                    ),
+                  )}
+                </tbody>
+              </table>
+              {tab.chart && <SpecChart spec={tab.chart as unknown as SpecChartData} xTitle={d === 'paired' ? 'Number of pairs' : 'Subjects per group'} />}
+              <button className="btn" onClick={copy}>
+                Copy results
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+/** Graph styles: save the look of a graph under a name, and apply a saved or built-in style. */
+export function GraphStylesDialog({ graphId }: { graphId: Id }) {
+  const graphs = useStore((s) => s.project.graphs);
+  const graph = graphs[graphId];
+  const [list, setList] = useState<GraphStyle[]>(() => allStyles());
+  const [sel, setSel] = useState<string>(() => list[0]?.id ?? '');
+  const [name, setName] = useState('');
+  const [scope, setScope] = useState<'this' | 'all'>('this');
+  if (!graph) return null;
+  const chosen = list.find((s) => s.id === sel);
+  const apply = () => {
+    if (!chosen) return;
+    const ids = scope === 'all' ? Object.keys(graphs) : [graphId];
+    edit(`Apply style ${chosen.name}`, (p) => {
+      for (const id of ids) if (p.graphs[id]) applyStyle(p.graphs[id], chosen);
+    });
+    showToast(`Applied "${chosen.name}" to ${ids.length === 1 ? 'this graph' : `${ids.length} graphs`}.`);
+    closeDialog();
+  };
+  const save = () => {
+    const nm = name.trim();
+    if (!nm) return;
+    const st = styleFromGraph(graph, nm);
+    saveStyle(st);
+    const next = allStyles();
+    setList(next);
+    setSel(next.find((s) => s.name === nm)?.id ?? st.id);
+    setName('');
+    showToast(`Saved the look of "${graph.name}" as "${nm}".`);
+  };
+  return (
+    <Modal title="Graph Styles" onCancel={closeDialog} onOk={apply} okLabel="Apply" okDisabled={!chosen} width={560}>
+      <div className="styles-dlg">
+        <div className="side-head">Styles</div>
+        <div className="style-list">
+          {list.map((s) => (
+            <label key={s.id} className={`style-row ${s.id === sel ? 'on' : ''}`}>
+              <input type="radio" name="gstyle" checked={s.id === sel} onChange={() => setSel(s.id)} />
+              <span className="style-swatches">
+                {(s.formats ?? []).slice(0, 4).map((f, i) => (
+                  <i key={i} style={{ background: f.barFill ?? f.color ?? '#999', borderColor: f.barBorder ?? f.color ?? '#333' }} />
+                ))}
+              </span>
+              <span className="style-name">{s.name}</span>
+              <span className="muted small">{s.builtIn ? 'built in' : 'saved'}</span>
+              {!s.builtIn && (
+                <button
+                  className="btn small style-del"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    deleteStyle(s.id);
+                    const next = allStyles();
+                    setList(next);
+                    if (sel === s.id) setSel(next[0]?.id ?? '');
+                  }}
+                >
+                  Delete
+                </button>
+              )}
+            </label>
+          ))}
+        </div>
+        <label className="radio-row">
+          <input type="radio" checked={scope === 'this'} onChange={() => setScope('this')} /> Apply to this graph
+        </label>
+        <label className="radio-row">
+          <input type="radio" className="style-all" checked={scope === 'all'} onChange={() => setScope('all')} /> Apply to every graph in the project ({Object.keys(graphs).length})
+        </label>
+        <p className="muted small">A style changes fonts, text sizes, frame, gridlines, axis appearance and the colors and symbols of data sets. Data, titles, axis ranges and graph size stay as they are.</p>
+        <div className="side-head">Save this graph's look</div>
+        <div className="radio-row">
+          <input className="inp style-name-inp" placeholder="Style name" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} />
+          <button className="btn style-save" disabled={!name.trim()} onClick={save}>
+            Save Style
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}

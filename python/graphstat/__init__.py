@@ -1,0 +1,111 @@
+"""Graph stat statistics engine. Runs in Pyodide inside the app and on CPython in tests."""
+import json
+
+from . import power, readers, stage16, stage17, stage18, stage19, stage20
+from . import anova, colextra, generate, mvmodels, transforms, xyextra, contingency, multivar, nested, parts, descriptive, survival, nonlin, normality, onesample, ttest, twoway, xy
+
+ANALYSES = {
+    "descriptive": descriptive.run,
+    "ttest.unpaired": ttest.run_unpaired,
+    "ttest": ttest.run_ttests,
+    "onesample": onesample.run,
+    "anova1": anova.run,
+    "normality": normality.run_normality,
+    "outliers": normality.run_outliers,
+    "linreg": xy.run_linear,
+    "correlation": xy.run_correlation,
+    "nonlin": nonlin.run,
+    "anova2": twoway.run,
+    "multit": twoway.run_multiple_t,
+    "contingency": contingency.run,
+    "survival": survival.run,
+    "fraction": parts.run_fraction,
+    "roc": parts.run_roc,
+    "blandAltman": parts.run_bland_altman,
+    "nestedt": nested.run_t,
+    "nested1": nested.run_anova,
+    "corrMatrix": multivar.run_corr_matrix,
+    "mlr": multivar.run_mlr,
+    "pca": multivar.run_pca,
+    "transform": transforms.run_transform,
+    "transformConc": transforms.run_transform_conc,
+    "normalize": transforms.run_normalize,
+    "prune": transforms.run_prune,
+    "baseline": transforms.run_baseline,
+    "transpose": transforms.run_transpose,
+    "auc": xyextra.run_auc,
+    "smooth": xyextra.run_smooth,
+    "spline": xyextra.run_spline,
+    "deming": xyextra.run_deming,
+    "logistic": xyextra.run_logistic,
+    "rowStats": xyextra.run_row_stats,
+    "freq": colextra.run_freq,
+    "pstack": colextra.run_pstack,
+    "anova3": colextra.run_anova3,
+    "cox": mvmodels.run_cox,
+    "mvNonlin": mvmodels.run_mv_nonlin,
+    "mvSurvival": mvmodels.run_mv_survival,
+    "mlogistic": mvmodels.run_mlogistic,
+    "multifactor": mvmodels.run_multifactor,
+    "kmeans": mvmodels.run_kmeans,
+    "hclust": mvmodels.run_hclust,
+    "extract": mvmodels.run_extract,
+    "selectTransform": mvmodels.run_select_transform,
+    "obsexp": generate.run_obsexp,
+    "function": generate.run_function,
+    "simXY": generate.run_sim_xy,
+    "simColumn": generate.run_sim_column,
+    "sim2x2": generate.run_sim_2x2,
+    "montecarlo": generate.run_montecarlo,
+    "power": power.run,
+    "readSas": readers.run_read_sas,
+    "tost": stage16.run_tost,
+    "ancova": stage16.run_ancova,
+    "poisson": stage17.run_poisson,
+    "kappa": stage17.run_kappa,
+    "fleiss": stage17.run_fleiss,
+    "icc": stage17.run_icc,
+    "cronbach": stage17.run_cronbach,
+    "bootstrap": stage18.run_bootstrap,
+    "permutation": stage18.run_permutation,
+    "art": stage18.run_art,
+    "meta": stage19.run_meta,
+    "glm": stage19.run_glm,
+    "lmm": stage20.run_lmm,
+    "gee": stage20.run_gee,
+    "finegray": stage20.run_finegray,
+    "quantreg": stage20.run_quantreg,
+    "passingBablok": stage20.run_passing_bablok,
+    "mice": stage20.run_mice,
+    "rocCompare": stage19.run_roccompare,
+    "cmprisk": stage19.run_cmprisk,
+}
+
+VERSION = "0.20.0"
+
+
+def run(analysis_type, data, params):
+    """Run one analysis. `data` and `params` are plain dicts. Returns a plain dict."""
+    if analysis_type not in ANALYSES:
+        raise ValueError(f"Unknown analysis: {analysis_type}")
+    return ANALYSES[analysis_type](data, params)
+
+
+def run_json(analysis_type, data_json, params_json):
+    """Entry point used by the app's worker: JSON in, JSON out."""
+    result = run(analysis_type, json.loads(data_json), json.loads(params_json))
+    return json.dumps(result, allow_nan=True)
+
+
+def versions():
+    import sys
+
+    import numpy
+    import scipy
+    out = {"graphstat": VERSION, "python": sys.version.split()[0], "numpy": numpy.__version__, "scipy": scipy.__version__}
+    try:  # statsmodels may still be loading in the background (0.20)
+        import statsmodels
+        out["statsmodels"] = statsmodels.__version__
+    except ImportError:
+        pass
+    return out

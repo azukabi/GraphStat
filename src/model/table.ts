@@ -1,0 +1,1028 @@
+import type { DataSet, DataTable, Graph, Id, YFormat } from './types';
+import { letterName, newId } from './ids';
+
+const SUB_TITLES: Record<Exclude<YFormat, 'raw'>, string[]> = {
+  meanSDN: ['Mean', 'SD', 'N'],
+  meanSEMN: ['Mean', 'SEM', 'N'],
+  meanCVN: ['Mean', '%CV', 'N'],
+  meanSD: ['Mean', 'SD'],
+  meanSEM: ['Mean', 'SEM'],
+  meanCV: ['Mean', '%CV'],
+  meanErr: ['Mean', '+Error', '-Error'],
+  meanLimits: ['Mean', 'Upper', 'Lower'],
+};
+
+export function subCount(fmt: YFormat, replicates = 1): number {
+  return fmt === 'raw' ? Math.max(1, replicates) : SUB_TITLES[fmt].length;
+}
+
+/** Does this summary format carry the sample size? Tests on summary data need it. */
+export function formatHasN(fmt: YFormat): boolean {
+  return fmt === 'meanSDN' || fmt === 'meanSEMN' || fmt === 'meanCVN';
+}
+
+export interface SummaryCell {
+  mean: number;
+  /** null when the format gives no SD (mean with SEM but no N, or plus/minus error values). */
+  sd: number | null;
+  sem: number | null;
+  n: number | null;
+  /** Error bar ends typed in directly (mean with +/- errors, or upper and lower limits). */
+  fixed?: [number, number];
+}
+
+/** One summary-data cell read from its subcolumns: mean, then the error value(s), then N. */
+export function summaryCell(fmt: YFormat, mean: number | null | undefined, a: number | null | undefined, b: number | null | undefined): SummaryCell | null {
+  if (mean == null || !Number.isFinite(mean)) return null;
+  const has = (v: number | null | undefined): v is number => v != null && Number.isFinite(v);
+  switch (fmt) {
+    case 'meanErr':
+      return { mean, sd: null, sem: null, n: null, fixed: has(a) || has(b) ? [mean - (has(b) ? b : has(a) ? a : 0), mean + (has(a) ? a : has(b) ? b : 0)] : undefined };
+    case 'meanLimits':
+      return { mean, sd: null, sem: null, n: null, fixed: has(a) || has(b) ? [has(b) ? b : mean, has(a) ? a : mean] : undefined };
+    default: {
+      const n = formatHasN(fmt) ? (has(b) && b >= 1 ? b : null) : null;
+      let sd: number | null = null;
+      let sem: number | null = null;
+      if (has(a)) {
+        if (fmt === 'meanSDN' || fmt === 'meanSD') sd = a;
+        else if (fmt === 'meanCVN' || fmt === 'meanCV') sd = (Math.abs(mean) * a) / 100;
+        else {
+          sem = a;
+          if (n !== null) sd = a * Math.sqrt(n);
+        }
+      }
+      if (sem === null && sd !== null && n !== null) sem = sd / Math.sqrt(n);
+      return { mean, sd, sem, n };
+    }
+  }
+}
+
+export function subTitles(fmt: YFormat, replicates = 1, prefix = 'Y'): string[] {
+  if (fmt !== 'raw') return SUB_TITLES[fmt];
+  if (replicates > 1) return Array.from({ length: replicates }, (_, i) => `${prefix}${i + 1}`);
+  return [''];
+}
+
+/** Sub-columns per data set for this table. */
+export function tableSubCount(t: DataTable): number {
+  return subCount(t.yFormat, t.kind !== 'column' ? t.replicates ?? 1 : 1);
+}
+
+export function makeXYTable(name: string, fmt: YFormat, replicates: number, x: (number | null)[], columns: { title: string; values: (number | null)[][] }[] | null, xTitle = 'X', nSets = 3): DataTable {
+  const subs = subCount(fmt, replicates);
+  const rows = Math.max(x.length, ...(columns ?? []).map((c) => Math.max(0, ...c.values.map((v) => v.length))));
+  const dataSets = columns
+    ? columns.map((c, i) => {
+        const ds = makeDataSet(i, fmt, rows, c.title, subs);
+        c.values.forEach((vals, s) => vals.forEach((v, r) => (ds.sub[s][r] = v)));
+        return ds;
+      })
+    : Array.from({ length: nSets }, (_, i) => makeDataSet(i, fmt, 0, `Data set ${letterName(i)}`, subs));
+  return {
+    id: newId(),
+    name,
+    kind: 'xy',
+    yFormat: fmt,
+    replicates: fmt === 'raw' ? replicates : 1,
+    x: [...x, ...Array(Math.max(0, rows - x.length)).fill(null)],
+    xTitle,
+    rowCount: rows,
+    rowTitles: Array(rows).fill(null),
+    dataSets,
+  };
+}
+
+export function makeGroupedTable(name: string, fmt: YFormat, replicates: number, rowTitles: (string | null)[], columns: { title: string; values: (number | null)[][] }[] | null, nSets = 2): DataTable {
+  const subs = subCount(fmt, replicates);
+  const rows = Math.max(rowTitles.length, ...(columns ?? []).map((c) => Math.max(0, ...c.values.map((v) => v.length))));
+  const dataSets = columns
+    ? columns.map((c, i) => {
+        const ds = makeDataSet(i, fmt, rows, c.title, subs);
+        c.values.forEach((vals, s) => vals.forEach((v, r) => (ds.sub[s][r] = v)));
+        return ds;
+      })
+    : Array.from({ length: nSets }, (_, i) => makeDataSet(i, fmt, 0, `Data set ${letterName(i)}`, subs));
+  return {
+    id: newId(),
+    name,
+    kind: 'grouped',
+    yFormat: fmt,
+    replicates: fmt === 'raw' ? replicates : 1,
+    rowCount: rows,
+    rowTitles: [...rowTitles, ...Array(Math.max(0, rows - rowTitles.length)).fill(null)],
+    dataSets,
+  };
+}
+
+/** Contingency table: rows are groups, each data set is one outcome, cells are counts. */
+export function makeContingencyTable(name: string, rowTitles: (string | null)[], columns: { title: string; counts: (number | null)[] }[] | null, nSets = 2): DataTable {
+  const t = makeGroupedTable(name, 'raw', 1, rowTitles, columns ? columns.map((c) => ({ title: c.title, values: [c.counts] })) : null, nSets);
+  if (!columns) t.dataSets.forEach((d, i) => (d.title = `Outcome ${i + 1}`));
+  return { ...t, kind: 'contingency' };
+}
+
+/** Parts of whole: each row is a part (category), each data set a separate whole. */
+export function makePartsTable(name: string, rowTitles: (string | null)[], columns: { title: string; values: (number | null)[] }[] | null, nSets = 1): DataTable {
+  const t = makeGroupedTable(name, 'raw', 1, rowTitles, columns ? columns.map((c) => ({ title: c.title, values: [c.values] })) : null, nSets);
+  if (!columns) t.dataSets.forEach((d, i) => (d.title = `Whole ${i + 1}`));
+  return { ...t, kind: 'parts' };
+}
+
+/** Nested table: each data set is a treatment, its subcolumns are the subjects (for example rooms,
+ * plates or animals) and each row a replicate within a subject. */
+export function makeNestedTable(name: string, groups: { title: string; subjects: number[][] }[] | null, subjects = 3, nSets = 2): DataTable {
+  const reps = groups ? Math.max(1, ...groups.map((g) => g.subjects.length)) : subjects;
+  const rows = groups ? Math.max(0, ...groups.flatMap((g) => g.subjects.map((s) => s.length))) : 0;
+  const dataSets = groups
+    ? groups.map((g, i) => {
+        const ds = makeDataSet(i, 'raw', rows, g.title, reps);
+        g.subjects.forEach((vals, j) => vals.forEach((v, r) => (ds.sub[j][r] = v)));
+        return ds;
+      })
+    : Array.from({ length: nSets }, (_, i) => makeDataSet(i, 'raw', 0, `Treatment ${String.fromCharCode(65 + i)}`, reps));
+  return { id: newId(), name, kind: 'nested', yFormat: 'raw', replicates: reps, rowCount: rows, rowTitles: Array(rows).fill(null), dataSets };
+}
+
+/** Multiple variables table: each data set (column) is a variable and each row a case. */
+export function makeMultivarTable(name: string, variables: { title: string; values: (number | string | null)[] }[] | null, nVars = 4): DataTable {
+  const t = makeTable(name, 'raw', variables ? variables.map((v) => ({ title: v.title, values: [v.values.map((x) => (typeof x === 'number' ? x : null))] })) : null, nVars);
+  if (!variables) t.dataSets.forEach((d, i) => (d.title = `Variable ${i + 1}`));
+  variables?.forEach((v, i) => {
+    if (v.values.some((x) => typeof x === 'string')) t.dataSets[i].text = v.values.map((x) => (typeof x === 'string' ? x : null));
+  });
+  return { ...t, kind: 'multivar' };
+}
+
+/** Survival table: X is the time, each data set (group) holds 1 for an event and 0 for censored. */
+export function makeSurvivalTable(name: string, groups: { title: string; subjects: [number, 0 | 1][] }[] | null, xTitle = 'Days', nSets = 2): DataTable {
+  if (!groups) {
+    const t = makeXYTable(name, 'raw', 1, [], null, xTitle, nSets);
+    t.dataSets.forEach((d, i) => (d.title = `Group ${i + 1}`));
+    return { ...t, kind: 'survival' };
+  }
+  const x: number[] = [];
+  const cols = groups.map(() => [] as (number | null)[]);
+  groups.forEach((g, gi) =>
+    g.subjects.forEach(([t, e]) => {
+      x.push(t);
+      cols.forEach((c, ci) => c.push(ci === gi ? e : null));
+    }),
+  );
+  const t = makeXYTable(name, 'raw', 1, x, groups.map((g, i) => ({ title: g.title, values: [cols[i]] })), xTitle);
+  return { ...t, kind: 'survival' };
+}
+
+export const Y_FORMAT_LABELS: Record<YFormat, string> = {
+  raw: 'Enter replicate values, stacked into columns',
+  meanSDN: 'Enter mean, SD and N',
+  meanSEMN: 'Enter mean, SEM and N',
+  meanCVN: 'Enter mean, %CV and N',
+  meanSD: 'Enter mean and SD',
+  meanSEM: 'Enter mean and SEM',
+  meanCV: 'Enter mean and %CV',
+  meanErr: 'Enter mean with +/- error values',
+  meanLimits: 'Enter mean with upper and lower limits',
+};
+
+export function makeDataSet(index: number, fmt: YFormat, rows = 0, title?: string, subs?: number): DataSet {
+  return {
+    id: newId(),
+    title: title ?? `Group ${letterName(index)}`,
+    sub: Array.from({ length: subs ?? subCount(fmt) }, () => Array<number | null>(rows).fill(null)),
+    excluded: [],
+  };
+}
+
+export function makeTable(name: string, fmt: YFormat, columns: { title: string; values: (number | null)[][] }[] | null, nSets = 3): DataTable {
+  const rows = columns ? Math.max(0, ...columns.map((c) => Math.max(...c.values.map((v) => v.length)))) : 0;
+  const dataSets = columns
+    ? columns.map((c, i) => {
+        const ds = makeDataSet(i, fmt, rows, c.title);
+        c.values.forEach((vals, s) => vals.forEach((v, r) => (ds.sub[s][r] = v)));
+        return ds;
+      })
+    : Array.from({ length: nSets }, (_, i) => makeDataSet(i, fmt, 0));
+  return {
+    id: newId(),
+    name,
+    kind: 'column',
+    yFormat: fmt,
+    rowCount: rows,
+    rowTitles: Array(rows).fill(null),
+    dataSets,
+  };
+}
+
+// A set per excluded list, built once: the lists are replaced (never changed in place) on every edit,
+// so a list object always has the same contents. This keeps large tables fast (0.18).
+const exclSets = new WeakMap<string[], { n: number; set: Set<string> }>();
+export function isExcluded(ds: DataSet, sub: number, row: number): boolean {
+  const ex = ds.excluded;
+  if (!ex || !ex.length) return false;
+  if (ex.length < 8) return ex.includes(`${sub}:${row}`);
+  let c = exclSets.get(ex);
+  // A list being built with push (an import, an edit in progress) changes length: rebuild then.
+  if (!c || c.n !== ex.length) exclSets.set(ex, (c = { n: ex.length, set: new Set(ex) }));
+  return c.set.has(`${sub}:${row}`);
+}
+
+/** Values of a raw-data column with blanks and excluded cells removed. */
+export function columnValues(ds: DataSet): number[] {
+  const out: number[] = [];
+  // Column tables have one subcolumn; nested tables pool every subject's values.
+  ds.sub.forEach((col, k) => {
+    for (let r = 0; r < col.length; r++) {
+      const v = col[r];
+      if (v !== null && v !== undefined && Number.isFinite(v) && !isExcluded(ds, k, r)) out.push(v);
+    }
+  });
+  return out;
+}
+
+/** Mean, SD and N from the first non-blank row of a summary-data column. */
+export function summaryValues(table: DataTable, ds: DataSet): SummaryCell | null {
+  const [m, e, n] = ds.sub;
+  const len = Math.max(m?.length ?? 0, 0);
+  let first: SummaryCell | null = null;
+  for (let r = 0; r < len; r++) {
+    if (isExcluded(ds, 0, r)) continue;
+    const c = summaryCell(table.yFormat, m[r], e?.[r], n?.[r]);
+    if (!c) continue;
+    // Prefer a complete row (mean, SD and N); otherwise the first row with a mean.
+    if (c.sd !== null && c.n !== null) return c;
+    first ??= c;
+  }
+  return first;
+}
+
+/** Data handed to the statistics engine for one analysis. */
+/** One entry per table row (null for blank or excluded cells), for paired and repeated-measures tests. */
+export function alignedValues(ds: DataSet, rows: number, sub = 0): (number | null)[] {
+  const col = ds.sub[sub] || [];
+  const out: (number | null)[] = [];
+  for (let r = 0; r < rows; r++) {
+    const v = col[r];
+    out.push(v !== null && v !== undefined && Number.isFinite(v) && !isExcluded(ds, sub, r) ? v : null);
+  }
+  return out;
+}
+
+/** Mean, SD and N on each row of a summary-data data set (null where incomplete). */
+export function summaryRows(table: DataTable, ds: DataSet, rows: number) {
+  const [m, e, n] = ds.sub;
+  const out: ({ mean: number; sd: number | null; n: number; sem: number | null; fixed?: [number, number] } | null)[] = [];
+  for (let r = 0; r < rows; r++) {
+    const c = isExcluded(ds, 0, r) ? null : summaryCell(table.yFormat, m?.[r], e?.[r], n?.[r]);
+    out.push(c ? { ...c, n: c.n ?? 1 } : null);
+  }
+  return out;
+}
+
+function groupedInput(table: DataTable, dataSetIds: string[]) {
+  const rows = trimRowCount(table);
+  const columns = dataSetIds
+    .map((id) => table.dataSets.find((d) => d.id === id))
+    .filter((d): d is DataSet => !!d)
+    .map((ds) =>
+      table.yFormat === 'raw'
+        ? { id: ds.id, title: ds.title, reps: ds.sub.map((_, s) => alignedValues(ds, rows, s)) }
+        : { id: ds.id, title: ds.title, summaryRows: summaryRows(table, ds, rows) },
+    );
+  return { kind: 'grouped', tableName: table.name, format: table.yFormat, rowTitles: table.rowTitles.slice(0, rows), columns };
+}
+
+function xyInput(table: DataTable, dataSetIds: string[]) {
+  const rows = trimRowCount(table);
+  const columns = dataSetIds
+    .map((id) => table.dataSets.find((d) => d.id === id))
+    .filter((d): d is DataSet => !!d)
+    .map((ds) =>
+      table.yFormat === 'raw'
+        ? { id: ds.id, title: ds.title, reps: ds.sub.map((_, s) => alignedValues(ds, rows, s)) }
+        : { id: ds.id, title: ds.title, summaryRows: summaryRows(table, ds, rows) },
+    );
+  const x = (table.x ?? []).slice(0, rows);
+  while (x.length < rows) x.push(null);
+  return { kind: 'xy', tableName: table.name, format: table.yFormat, x, xTitle: table.xTitle ?? 'X', rowTitles: table.rowTitles.slice(0, rows), columns };
+}
+
+export function analysisInput(table: DataTable, dataSetIds: string[]) {
+  if (table.kind === 'xy') return xyInput(table, dataSetIds);
+  if (table.kind === 'grouped') return groupedInput(table, dataSetIds);
+  if (table.kind === 'contingency') return { ...groupedInput(table, dataSetIds), kind: 'contingency' };
+  if (table.kind === 'survival') return { ...xyInput(table, dataSetIds), kind: 'survival' };
+  if (table.kind === 'parts') return { ...groupedInput(table, dataSetIds), kind: 'parts' };
+  if (table.kind === 'nested') return nestedInput(table, dataSetIds);
+  const rows = trimRowCount(table);
+  const columns = dataSetIds
+    .map((id) => table.dataSets.find((d) => d.id === id))
+    .filter((d): d is DataSet => !!d)
+    .map((ds) => {
+      if (table.yFormat === 'raw') return { id: ds.id, title: ds.title, values: columnValues(ds), aligned: alignedValues(ds, rows), ...(ds.text ? { text: ds.text.slice(0, rows) } : {}) };
+      const s = summaryValues(table, ds);
+      return { id: ds.id, title: ds.title, summary: s, values: [] as number[] };
+    });
+  return { tableName: table.name, tableKind: table.kind, format: table.yFormat, columns, rowTitles: table.rowTitles.slice(0, rows) };
+}
+
+/** Nested tables: each column with its subjects, plus all values pooled for column analyses. */
+function nestedInput(table: DataTable, dataSetIds: string[]) {
+  const rows = trimRowCount(table);
+  const reps = table.replicates ?? 1;
+  const columns = dataSetIds
+    .map((id) => table.dataSets.find((d) => d.id === id))
+    .filter((d): d is DataSet => !!d)
+    .map((ds) => {
+      const subjects = Array.from({ length: reps }, (_, j) => alignedValues(ds, rows, j).filter((v): v is number => v !== null));
+      return { id: ds.id, title: ds.title, values: subjects.flat(), subjects };
+    });
+  return { tableName: table.name, format: 'raw', kind: 'nested', columns, rowTitles: table.rowTitles.slice(0, rows) };
+}
+
+/** Trailing blank rows are not part of the table. */
+export function trimRowCount(table: DataTable): number {
+  let last = -1;
+  for (const ds of table.dataSets) {
+    for (const col of ds.text ? [...ds.sub, ds.text] : ds.sub) {
+      for (let r = col.length - 1; r > last; r--) {
+        if (col[r] !== null && col[r] !== undefined) {
+          last = r;
+          break;
+        }
+      }
+    }
+  }
+  const xs = table.x ?? [];
+  for (let r = xs.length - 1; r > last; r--) {
+    if (xs[r] !== null && xs[r] !== undefined) {
+      last = r;
+      break;
+    }
+  }
+  for (let r = table.rowTitles.length - 1; r > last; r--) {
+    if (table.rowTitles[r]) {
+      last = r;
+      break;
+    }
+  }
+  return last + 1;
+}
+
+export function parseNumber(text: string): number | null | undefined {
+  const t = text.trim();
+  if (t === '') return null;
+  const n = Number(t.replace(/\s/g, ''));
+  return Number.isFinite(n) ? n : undefined;
+}
+
+export function formatCell(v: number | null | undefined): string {
+  if (v === null || v === undefined) return '';
+  return String(v);
+}
+
+// ---------- sample data (written for Graph stat) ----------
+export const SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
+  {
+    id: 'empty',
+    label: 'Empty table',
+    description: 'Start with blank columns.',
+    build: () => makeTable('Data 1', 'raw', null),
+  },
+  {
+    id: 'twoGroups',
+    label: 'Two groups: enzyme activity',
+    description: 'Enzyme activity (U/mg) in control and knock-down cells. Try a t test.',
+    build: () =>
+      makeTable('Enzyme activity', 'raw', [
+        { title: 'Control', values: [[41.2, 38.5, 44.9, 40.3, 36.8, 42.7, 39.4, 43.1]] },
+        { title: 'Knock-down', values: [[33.6, 29.8, 36.2, 31.4, 27.9, 34.8, 30.5]] },
+      ]),
+  },
+  {
+    id: 'threeGroups',
+    label: 'Three groups: plant height',
+    description: 'Seedling height (cm) after 21 days with three fertilizers.',
+    build: () =>
+      makeTable('Seedling height', 'raw', [
+        { title: 'No fertilizer', values: [[12.1, 13.4, 11.8, 12.9, 14.0, 12.5, 13.1, 11.6, 12.8, 13.7]] },
+        { title: 'Fertilizer 1', values: [[14.2, 15.8, 13.9, 16.1, 15.0, 14.7, 16.4, 15.3, 14.4, 15.9]] },
+        { title: 'Fertilizer 2', values: [[16.9, 18.2, 17.4, 19.1, 16.5, 18.8, 17.7, 18.0, 19.4, 17.1]] },
+      ]),
+  },
+  {
+    id: 'reaction',
+    label: 'Frequency distribution: reaction times',
+    description: 'Reaction time (ms) of 60 volunteers. Try Frequency distribution to draw a histogram.',
+    build: () =>
+      makeTable('Reaction times', 'raw', [
+        {
+          title: 'Reaction time (ms)',
+          values: [[312, 287, 345, 298, 276, 333, 359, 301, 289, 318, 342, 265, 295, 307, 328, 281, 352, 299, 314, 336, 271, 303, 324, 290, 347, 308, 283, 319, 296, 338, 362, 277, 305, 322, 291, 344, 310, 286, 327, 300, 375, 268, 316, 293, 331, 306, 284, 349, 297, 321, 309, 340, 279, 313, 302, 326, 288, 355, 294, 317]],
+        },
+      ]),
+  },
+  {
+    id: 'pstack',
+    label: 'P values from 16 separate tests',
+    description: 'One P value per gene from 16 separate comparisons. Try Analyze a stack of P values.',
+    build: () =>
+      makeTable('P values from 16 tests', 'raw', [
+        { title: 'P value', values: [[0.0003, 0.0011, 0.0024, 0.0068, 0.0102, 0.0215, 0.0331, 0.0409, 0.0612, 0.0855, 0.1273, 0.2104, 0.3392, 0.4718, 0.6631, 0.8915]] },
+      ]),
+  },
+  {
+    id: 'summary',
+    label: 'Summary data: mean, SD and N',
+    description: 'Published means with SD and sample size. Try a t test from summary data.',
+    build: () => {
+      const t = makeTable('Blood pressure', 'meanSDN', [
+        { title: 'Placebo', values: [[142.3], [11.8], [24]] },
+        { title: 'Drug', values: [[131.6], [12.4], [26]] },
+      ]);
+      return t;
+    },
+  },
+];
+
+// ---------- XY sample data (written for Graph stat) ----------
+const N = null;
+export const XY_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
+  {
+    id: 'xyLine',
+    label: 'Standard curve: protein assay',
+    description: 'Absorbance of protein standards, plus two unknown samples to interpolate. Try linear regression.',
+    build: () => {
+      const t = makeXYTable('Protein standard curve', 'raw', 1, [0, 2, 4, 6, 8, 10, 12, 14, N, N], [{ title: 'Absorbance', values: [[0.05, 0.118, 0.175, 0.237, 0.294, 0.362, 0.435, 0.492, 0.21, 0.333]] }], 'Protein (µg)');
+      t.rowTitles[8] = 'Sample 1';
+      t.rowTitles[9] = 'Sample 2';
+      return t;
+    },
+  },
+  {
+    id: 'xyDose',
+    label: 'Dose-response, in triplicate',
+    description: 'Response to an agonist alone and with an antagonist. X is log(molar concentration). Try nonlinear regression.',
+    build: () =>
+      makeXYTable(
+        'Dose-response',
+        'raw',
+        3,
+        [-9, -8.5, -8, -7.5, -7, -6.5, -6, -5.5, -5, -4.5, -4],
+        [
+          {
+            title: 'Agonist',
+            values: [
+              [7.7, 7.7, 17.0, 35.5, 55.4, 87.1, 96.2, 100.1, 92.6, 92.8, 96.4],
+              [1.7, 7.9, 15.2, 36.8, 59.5, 84.9, 95.8, 95.4, 106.3, 102.0, 104.7],
+              [1.0, 3.7, 14.0, 34.3, 64.6, 84.7, 92.4, 94.3, 97.3, 104.7, 96.7],
+            ],
+          },
+          {
+            title: '+ Antagonist',
+            values: [
+              [3.2, 4.3, -2.1, 7.8, 22.9, 30.3, 63.3, 82.7, 88.2, 96.5, 95.3],
+              [-3.7, 5.9, 6.5, 11.4, 23.4, 39.8, 65.1, 77.9, 94.0, 92.1, 93.7],
+              [-2.9, -1.3, 1.7, 12.7, 9.5, 32.5, 65.6, 88.9, 93.8, 86.9, 85.5],
+            ],
+          },
+        ],
+        'log[Agonist], M',
+      ),
+  },
+  {
+    id: 'xyDecay',
+    label: 'Drug clearance over time, in duplicate',
+    description: 'Plasma concentration after one dose. Try nonlinear regression with one phase decay.',
+    build: () =>
+      makeXYTable(
+        'Plasma concentration',
+        'raw',
+        2,
+        [0, 1, 2, 4, 6, 8, 12, 16, 24],
+        [
+          {
+            title: 'Concentration (ng/mL)',
+            values: [
+              [48.8, 38.6, 31.7, 24.5, 17.9, 13.1, 8.5, 6.5, 5.3],
+              [49.3, 40.8, 34.0, 22.1, 18.0, 13.4, 8.6, 6.3, 5.3],
+            ],
+          },
+        ],
+        'Hours',
+      ),
+  },
+  {
+    id: 'xyResponse',
+    label: 'Response over time, in triplicate',
+    description: 'Two treatments measured at six times. Try Area under curve, or Fit spline/LOWESS.',
+    build: () =>
+      makeXYTable(
+        'Response over time',
+        'raw',
+        3,
+        [0, 4, 8, 16, 32, 48],
+        [
+          { title: 'Vehicle', values: [[12, 30, 51, 63, 70, 74], [15, 28, 47, 66, 75, 71], [11, 33, 49, 61, null, 78]] },
+          { title: 'Drug', values: [[13, 22, 31, 40, 47, 50], [10, 20, 34, 38, 44, 55], [12, 24, 30, null, 49, 52]] },
+        ],
+        'Minutes',
+      ),
+  },
+  {
+    id: 'xyLogistic',
+    label: 'Logistic: pass or fail by hours practised',
+    description: 'Hours of practice (X) and whether each learner passed (1) or failed (0). Try Simple logistic regression.',
+    build: () =>
+      makeXYTable(
+        'Pass by practice',
+        'raw',
+        1,
+        [0.5, 1, 1.2, 1.5, 1.8, 2, 2.2, 2.5, 2.7, 3, 3.1, 3.4, 3.6, 3.8, 4, 4.3, 4.5, 4.8, 5, 5.4, 5.7, 6, 6.5, 7],
+        [{ title: 'Passed?', values: [[0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1]] }],
+        'Hours practised',
+      ),
+  },
+];
+
+export const GROUPED_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
+  {
+    id: 'grDiet',
+    label: 'Two-way ANOVA: diet and mouse strain',
+    description: 'Body weight (g) of three strains on three diets, four mice per group. Try two-way ANOVA.',
+    build: () =>
+      makeGroupedTable('Weight by diet and strain', 'raw', 4, ['Standard diet', 'High fat', 'High fat + exercise'], [
+        { title: 'Strain A', values: [[22.0, 31.2, 25.3], [22.7, 29.0, 24.6], [21.4, 30.9, 19.5], [20.0, 32.5, 23.8]] },
+        { title: 'Strain B', values: [[23.0, 35.0, 28.9], [21.8, 37.0, 29.2], [24.1, 33.8, 25.6], [26.9, 35.2, 27.9]] },
+        { title: 'Strain C', values: [[21.9, 21.9, 20.8], [21.6, 25.5, 21.2], [24.1, 23.2, 25.3], [23.8, 26.6, 21.2]] },
+      ]),
+  },
+  {
+    id: 'gr3way',
+    label: 'Three-way ANOVA: diet, sex and exercise',
+    description: 'Endurance score of mice: two diets x two sexes (four data sets) x two exercise levels (rows), three per group. Try Three-way ANOVA.',
+    build: () =>
+      makeGroupedTable('Endurance by diet, sex and exercise', 'raw', 3, ['Sedentary', 'Exercised'], [
+        { title: 'Low fat, male', values: [[31.5, 38.2], [27.9, 41.0], [33.1, 36.7]] },
+        { title: 'Low fat, female', values: [[26.4, 30.8], [24.0, 33.5], [28.7, 29.9]] },
+        { title: 'High fat, male', values: [[22.6, 30.1], [25.3, 27.4], [20.9, 32.8]] },
+        { title: 'High fat, female', values: [[19.8, 21.6], [17.2, 24.9], [21.5, 23.0]] },
+      ]),
+  },
+  {
+    id: 'grRM',
+    label: 'Repeated measures: blood pressure over time',
+    description: 'Four patients per group, each measured on four days. Each subcolumn is one patient. Try two-way ANOVA with matching stacked down the rows.',
+    build: () =>
+      makeGroupedTable('Systolic pressure over time', 'raw', 4, ['Day 0', 'Day 7', 'Day 14', 'Day 28'], [
+        { title: 'Placebo', values: [[142, 139, 140, 142], [137, 142, 145, 139], [147, 146, 153, 151], [131, 133, 131, 134]] },
+        { title: 'Drug', values: [[141, 137, 127, 126], [137, 127, 124, 122], [150, 138, 134, 135], [123, 118, 116, 112]] },
+      ]),
+  },
+  {
+    id: 'grGenes',
+    label: 'Multiple t tests: gene expression',
+    description: 'Expression (log2) of twelve genes in control and treated cells, in triplicate. Try multiple t tests.',
+    build: () =>
+      makeGroupedTable('Gene expression', 'raw', 3, ['GAPDH', 'ACTB', 'IL6', 'TNF', 'CXCL8', 'CCL2', 'SOD2', 'HMOX1', 'NQO1', 'MKI67', 'CDKN1A', 'BAX'], [
+        {
+          title: 'Control',
+          values: [
+            [11.2, 11.12, 11.37, 4.62, 7.19, 5.7, 10.77, 5.64, 6.36, 10.58, 7.96, 9.92],
+            [11.86, 11.18, 11.5, 5.11, 7.58, 6.07, 10.5, 5.78, 7.41, 10.18, 8.01, 9.3],
+            [11.22, 11.6, 11.34, 5.27, 7.34, 6.15, 10.01, 6.09, 6.8, 9.98, 7.9, 9.12],
+          ],
+        },
+        {
+          title: 'Treated',
+          values: [
+            [11.24, 10.8, 13.51, 6.3, 7.78, 6.03, 10.94, 9.79, 7.44, 9.61, 9.55, 9.28],
+            [11.18, 11.03, 13.63, 6.7, 7.65, 5.69, 10.87, 9.75, 6.98, 9.52, 8.97, 8.92],
+            [11.45, 11.42, 13.18, 7.8, 7.96, 5.76, 10.51, 9.76, 6.94, 9.35, 9.01, 9.99],
+          ],
+        },
+      ]),
+  },
+];
+
+// Counts and survival times made up for Graph stat.
+export const CONTINGENCY_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
+  {
+    id: 'ctVaccine',
+    label: 'Prospective study: vaccine and infection',
+    description: 'People given a vaccine or a placebo, and whether they caught the infection. Try chi-square with relative risk.',
+    build: () =>
+      makeContingencyTable('Vaccine trial', ['Placebo', 'Vaccine'], [
+        { title: 'Infected', counts: [74, 31] },
+        { title: 'Not infected', counts: [1426, 1469] },
+      ]),
+  },
+  {
+    id: 'ctCase',
+    label: 'Case-control study: exposure',
+    description: 'Cases and controls by past exposure to a solvent at work. Try Fisher\'s exact test with the odds ratio.',
+    build: () =>
+      makeContingencyTable('Solvent exposure', ['Exposed', 'Not exposed'], [
+        { title: 'Cases', counts: [42, 58] },
+        { title: 'Controls', counts: [21, 79] },
+      ]),
+  },
+  {
+    id: 'ctDiag',
+    label: 'Diagnostic test: sensitivity and specificity',
+    description: 'A rapid test compared with the reference method. Rows are the test result, columns the true state.',
+    build: () =>
+      makeContingencyTable('Rapid test accuracy', ['Test positive', 'Test negative'], [
+        { title: 'Disease', counts: [91, 9] },
+        { title: 'No disease', counts: [12, 288] },
+      ]),
+  },
+  {
+    id: 'ctTrend',
+    label: 'Trend: response by dose',
+    description: 'Responders at four increasing doses. Try the chi-square test for trend.',
+    build: () =>
+      makeContingencyTable('Response by dose', ['Low', 'Medium', 'High', 'Highest'], [
+        { title: 'Response', counts: [12, 19, 27, 33] },
+        { title: 'No response', counts: [38, 31, 23, 17] },
+      ]),
+  },
+];
+
+export const SURVIVAL_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
+  {
+    id: 'svTwo',
+    label: 'Two groups: standard and new treatment',
+    description: 'Days to relapse, or to the last visit (censored). The survival analysis runs by itself.',
+    build: () =>
+      makeSurvivalTable('Time to relapse', [
+        {
+          title: 'Standard',
+          subjects: [[12, 1], [19, 1], [25, 1], [31, 0], [38, 1], [44, 1], [52, 1], [60, 0], [67, 1], [75, 1], [88, 0], [96, 1], [110, 0], [120, 0]],
+        },
+        {
+          title: 'New treatment',
+          subjects: [[21, 1], [34, 0], [47, 1], [58, 1], [71, 0], [83, 1], [99, 1], [112, 0], [120, 0], [120, 0], [120, 0], [120, 0], [105, 1], [64, 0]],
+        },
+      ]),
+  },
+  {
+    id: 'svThree',
+    label: 'Three groups: dose levels',
+    description: 'Weeks of survival in three dose groups. Look at the logrank test for trend.',
+    build: () =>
+      makeSurvivalTable(
+        'Survival by dose',
+        [
+          { title: 'Low dose', subjects: [[3, 1], [5, 1], [6, 1], [8, 1], [9, 0], [11, 1], [12, 1], [14, 1], [16, 0], [18, 1]] },
+          { title: 'Mid dose', subjects: [[4, 1], [7, 1], [9, 1], [12, 0], [13, 1], [15, 1], [18, 1], [20, 0], [22, 1], [24, 0]] },
+          { title: 'High dose', subjects: [[6, 1], [10, 0], [14, 1], [17, 1], [21, 0], [24, 1], [26, 0], [28, 1], [30, 0], [30, 0]] },
+        ],
+        'Weeks',
+      ),
+  },
+];
+
+// Made up for Graph stat.
+export const PARTS_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
+  {
+    id: 'pwDice',
+    label: 'Dice: 120 rolls',
+    description: 'How often each face came up in 120 rolls. Try Compare observed distribution with expected (equal expected counts).',
+    build: () => makePartsTable('Dice rolls', ['One', 'Two', 'Three', 'Four', 'Five', 'Six'], [{ title: 'Times rolled', values: [17, 22, 18, 25, 15, 23] }]),
+  },
+  {
+    id: 'pwBudget',
+    label: 'Lab budget by category',
+    description: 'Spending in one year, in thousands. Draw a pie chart or compute the fraction of total.',
+    build: () => makePartsTable('Lab budget', ['Salaries', 'Consumables', 'Equipment', 'Travel', 'Other'], [{ title: 'Spending', values: [412, 186, 95, 28, 19] }]),
+  },
+  {
+    id: 'pwBlood',
+    label: 'Blood types in two clinics',
+    description: 'Number of donors with each blood type at two clinics. Each column is one pie.',
+    build: () =>
+      makePartsTable('Blood types', ['O', 'A', 'B', 'AB'], [
+        { title: 'North clinic', values: [212, 168, 47, 19] },
+        { title: 'South clinic', values: [188, 171, 66, 25] },
+      ]),
+  },
+];
+
+export const ROC_SAMPLE = {
+  id: 'rocMarker',
+  label: 'ROC curve: a blood marker',
+  description: 'A marker measured in 30 healthy people and 30 patients. Try ROC curve, controls first.',
+  build: () =>
+    makeTable('Marker in controls and patients', 'raw', [
+      { title: 'Controls', values: [[3.1, 4.2, 2.8, 5.0, 3.6, 4.4, 2.5, 3.9, 4.8, 3.3, 5.6, 2.9, 4.1, 3.7, 6.2, 3.0, 4.6, 3.4, 5.2, 2.7, 4.0, 3.8, 5.9, 3.2, 4.3, 2.6, 4.9, 3.5, 6.8, 4.5]] },
+      { title: 'Patients', values: [[6.4, 5.1, 7.8, 8.6, 4.7, 7.1, 9.3, 5.8, 6.9, 10.2, 4.3, 7.5, 8.1, 6.1, 5.5, 9.0, 7.3, 3.9, 8.8, 6.6, 7.0, 11.4, 5.3, 6.8, 8.4, 4.9, 7.7, 9.8, 6.2, 5.6]] },
+    ]),
+};
+
+export const BLAND_ALTMAN_SAMPLE = {
+  id: 'baMethods',
+  label: 'Method comparison: two thermometers',
+  description: 'Body temperature (°C) of 20 people measured with two devices. Try Bland-Altman.',
+  build: () =>
+    makeTable('Two thermometers', 'raw', [
+      { title: 'Device A', values: [[36.6, 37.1, 36.9, 38.2, 36.4, 37.5, 39.0, 36.8, 37.3, 36.7, 38.6, 37.0, 36.5, 37.8, 36.9, 38.9, 37.2, 36.6, 37.6, 38.0]] },
+      { title: 'Device B', values: [[36.8, 37.0, 37.2, 38.0, 36.7, 37.4, 38.6, 37.1, 37.2, 36.9, 38.3, 37.3, 36.6, 37.9, 37.2, 38.5, 37.5, 36.8, 37.4, 38.1]] },
+    ]),
+};
+
+SAMPLES.push(ROC_SAMPLE, BLAND_ALTMAN_SAMPLE);
+
+export const NESTED_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
+  {
+    id: 'nestT',
+    label: 'Nested t test: cell size in three cultures',
+    description: 'Cell diameter (µm) in three cultures given a control medium and three given a growth factor. The cultures, not the cells, are the experimental units.',
+    build: () =>
+      makeNestedTable('Cell size by culture', [
+        { title: 'Control', subjects: [[12.9, 11.8, 15.9, 13.4, 14.2, 16.9], [11.9, 15.0, 12.1, 12.6], [12.5, 13.1, 12.6, 13.2, 13.1]] },
+        { title: 'Growth factor', subjects: [[17.1, 17.4, 17.0, 17.9, 17.6], [16.8, 21.6, 16.4, 18.3, 17.3, 18.2], [14.7, 16.8, 12.2, 15.9, 17.3]] },
+      ]),
+  },
+  {
+    id: 'nestAnova',
+    label: 'Nested ANOVA: fish growth in tanks',
+    description: 'Weight gain (g) of five fish in each of three tanks for three diets. Try Nested one-way ANOVA.',
+    build: () =>
+      makeNestedTable('Fish growth by tank', [
+        { title: 'Diet A', subjects: [[44.5, 39.3, 41.0, 46.2, 44.3], [47.5, 43.9, 45.2, 38.7, 40.6], [42.6, 43.6, 43.8, 43.7, 41.1]] },
+        { title: 'Diet B', subjects: [[52.8, 45.7, 45.5, 45.4, 48.1], [43.1, 45.9, 44.6, 47.2, 44.6], [43.9, 47.2, 43.3, 45.4, 41.3]] },
+        { title: 'Diet C', subjects: [[51.0, 49.3, 53.7, 51.3, 52.0], [46.9, 51.8, 49.9, 50.9, 50.8], [47.3, 49.0, 47.6, 49.9, 50.8]] },
+      ]),
+  },
+];
+
+export const MULTIVAR_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
+  {
+    id: 'mvCox',
+    label: 'Survival: months, status and risk factors',
+    description: 'Months of follow-up, Died or Censored, age, sex and treatment for 40 patients. Try Cox proportional hazards regression.',
+    build: () =>
+      makeMultivarTable('Survival and risk factors', [
+        { title: "Months", values: [68, 32, 41, 9, 68, 35, 52, 5, 36, 47, 65, 21, 22, 76, 11, 14, 68, 21, 40, 8, 12, 55, 67, 5, 30, 27, 25, 36, 24, 14, 2, 51, 15, 30, 6, 42, 2, 46, 5, 10] },
+        { title: "Status", values: ["Died", "Died", "Censored", "Died", "Died", "Censored", "Censored", "Died", "Censored", "Censored", "Censored", "Died", "Censored", "Censored", "Censored", "Died", "Censored", "Censored", "Censored", "Died", "Censored", "Censored", "Censored", "Died", "Died", "Censored", "Censored", "Censored", "Censored", "Died", "Died", "Censored", "Died", "Censored", "Died", "Censored", "Died", "Died", "Died", "Died"] },
+        { title: "Age", values: [77, 65, 67, 75, 63, 71, 73, 49, 42, 52, 51, 74, 76, 40, 59, 72, 45, 71, 44, 58, 72, 52, 53, 51, 68, 50, 79, 57, 59, 60, 63, 62, 60, 79, 72, 71, 68, 64, 53, 79] },
+        { title: "Sex", values: ["Female", "Female", "Male", "Female", "Male", "Male", "Female", "Female", "Female", "Female", "Female", "Male", "Male", "Female", "Male", "Male", "Male", "Male", "Female", "Male", "Female", "Female", "Female", "Female", "Male", "Female", "Female", "Female", "Male", "Male", "Male", "Female", "Male", "Female", "Female", "Female", "Male", "Male", "Male", "Female"] },
+        { title: "Treatment", values: ["New", "Standard", "New", "New", "Standard", "New", "New", "New", "New", "New", "Standard", "New", "Standard", "Standard", "Standard", "New", "New", "New", "New", "New", "New", "Standard", "New", "New", "Standard", "Standard", "New", "Standard", "New", "Standard", "Standard", "Standard", "Standard", "New", "Standard", "Standard", "New", "New", "Standard", "New"] },
+      ]),
+  },
+  {
+    id: 'mvLogistic',
+    label: 'Pass or fail: hours studied and course type',
+    description: 'Exam result (Pass or Fail), hours studied and course type for 40 students. Try Multiple logistic regression.',
+    build: () =>
+      makeMultivarTable('Exam results', [
+        { title: "Result", values: ["Pass", "Pass", "Fail", "Pass", "Fail", "Pass", "Fail", "Fail", "Fail", "Pass", "Fail", "Pass", "Pass", "Pass", "Fail", "Pass", "Fail", "Fail", "Pass", "Fail", "Fail", "Pass", "Pass", "Fail", "Pass", "Pass", "Fail", "Pass", "Fail", "Pass", "Pass", "Pass", "Fail", "Fail", "Fail", "Pass", "Pass", "Pass", "Pass", "Fail"] },
+        { title: "Hours studied", values: [7.4, 5.8, 4.3, 8.8, 4.1, 9.2, 0.7, 4.3, 5.2, 9.5, 2.5, 8.1, 6.8, 7.2, 6.3, 9.7, 3.3, 4.0, 2.0, 0.5, 2.1, 9.2, 8.4, 1.1, 6.0, 4.8, 5.9, 6.6, 3.1, 9.6, 4.7, 6.3, 6.4, 1.8, 0.6, 4.1, 7.6, 8.2, 7.3, 1.1] },
+        { title: "Course", values: ["Classroom", "Classroom", "Classroom", "Classroom", "Classroom", "Classroom", "Classroom", "Classroom", "Classroom", "Classroom", "Online", "Online", "Online", "Online", "Online", "Online", "Online", "Online", "Classroom", "Online", "Classroom", "Online", "Classroom", "Classroom", "Online", "Online", "Online", "Classroom", "Online", "Online", "Online", "Classroom", "Online", "Online", "Online", "Online", "Classroom", "Classroom", "Classroom", "Classroom"] },
+      ]),
+  },
+  {
+    id: 'mvFactorial',
+    label: 'Crop yield: fertilizer and irrigation',
+    description: 'Yield of 24 plots with three fertilizers and two irrigation levels, in long format. Try Multifactor ANOVA.',
+    build: () =>
+      makeMultivarTable('Crop yield', [
+        { title: "Fertilizer", values: ["None", "None", "None", "None", "None", "None", "None", "None", "Compost", "Compost", "Compost", "Compost", "Compost", "Compost", "Compost", "Compost", "Mineral", "Mineral", "Mineral", "Mineral", "Mineral", "Mineral", "Mineral", "Mineral"] },
+        { title: "Irrigation", values: ["Dry", "Dry", "Dry", "Dry", "Watered", "Watered", "Watered", "Watered", "Dry", "Dry", "Dry", "Dry", "Watered", "Watered", "Watered", "Watered", "Dry", "Dry", "Dry", "Dry", "Watered", "Watered", "Watered", "Watered"] },
+        { title: "Yield (kg)", values: [29.9, 30.0, 27.8, 29.3, 37.1, 35.9, 36.1, 35.6, 35.7, 34.0, 30.7, 33.0, 37.0, 35.1, 39.2, 42.0, 37.1, 35.2, 35.6, 38.7, 45.2, 45.1, 44.9, 45.1] },
+      ]),
+  },
+  {
+    id: 'mvFlowers',
+    label: 'Flower measurements for clustering',
+    description: 'Four measurements on 30 flowers of three unnamed kinds. Try hierarchical or k-means clustering.',
+    build: () =>
+      makeMultivarTable('Flower measurements', [
+        { title: "Sepal length", values: [5.2, 5.1, 5.0, 5.4, 4.3, 4.7, 5.1, 4.9, 5.2, 4.9, 6.1, 6.4, 5.7, 5.9, 5.9, 6.1, 6.0, 6.5, 6.1, 5.8, 6.8, 6.4, 6.5, 6.6, 6.7, 7.2, 6.8, 6.9, 6.5, 6.5] },
+        { title: "Sepal width", values: [3.5, 3.2, 3.4, 3.3, 3.5, 3.3, 3.4, 2.9, 3.6, 3.3, 2.8, 2.9, 2.8, 2.7, 2.6, 3.2, 2.8, 2.7, 2.5, 3.1, 3.5, 3.0, 2.8, 3.1, 3.1, 3.1, 2.5, 3.0, 3.2, 2.7] },
+        { title: "Petal length", values: [1.6, 1.8, 1.2, 1.7, 1.5, 1.5, 1.9, 1.9, 1.5, 1.5, 4.2, 4.3, 4.5, 4.3, 4.5, 4.2, 4.1, 4.2, 4.0, 4.7, 5.6, 6.0, 5.5, 5.7, 5.6, 5.6, 5.2, 5.2, 6.2, 5.6] },
+        { title: "Petal width", values: [0.1, 0.2, 0.7, 0.4, 0.3, 0.6, 0.2, 0.5, 0.4, 0.7, 1.1, 1.2, 1.2, 0.9, 1.1, 1.1, 1.4, 1.0, 1.6, 1.4, 2.0, 2.3, 2.2, 2.0, 2.2, 1.7, 2.3, 2.0, 2.2, 2.1] },
+      ]),
+  },
+  {
+    id: 'mvRaters',
+    label: 'Raters: three judges score 15 essays',
+    description: 'Each row is an essay, each column one judge’s score from 1 to 5, and two columns of pass/fail calls. Try intraclass correlation, Cronbach’s alpha, Fleiss’ kappa or Cohen’s kappa.',
+    build: () =>
+      makeMultivarTable('Essay ratings', [
+        { title: 'Judge A', values: [4, 3, 5, 2, 4, 3, 1, 5, 4, 2, 3, 4, 5, 2, 3] },
+        { title: 'Judge B', values: [4, 3, 4, 2, 5, 3, 2, 5, 4, 1, 3, 3, 5, 2, 4] },
+        { title: 'Judge C', values: [5, 2, 5, 3, 4, 3, 1, 4, 4, 2, 2, 4, 5, 3, 3] },
+        { title: 'Call A', values: ['Pass', 'Pass', 'Pass', 'Fail', 'Pass', 'Pass', 'Fail', 'Pass', 'Pass', 'Fail', 'Pass', 'Pass', 'Pass', 'Fail', 'Pass'] },
+        { title: 'Call B', values: ['Pass', 'Fail', 'Pass', 'Fail', 'Pass', 'Pass', 'Fail', 'Pass', 'Pass', 'Fail', 'Fail', 'Pass', 'Pass', 'Fail', 'Pass'] },
+      ]),
+  },
+  {
+    id: 'mvCounts',
+    label: 'Counts: infections per ward, with patient-days',
+    description: 'Infections counted on 16 hospital wards, with the patient-days of follow-up, the cleaning protocol and staff per bed. Try Poisson regression with patient-days as the exposure.',
+    build: () =>
+      makeMultivarTable('Ward infections', [
+        { title: 'Infections', values: [12, 8, 15, 4, 9, 3, 18, 6, 11, 2, 7, 5, 14, 4, 10, 3] },
+        { title: 'Patient-days', values: [2100, 1900, 2500, 1800, 2000, 1500, 2700, 1700, 2300, 1400, 1800, 2100, 2600, 1600, 2200, 1300] },
+        { title: 'Protocol', values: ['Old', 'New', 'Old', 'New', 'Old', 'New', 'Old', 'New', 'Old', 'New', 'Old', 'New', 'Old', 'New', 'Old', 'New'] },
+        { title: 'Staff per bed', values: [1.1, 1.4, 0.9, 1.6, 1.2, 1.5, 0.8, 1.3, 1.0, 1.7, 1.2, 1.4, 0.9, 1.5, 1.1, 1.6] },
+      ]),
+  },
+  {
+    id: 'mvMeta',
+    label: 'Meta-analysis: nine trials with odds ratios',
+    description: 'Invented trials, each with an odds ratio and its 95% confidence limits. Try Meta-analysis with "Confidence limits" and "Ratios".',
+    build: () =>
+      makeMultivarTable('Trials', [
+        { title: 'Trial', values: ["Trial A", "Trial B", "Trial C", "Trial D", "Trial E", "Trial F", "Trial G", "Trial H", "Trial J"] },
+        { title: 'Odds ratio', values: [0.59, 0.79, 0.65, 0.72, 0.54, 0.78, 0.57, 0.42, 0.45] },
+        { title: 'Lower 95%', values: [0.35, 0.35, 0.31, 0.38, 0.25, 0.5, 0.34, 0.21, 0.19] },
+        { title: 'Upper 95%', values: [0.98, 1.78, 1.35, 1.37, 1.18, 1.2, 0.95, 0.85, 1.06] },
+      ]),
+  },
+  {
+    id: 'mvCompeting',
+    label: 'Competing risks: relapse or death, two treatments',
+    description: 'Months to relapse (code 1) or death without relapse (code 2) for 120 invented patients; 0 = still in follow-up. Try Competing risks.',
+    build: () =>
+      makeMultivarTable('Relapse', [
+        { title: 'Months', values: [7.4, 21.5, 5.2, 22.5, 1.2, 15.0, 18.2, 3.3, 3.6, 8.5, 1.8, 4.7, 9.2, 26.9, 21.6, 11.4, 23.5, 0.5, 12.8, 13.7, 4.8, 1.4, 8.3, 1.4, 4.8, 4.4, 13.6, 8.4, 0.7, 5.2, 12.5, 1.8, 5.4, 7.8, 4.9, 23.8, 8.6, 11.5, 14.5, 16.0, 1.6, 8.9, 15.7, 5.5, 4.7, 15.2, 3.9, 4.5, 5.8, 13.9, 10.1, 14.6, 5.1, 13.6, 1.8, 3.5, 5.2, 8.6, 14.6, 15.9, 0.8, 0.3, 16.4, 26.4, 6.0, 14.7, 9.8, 15.2, 0.4, 28.1, 19.7, 22.9, 7.7, 6.1, 6.3, 20.5, 2.6, 1.2, 17.4, 6.6, 3.9, 28.4, 7.1, 6.8, 28.6, 10.4, 6.6, 5.5, 5.8, 0.9, 5.9, 10.8, 2.6, 21.0, 20.2, 4.7, 6.6, 5.8, 6.0, 2.3, 9.1, 1.4, 15.0, 13.1, 3.3, 27.3, 11.7, 6.6, 6.3, 3.9, 16.5, 6.7, 0.4, 7.4, 12.8, 10.9, 26.0, 20.9, 10.7, 5.1] },
+        { title: 'Event', values: [0.0, 2.0, 0.0, 0.0, 2.0, 1.0, 0.0, 1.0, 2.0, 0.0, 1.0, 2.0, 1.0, 2.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 2.0, 1.0, 2.0, 2.0, 1.0, 0.0, 2.0, 2.0, 1.0, 0.0, 1.0, 2.0, 0.0, 1.0, 1.0, 0.0, 1.0, 2.0, 0.0, 1.0, 1.0, 0.0, 0.0, 2.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 2.0, 1.0, 2.0, 1.0, 1.0, 1.0, 2.0, 1.0, 2.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 2.0, 0.0, 0.0, 1.0, 1.0, 0.0, 2.0, 2.0, 1.0, 2.0, 1.0, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 1.0, 2.0, 0.0, 2.0, 2.0, 2.0, 0.0, 1.0, 2.0, 1.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 2.0, 2.0, 2.0, 2.0, 0.0, 0.0, 0.0, 0.0, 2.0, 2.0] },
+        { title: 'Treatment', values: ["Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New", "New"] },
+      ]),
+  },
+  {
+    id: 'mvRepeated',
+    label: 'Repeated measures: 12 patients over 5 weeks',
+    description: 'A symptom score each week for 12 invented patients on drug or placebo, one row per visit. Try a linear mixed model with a random slope for Week, or GEE.',
+    build: () =>
+      makeMultivarTable('Weekly scores', [
+        { title: 'Patient', values: ['P01', 'P01', 'P01', 'P01', 'P01', 'P02', 'P02', 'P02', 'P02', 'P02', 'P03', 'P03', 'P03', 'P03', 'P03', 'P04', 'P04', 'P04', 'P04', 'P04', 'P05', 'P05', 'P05', 'P05', 'P05', 'P06', 'P06', 'P06', 'P06', 'P06', 'P07', 'P07', 'P07', 'P07', 'P07', 'P08', 'P08', 'P08', 'P08', 'P08', 'P09', 'P09', 'P09', 'P09', 'P09', 'P10', 'P10', 'P10', 'P10', 'P10', 'P11', 'P11', 'P11', 'P11', 'P11', 'P12', 'P12', 'P12', 'P12', 'P12'] },
+        { title: 'Week', values: [0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4] },
+        { title: 'Treatment', values: ['Placebo', 'Placebo', 'Placebo', 'Placebo', 'Placebo', 'Drug', 'Drug', 'Drug', 'Drug', 'Drug', 'Placebo', 'Placebo', 'Placebo', 'Placebo', 'Placebo', 'Drug', 'Drug', 'Drug', 'Drug', 'Drug', 'Placebo', 'Placebo', 'Placebo', 'Placebo', 'Placebo', 'Drug', 'Drug', 'Drug', 'Drug', 'Drug', 'Placebo', 'Placebo', 'Placebo', 'Placebo', 'Placebo', 'Drug', 'Drug', 'Drug', 'Drug', 'Drug', 'Placebo', 'Placebo', 'Placebo', 'Placebo', 'Placebo', 'Drug', 'Drug', 'Drug', 'Drug', 'Drug', 'Placebo', 'Placebo', 'Placebo', 'Placebo', 'Placebo', 'Drug', 'Drug', 'Drug', 'Drug', 'Drug'] },
+        { title: 'Score', values: [44.1, 41.9, 46.3, 49.9, 51.6, 36.2, 35.3, 44.6, 45.9, 48.4, 43.5, 46.1, 47.7, 47.6, 48.1, 40.2, 47.1, 49.9, 53.1, 56.1, 41.2, 47.1, 48.4, 51.8, 56.6, 39.9, 44.3, 48.0, 50.6, 53.9, 41.5, 44.7, 49.8, 53.2, 52.8, 41.9, 44.5, 45.4, 53.3, 55.4, 37.7, 40.4, 39.5, 48.0, 48.9, 38.7, 41.2, 44.2, 48.0, 48.0, 37.1, 37.5, 39.7, 41.3, 41.7, 40.3, 44.2, 48.0, 49.9, 52.7] },
+      ]),
+  },
+  {
+    id: 'mvSubgroups',
+    label: 'Subgroups: hazard ratios with 95% CI',
+    description: 'Invented hazard ratios of a trial in subgroups. Try the Forest plot graph.',
+    build: () =>
+      makeMultivarTable('Subgroups', [
+        { title: 'Subgroup', values: ['All patients', 'Age < 65', 'Age 65 or more', 'Women', 'Men', 'Diabetes', 'No diabetes'] },
+        { title: 'Hazard ratio', values: [0.78, 0.71, 0.86, 0.74, 0.81, 0.92, 0.72] },
+        { title: 'Lower 95%', values: [0.66, 0.56, 0.68, 0.57, 0.65, 0.66, 0.58] },
+        { title: 'Upper 95%', values: [0.92, 0.9, 1.09, 0.96, 1.01, 1.28, 0.89] },
+      ]),
+  },
+  {
+    id: 'mvDiagnostic',
+    label: 'Two diagnostic tests on the same 50 patients',
+    description: 'Disease (1) or not (0), with the results of two blood tests. Try Compare two ROC curves.',
+    build: () =>
+      makeMultivarTable('Diagnostic tests', [
+        { title: 'Disease', values: [0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0] },
+        { title: 'Test A', values: [10.7, 18.5, 22.9, 23.9, 24.9, 27.3, 26.0, 23.5, 25.0, 27.5, 13.5, 20.9, 25.9, 23.4, 21.8, 35.8, 23.8, 33.7, 23.7, 27.7, 12.9, 21.5, 24.8, 24.2, 16.2, 20.3, 32.1, 27.8, 24.0, 34.0, 11.1, 28.8, 13.9, 20.1, 23.7, 28.9, 25.9, 32.9, 15.7, 20.4, 13.5, 29.9, 27.9, 28.8, 23.0, 24.8, 16.3, 22.2, 26.0, 10.8] },
+        { title: 'Test B', values: [24.8, 16.4, 26.1, 18.6, 22.3, 25.3, 35.6, 12.8, 26.6, 27.8, 20.8, 16.0, 23.9, 25.1, 18.0, 39.2, 18.1, 25.0, 30.3, 29.7, 27.7, 33.7, 16.0, 33.0, 20.7, 27.3, 35.3, 26.8, 25.2, 32.9, 9.6, 28.7, 11.6, 28.2, 15.4, 28.9, 32.7, 27.1, 17.6, 23.9, 12.2, 26.0, 25.7, 30.0, 31.0, 13.4, 6.2, 12.3, 21.2, 12.5] },
+      ]),
+  },
+
+  {
+    id: 'mvPlants',
+    label: 'Plant growth: five measured variables',
+    description: 'Height and leaf area of 30 plants with the water, light and nitrogen each received. Try multiple linear regression (height as the outcome), a correlation matrix or PCA.',
+    build: () =>
+      makeMultivarTable('Plant growth', [
+        { title: 'Height (cm)', values: [31.9, 34.0, 29.6, 43.1, 32.8, 39.7, 41.5, 29.0, 35.3, 40.2, 43.8, 32.2, 25.3, 40.8, 41.7, 20.0, 46.2, 35.0, 31.3, 40.8, 37.4, 40.1, 35.3, 48.8, 39.4, 22.8, 38.8, 33.9, 29.5, 34.0] },
+        { title: 'Leaf area (cm²)', values: [53, 52, 45, 67, 45, 70, 43, 48, 48, 53, 60, 45, 40, 47, 49, 31, 70, 50, 37, 62, 46, 60, 53, 72, 62, 36, 69, 57, 49, 50] },
+        { title: 'Water (mL/week)', values: [134, 112, 251, 176, 281, 280, 251, 230, 213, 179, 284, 299, 107, 238, 184, 132, 270, 274, 117, 128, 208, 209, 145, 276, 201, 102, 261, 286, 121, 100] },
+        { title: 'Light (h/day)', values: [4.6, 11.9, 6.1, 11.8, 4.1, 8.9, 8.7, 5.3, 5.5, 10.3, 7.8, 4.0, 5.9, 8.5, 11.2, 4.4, 10.9, 5.3, 10.5, 10.3, 6.9, 9.3, 10.8, 9.7, 9.2, 6.2, 10.9, 8.0, 5.3, 8.3] },
+        { title: 'Nitrogen (mg)', values: [37, 11, 16, 59, 16, 15, 54, 39, 59, 47, 42, 30, 13, 52, 46, 13, 18, 38, 16, 58, 34, 13, 27, 53, 54, 14, 13, 15, 55, 43] },
+      ]),
+  },
+];
+
+
+/** Which tables can share one graph: column-like with column-like, XY with XY, survival with survival. */
+export function canShareGraph(base: DataTable, other: DataTable): boolean {
+  if (base.id === other.id) return false;
+  if (base.kind === 'column' || base.kind === 'xy' || base.kind === 'survival') return other.kind === base.kind;
+  return false;
+}
+
+/**
+ * The table a graph draws: its own table, plus the data sets of any other tables dragged onto it.
+ * Column tables put the extra data sets side by side; XY and survival tables stack the extra rows
+ * under the graph's own rows, so each data set keeps its own X values.
+ */
+export function graphTable(tables: Record<Id, DataTable>, graph: Graph): DataTable | undefined {
+  const base = tables[graph.tableId];
+  if (!base) return undefined;
+  const extras = (graph.extraTables ?? []).map((id) => tables[id]).filter((t): t is DataTable => !!t && canShareGraph(base, t));
+  if (!extras.length) return base;
+  const named = (t: DataTable, d: DataSet): DataSet => ({ ...d, title: `${t.name}: ${d.title}` });
+  if (base.kind === 'column') {
+    const rows = Math.max(base.rowCount, ...extras.map((t) => t.rowCount));
+    return { ...base, rowCount: rows, rowTitles: [...base.rowTitles, ...Array(Math.max(0, rows - base.rowTitles.length)).fill(null)], dataSets: [...base.dataSets, ...extras.flatMap((t) => t.dataSets.map((d) => named(t, d)))] };
+  }
+  const all = [base, ...extras];
+  const starts: number[] = [];
+  let total = 0;
+  for (const t of all) {
+    starts.push(total);
+    total += t.rowCount;
+  }
+  const pad = (d: DataSet, at: number, n: number): DataSet => ({
+    ...d,
+    sub: d.sub.map((c) => [...Array(at).fill(null), ...c.slice(0, n), ...Array(Math.max(0, n - c.length)).fill(null), ...Array(total - at - n).fill(null)]),
+    excluded: d.excluded.map((k) => {
+      const [sc, r] = k.split(':');
+      return `${sc}:${+r + at}`;
+    }),
+  });
+  return {
+    ...base,
+    rowCount: total,
+    replicates: Math.max(base.replicates ?? 1, ...extras.map((t) => t.replicates ?? 1)),
+    x: all.flatMap((t) => Array.from({ length: t.rowCount }, (_, r) => t.x?.[r] ?? null)),
+    rowTitles: all.flatMap((t) => Array.from({ length: t.rowCount }, (_, r) => t.rowTitles[r] ?? null)),
+    dataSets: all.flatMap((t, i) => t.dataSets.map((d) => pad(i === 0 ? d : named(t, d), starts[i], t.rowCount))),
+  };
+}
+
+/** The cell of a data set at one row as mean, SD and N (raw replicates are summarized). */
+function cellAsSummary(table: DataTable, ds: DataSet, r: number): SummaryCell | null {
+  if (table.yFormat !== 'raw') return isExcluded(ds, 0, r) ? null : summaryCell(table.yFormat, ds.sub[0]?.[r], ds.sub[1]?.[r], ds.sub[2]?.[r]);
+  const vals: number[] = [];
+  ds.sub.forEach((col, k) => {
+    const v = col[r];
+    if (v != null && Number.isFinite(v) && !isExcluded(ds, k, r)) vals.push(v);
+  });
+  if (!vals.length) return null;
+  const n = vals.length;
+  const mean = vals.reduce((a, b) => a + b, 0) / n;
+  const sd = n > 1 ? Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : null;
+  return { mean, sd, sem: sd !== null ? sd / Math.sqrt(n) : null, n };
+}
+
+function columnAsSummary(ds: DataSet): SummaryCell | null {
+  const vals = columnValues(ds);
+  if (!vals.length) return null;
+  const n = vals.length;
+  const mean = vals.reduce((a, b) => a + b, 0) / n;
+  const sd = n > 1 ? Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : null;
+  return { mean, sd, sem: sd !== null ? sd / Math.sqrt(n) : null, n };
+}
+
+/** The subcolumn values a summary cell is entered as in the given format. */
+function summaryToSubs(fmt: Exclude<YFormat, 'raw'>, c: SummaryCell): (number | null)[] {
+  const cv = c.sd !== null && c.mean !== 0 ? (100 * c.sd) / Math.abs(c.mean) : null;
+  const lo = c.fixed ? c.fixed[0] : c.sd !== null ? c.mean - c.sd : null;
+  const hi = c.fixed ? c.fixed[1] : c.sd !== null ? c.mean + c.sd : null;
+  switch (fmt) {
+    case 'meanSDN': return [c.mean, c.sd, c.n];
+    case 'meanSEMN': return [c.mean, c.sem, c.n];
+    case 'meanCVN': return [c.mean, cv, c.n];
+    case 'meanSD': return [c.mean, c.sd];
+    case 'meanSEM': return [c.mean, c.sem];
+    case 'meanCV': return [c.mean, cv];
+    case 'meanErr': return [c.mean, hi !== null ? hi - c.mean : null, lo !== null ? c.mean - lo : null];
+    case 'meanLimits': return [c.mean, hi, lo];
+  }
+}
+
+/** A copy of a column, XY or grouped table with its Y values entered another way (Format Data Table).
+ * Raw replicates become mean, SD and N; summary formats convert into each other where the numbers allow;
+ * going back to raw keeps the means as the only replicate. */
+export function convertTableFormat(table: DataTable, fmt: YFormat, replicates = 1): DataTable {
+  const reps = fmt === 'raw' ? Math.max(1, replicates) : 1;
+  const subs = subCount(fmt, table.kind === 'column' ? 1 : reps);
+  const rows = table.rowCount;
+  const dataSets = table.dataSets.map((ds) => {
+    const sub = Array.from({ length: subs }, () => Array<number | null>(rows).fill(null));
+    if (fmt === 'raw' && table.yFormat === 'raw') {
+      ds.sub.forEach((col, k) => k < subs && col.forEach((v, r) => (sub[k][r] = v)));
+      return { ...ds, sub, excluded: ds.excluded.filter((key) => Number(key.split(':')[0]) < subs) };
+    }
+    // Column tables stack replicates down the column, so the whole column is one group (row 1).
+    const wholeColumn = table.kind === 'column' && table.yFormat === 'raw';
+    for (let r = 0; r < (wholeColumn ? 1 : rows); r++) {
+      const c = wholeColumn ? columnAsSummary(ds) : cellAsSummary(table, ds, r);
+      if (!c) continue;
+      const vals = fmt === 'raw' ? [c.mean] : summaryToSubs(fmt, c);
+      vals.forEach((v, k) => (sub[k][r] = v != null && Number.isFinite(v) ? v : null));
+    }
+    return { ...ds, sub, excluded: [] };
+  });
+  const rowCount = table.kind === 'column' && table.yFormat === 'raw' && fmt !== 'raw' ? Math.min(rows, 1) : rows;
+  return {
+    ...table,
+    yFormat: fmt,
+    replicates: table.kind === 'column' ? table.replicates : reps,
+    rowCount,
+    rowTitles: table.rowTitles.slice(0, rowCount),
+    dataSets: dataSets.map((d) => ({ ...d, sub: d.sub.map((c) => c.slice(0, rowCount)) })),
+  };
+}

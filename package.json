@@ -1,0 +1,121 @@
+{
+  "name": "graph-stat",
+  "productName": "Graph stat",
+  "version": "0.20.0",
+  "description": "Graph stat: statistics and scientific graphing",
+  "main": "electron/main.js",
+  "author": {
+    "name": "Amar",
+    "email": "azukabi@users.noreply.github.com"
+  },
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "fetch-pyodide": "node scripts/fetch-pyodide.mjs",
+    "build": "tsc --noEmit -p . && vite build",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "test:py": "python -m pytest -q python/tests",
+    "dist": "npm run build && electron-builder",
+    "dist:local": "bash scripts/build-all-local.sh"
+  },
+  "devDependencies": {
+    "@tanstack/react-virtual": "^3.15.4",
+    "@types/d3-array": "^3.2.2",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "d3-array": "^3.2.5",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "fflate": "^0.8.4",
+    "immer": "^10.2.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "utif": "^3.1.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "zustand": "^5.1.0"
+  },
+  "homepage": "https://github.com/azukabi/GraphStat",
+  "build": {
+    "appId": "io.github.azukabi.graphstat",
+    "productName": "Graph stat",
+    "artifactName": "Graph-stat-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "dist-app/**/*",
+      "build/icon.png",
+      "package.json",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "publish": null,
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Graph stat"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.education",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "notarize": false
+    },
+    "dmg": {
+      "title": "Graph stat ${version}"
+    },
+    "linux": {
+      "target": [
+        "deb",
+        "rpm",
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Education;Science",
+      "icon": "build/icon.png",
+      "maintainer": "Amar <azukabi@users.noreply.github.com>",
+      "synopsis": "Statistics and scientific graphing",
+      "executableName": "graph-stat",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "packageName": "graph-stat"
+    },
+    "rpm": {
+      "packageName": "graph-stat"
+    },
+    "fileAssociations": [
+      {
+        "ext": "gstat",
+        "name": "Graph stat project",
+        "role": "Editor"
+      }
+    ]
+  },
+  "desktopName": "graph-stat.desktop"
+}

@@ -1,0 +1,210 @@
+// "How to read these results" (0.15): a few plain sentences under a results sheet's title.
+import type { Analysis } from './types';
+import { pValue, sig4 } from './format';
+
+type V = Record<string, unknown>;
+const n = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const P = (p: number) => (p < 0.0001 ? 'P < 0.0001' : `P = ${pValue(p)}`);
+
+function verdict(p: number | null, alpha: number, what: string, none: string): string | null {
+  if (p === null) return null;
+  return p < alpha
+    ? `${P(p)}, below ${alpha}: ${what}. If there were truly no difference, results this far apart would happen less than ${(alpha * 100).toFixed(0)}% of the time.`
+    : `${P(p)}, not below ${alpha}: ${none}. This does not prove there is no difference; it may be too small to detect with this much data.`;
+}
+
+export function interpret(a: Analysis, values: V | undefined): string[] {
+  if (!values) return [];
+  const alpha = Number(a.params.alpha ?? 0.05) || 0.05;
+  const out: (string | null)[] = [];
+  const p = n(values.p);
+  switch (a.type) {
+    case 'ttest':
+    case 'ttest.unpaired': {
+      out.push(verdict(p, alpha, 'the two groups differ more than chance alone would easily explain', 'the data do not show a clear difference between the two groups'));
+      const d = n(values.diff) ?? n(values.meanDiff);
+      const lo = n(values.ciLow);
+      const hi = n(values.ciHigh);
+      if (d !== null && lo !== null && hi !== null)
+        out.push(`The difference is ${sig4(d)}. The 95% confidence interval, ${sig4(lo)} to ${sig4(hi)}, is the range of differences the data are consistent with${lo > 0 || hi < 0 ? '; it does not include zero' : '; it includes zero'}.`);
+      out.push('See the Estimation plot tab for the difference drawn beside the data.');
+      break;
+    }
+    case 'kappa':
+    case 'fleiss': {
+      const k = n(values.kappa);
+      if (k !== null)
+        out.push(`Kappa is ${sig4(k)}: 1 is perfect agreement and 0 is no more agreement than chance. Roughly, above 0.6 is substantial and above 0.8 almost perfect.`);
+      if (p !== null) out.push(`${P(p)} tests only whether agreement beats chance, which is a low bar. Judge the size of kappa itself.`);
+      break;
+    }
+    case 'icc': {
+      const pick = String(a.params.model ?? 'ICC2');
+      const v = (values.icc as Record<string, number> | undefined)?.[pick];
+      if (typeof v === 'number')
+        out.push(`${pick} is ${sig4(v)}. Below 0.5 is poor reliability, 0.5 to 0.75 moderate, 0.75 to 0.9 good, and above 0.9 excellent (Koo and Li). Use the lower end of the confidence interval for this judgment, as the interval is often wide.`);
+      out.push('Single-rater ICCs describe one measurement; average ICCs describe the mean of all raters, and are higher.');
+      break;
+    }
+    case 'cronbach': {
+      const al = n(values.alpha);
+      if (al !== null) out.push(`Alpha is ${sig4(al)}. Above 0.7 is usually taken as acceptable for a scale; above 0.95 may mean some items repeat each other. See the Items tab for items that lower alpha.`);
+      break;
+    }
+    case 'poisson':
+      out.push(verdict(p, alpha, 'the predictors together explain the counts better than chance', 'the predictors together do not clearly explain the counts'));
+      if (n(values.dispersion) !== null && (n(values.dispersion) as number) > 1.5)
+        out.push(`The dispersion is ${sig4(n(values.dispersion) as number)}, well above 1: the counts vary more than a Poisson model expects, so the CIs and P values are too narrow and small.`);
+      out.push('Each ratio says how many times higher the count (or rate) is per unit of the predictor, or versus the reference level.');
+      break;
+    case 'bootstrap': {
+      const d = n(values.diff);
+      const lo = n(values.diffLo);
+      const hi = n(values.diffHi);
+      out.push('Each interval comes from resampling the data many times; it does not assume a Gaussian distribution.');
+      if (d !== null && lo !== null && hi !== null)
+        out.push(`The difference is ${sig4(d)}, with a bootstrap interval of ${sig4(lo)} to ${sig4(hi)}${lo > 0 || hi < 0 ? ', which does not include zero' : ', which includes zero'}.`);
+      break;
+    }
+    case 'permutation':
+      out.push(verdict(p, alpha, 'the groups differ more than shuffling the labels would easily produce', 'shuffling the labels often produces a difference this large'));
+      out.push(values.exact ? 'Every possible rearrangement was counted, so the P value is exact.' : 'The P value comes from random rearrangements; with the same seed it is the same every time.');
+      break;
+    case 'art': {
+      const v = values as Record<string, { p?: number }>;
+      const pi = n(v.inter?.p);
+      if (pi !== null)
+        out.push(pi < alpha ? `The interaction is significant (${P(pi)}): the effect of one factor depends on the other, so read the main effects with care.` : `The interaction is not significant (${P(pi)}).`);
+      const pr = n(v.row?.p);
+      const pc = n(v.col?.p);
+      if (pr !== null) out.push(`Row factor: ${P(pr)}. Column factor (data sets): ${pc !== null ? P(pc) : 'not tested'}.`);
+      out.push('The aligned rank transform tests each effect on ranks, so it is not swayed by skew or outliers. It tests whether the distributions differ, not the means themselves.');
+      break;
+    }
+    case 'meta': {
+      const pooled = n(values.pooled);
+      const p = n(values.p);
+      const i2 = n(values.I2);
+      if (pooled !== null && p !== null) out.push(`The pooled estimate is ${pooled.toPrecision(3)} (${n(values.lo)?.toPrecision(3)} to ${n(values.hi)?.toPrecision(3)}), ${P(p)}.`);
+      if (i2 !== null) out.push(i2 >= 0.75 ? `I² is ${(100 * i2).toFixed(0)}%: considerable heterogeneity, so the studies disagree more than chance explains. Look at the prediction interval and at why the studies differ.` : i2 >= 0.4 ? `I² is ${(100 * i2).toFixed(0)}%: moderate heterogeneity between the studies.` : `I² is ${(100 * i2).toFixed(0)}%: little heterogeneity between the studies.`);
+      if ((n(values.k) ?? 0) < 5) out.push('With fewer than five studies, the between-study variance (tau²) is estimated very roughly.');
+      break;
+    }
+    case 'glm': {
+      const p = n(values.p);
+      if (p !== null) out.push(p < alpha ? `The predictors together explain the outcome better than no predictors (${P(p)}).` : `The predictors together do not explain the outcome better than no predictors (${P(p)}).`);
+      out.push('Each coefficient is the change in the linked mean (for a log link, the log of a ratio) per unit of that predictor, with the other predictors held fixed.');
+      break;
+    }
+    case 'lmm': {
+      const lr = n(values.lr_p);
+      out.push('Each fixed effect is the average change in the outcome per unit of that predictor, across subjects, with the other predictors held fixed.');
+      if (lr !== null) out.push(lr < alpha ? `Subjects differ in their slopes (${P(lr)}): keep the random slope.` : `There is no clear evidence that subjects differ in their slopes (${P(lr)}); a model with random intercepts only may be enough.`);
+      break;
+    }
+    case 'gee':
+      out.push('GEE coefficients describe the average subject in the population. The robust standard errors stay valid even if the working correlation is not exactly right.');
+      break;
+    case 'finegray':
+      out.push('A subdistribution hazard ratio above 1 means the predictor raises the cumulative incidence of the event of interest, taking the competing events into account.');
+      break;
+    case 'quantreg':
+      out.push('Each coefficient is the change in that quantile of the outcome (for 0.5, the median) per unit of the predictor. Different coefficients at different quantiles mean the predictor affects the spread, not only the center.');
+      break;
+    case 'passingBablok': {
+      const ci = values.slope_ci as (number | null)[] | undefined;
+      const ici = values.intercept_ci as (number | null)[] | undefined;
+      if (ci && ici && ci[0] !== null && ci[1] !== null && ici[0] !== null && ici[1] !== null) {
+        const prop = !(ci[0] <= 1 && 1 <= ci[1]);
+        const cons = !(ici[0] <= 0 && 0 <= ici[1]);
+        out.push(!prop && !cons ? 'The two methods agree: the slope CI includes 1 and the intercept CI includes 0.' : `The methods differ${prop ? ' proportionally (slope CI excludes 1)' : ''}${prop && cons ? ' and' : ''}${cons ? ' by a constant amount (intercept CI excludes 0)' : ''}.`);
+      }
+      const pl = n(values.p_linear);
+      if (pl !== null && pl < 0.05) out.push('The cusum test suggests the relation is not linear, so the Passing-Bablok line may not describe it well.');
+      break;
+    }
+    case 'mice':
+      out.push('The pooled coefficients combine the analyses of every imputed data set (Rubin\'s rules). A large fraction of missing information means the missing values add much uncertainty to that coefficient.');
+      break;
+    case 'rocCompare': {
+      const p = n(values.p);
+      const a = n(values.A);
+      const b = n(values.B);
+      if (p !== null && a !== null && b !== null) out.push(p < alpha ? `The areas differ (${a.toFixed(3)} vs ${b.toFixed(3)}, ${P(p)}): one test discriminates better.` : `The areas do not differ significantly (${a.toFixed(3)} vs ${b.toFixed(3)}, ${P(p)}).`);
+      break;
+    }
+    case 'cmprisk': {
+      const p = n(values.p);
+      if (p !== null) out.push(p < alpha ? `The cumulative incidence differs between the groups (permutation ${P(p)}).` : `The cumulative incidence does not differ significantly between the groups (permutation ${P(p)}).`);
+      out.push('Cumulative incidence accounts for the competing events. One minus Kaplan-Meier would overstate the risk, because it treats competing events as if those subjects could still have the event.');
+      break;
+    }
+    case 'tost': {
+      const lo = n(values.ciLow);
+      const hi = n(values.ciHigh);
+      if (p !== null)
+        out.push(
+          values.equivalent
+            ? `${P(p)}: the groups are equivalent. The whole confidence interval${lo !== null && hi !== null ? ` (${sig4(lo)} to ${sig4(hi)})` : ''} lies inside the margins you set, so any difference is smaller than one that matters.`
+            : `${P(p)}: equivalence is not shown. The confidence interval${lo !== null && hi !== null ? ` (${sig4(lo)} to ${sig4(hi)})` : ''} reaches past a margin. That is not proof of a difference either; check the t test row below.`,
+        );
+      out.push('Equivalence depends entirely on the margins. Choose them before looking at the data, from what difference would matter in practice.');
+      break;
+    }
+    case 'ancova': {
+      out.push(verdict(p, alpha, 'the groups differ after adjusting for the covariates', 'the adjusted group means do not clearly differ'));
+      const ps = n(values.pSlopes);
+      if (ps !== null)
+        out.push(ps < 0.05 ? `The slopes differ between groups (${P(ps)}). ANCOVA assumes parallel slopes, so the adjusted means depend on the covariate value: interpret them with care.` : 'The slopes look parallel, as ANCOVA assumes.');
+      out.push('The Adjusted means tab gives each group mean as if every group had the same covariate values (their overall means).');
+      break;
+    }
+    case 'anova1': {
+      const test = String(a.params.test ?? 'ordinary');
+      out.push(verdict(p, alpha, 'at least one group mean differs from the others', 'the data do not show that the group means differ'));
+      if (test === 'mixed') out.push('A mixed-effects model was used, so subjects with a missing value still count.');
+      const comps = (values.comparisons as { p: number | null }[] | undefined) ?? [];
+      const sig = comps.filter((c) => c.p !== null && c.p < alpha).length;
+      if (comps.length) out.push(`Multiple comparisons: ${sig} of ${comps.length} pairs differ (adjusted P below ${alpha}). The adjusted P values already account for making several comparisons.`);
+      break;
+    }
+    case 'anova2': {
+      const eff = (values.effects as { name: string; p: number }[] | undefined) ?? (['inter', 'row', 'col'] as const).filter((k) => values[k]).map((k) => ({ name: { inter: 'Interaction', row: 'Row factor', col: 'Column factor' }[k], p: (values[k] as { p: number }).p }));
+      const inter = eff.find((e) => /x|Interaction/.test(e.name)) ?? (values.inter ? { name: 'Interaction', p: (values.inter as { p: number }).p } : undefined);
+      if (inter) out.push(inter.p < alpha ? `Interaction ${P(inter.p)}: the effect of one factor depends on the level of the other. Interpret the main effects with care.` : `Interaction ${P(inter.p)}: no clear sign that the effect of one factor depends on the other.`);
+      for (const e of eff) if (e !== inter && e.p !== undefined) out.push(`${e.name}: ${P(e.p)}${e.p < alpha ? ', a clear effect.' : ', no clear effect.'}`);
+      break;
+    }
+    case 'nonlin': {
+      const fits = (values.fits as ({ r2: number | null; params: Record<string, number> } | null)[] | undefined) ?? [];
+      const ok = fits.filter((f) => f);
+      if (ok.length) out.push(`The curve was fit to ${ok.length} data set${ok.length > 1 ? 's' : ''}. R squared (${ok.map((f) => sig4(f!.r2)).join(', ')}) is the fraction of the scatter the curve explains; it says nothing about whether the model is the right one.`);
+      out.push('Check the runs test (a small P means the curve misses the data systematically) and the confidence intervals: a very wide interval means the data do not pin that parameter down.');
+      if ((values.outliers as unknown[] | undefined)?.length) out.push(`${(values.outliers as unknown[]).length} outlier(s) were removed by ROUT before the final fit; see the Outliers tab.`);
+      break;
+    }
+    case 'linreg':
+      out.push('The slope is how much Y changes for each unit of X. The P value tests whether the slope differs from zero (a flat line).');
+      out.push('R squared is the fraction of the variation in Y that the line explains.');
+      break;
+    case 'correlation':
+      out.push('r runs from -1 to 1: near 0 means no linear relationship, near ±1 a tight one. The P value tests whether r differs from 0. Correlation does not show cause.');
+      break;
+    case 'contingency':
+      out.push(verdict(p, alpha, 'the outcome is associated with the group', 'the data do not show an association between group and outcome'));
+      break;
+    case 'survival':
+      out.push(verdict(n(values.logrankP), alpha, 'the survival curves differ', 'the data do not show that the survival curves differ'));
+      out.push('The hazard ratio compares the rate of events; 1 means no difference.');
+      break;
+    case 'normality':
+      out.push('A small P value means the values are unlikely to come from a Gaussian distribution. With small samples these tests have little power, and with very large samples they flag trivial departures.');
+      break;
+    case 'descriptive':
+      out.push('SD describes the scatter of the values; SEM and the confidence interval describe how precisely the mean is known.');
+      break;
+    default:
+      if (p !== null) out.push(verdict(p, alpha, 'the result is unlikely to be due to chance alone', 'the data do not show a clear effect'));
+  }
+  return out.filter((s): s is string => !!s);
+}
