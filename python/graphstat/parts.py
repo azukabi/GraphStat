@@ -205,11 +205,31 @@ def run_bland_altman(data, params):
         row("To", num(hi), fmt="sig4"),
         row("Number of pairs", len(d), fmt="int"),
     ]
+    # 0.23: confidence intervals of the bias and the limits (Bland and Altman 1999), and a test of
+    # proportional bias: does the difference change with the size of the measurement?
+    n = len(d)
+    tq = float(stats.t.ppf(1 - (1 - level) / 2, n - 1))
+    se_b = sd / math.sqrt(n)
+    se_l = sd * math.sqrt(3 / n)
+    pct = f"{level * 100:g}%"
+    rows += [row(f"{pct} confidence intervals", section=True),
+             row(f"Bias, {pct} CI", f"{bias - tq * se_b:.4g} to {bias + tq * se_b:.4g}", fmt="text"),
+             row(f"Lower limit, {pct} CI", f"{lo - tq * se_l:.4g} to {lo + tq * se_l:.4g}", fmt="text"),
+             row(f"Upper limit, {pct} CI", f"{hi - tq * se_l:.4g} to {hi + tq * se_l:.4g}", fmt="text")]
+    prop = None
+    if n >= 4 and np.ptp(avg) > 0:
+        lr = stats.linregress(avg, d)
+        prop = {"slope": num(lr.slope), "intercept": num(lr.intercept), "p": num(lr.pvalue)}
+        rows += [row("Proportional bias (difference against average)", section=True),
+                 row("Slope", num(lr.slope), fmt="sig4"),
+                 row("P value (slope = 0)", num(lr.pvalue), fmt="p"),
+                 row("Proportional bias?", "Yes: the difference changes with the size of the measurement" if lr.pvalue < 0.05 else "Not shown", fmt="text")]
     table = [row_cells(f"{i + 1}", [num(x), num(y)], ["sig4", "sig4"]) for i, (x, y) in enumerate(zip(d, avg))]
     tabs = [
         {"title": "Bias & agreement", "columns": ["", ""], "rows": rows},
         {"title": "Difference vs. average", "columns": ["", dname, "Average"], "rows": table},
         {"title": "Bland-Altman plot", "columns": [], "rows": [], "chart": "blandAltman"},
     ]
-    values = {"bias": num(bias), "sd": num(sd), "loaLow": num(lo), "loaHigh": num(hi), "points": [{"x": num(x), "y": num(y)} for x, y in zip(avg, d)], "yTitle": dname}
+    values = {"bias": num(bias), "sd": num(sd), "loaLow": num(lo), "loaHigh": num(hi), "points": [{"x": num(x), "y": num(y)} for x, y in zip(avg, d)], "yTitle": dname,
+              "biasCI": [num(bias - tq * se_b), num(bias + tq * se_b)], "loaCI": [num(lo - tq * se_l), num(lo + tq * se_l), num(hi - tq * se_l), num(hi + tq * se_l)], "propBias": prop}
     return {"tabs": tabs, "values": values}

@@ -1,5 +1,6 @@
 import { DRAW_PRESETS } from './model/drawPresets';
 import { recalcAll } from './stats/engine';
+import { pythonScriptZip, scriptFileName } from './file/pythonScript';
 import { setPrefs } from './model/prefs';
 import { quickTransform, type QuickOp } from './model/quickTransform';
 import { writeXlsx } from './file/xlsxWriter';
@@ -334,6 +335,10 @@ export function runCommand(cmd: string) {
   if (cmd === 'data.pasteSpecial') return openDialog({ kind: 'pasteSpecial' });
   if (cmd === 'data.clean') return openDialog({ kind: 'cleaning', tableId });
   if (cmd === 'file.versions') return openDialog({ kind: 'versions' });
+  if (cmd === 'view.audit') return openDialog({ kind: 'audit' });
+  if (cmd === 'help.pages') return openDialog({ kind: 'help' });
+  if (cmd === 'help.tour') return openDialog({ kind: 'tour' });
+  if (cmd === 'file.exportPython') return void exportPythonScript(active);
   if (cmd.startsWith('view.cvd:')) {
     const mode = cmd.slice('view.cvd:'.length) as 'none' | 'deutan' | 'protan' | 'tritan' | 'gray';
     useStore.setState({ cvd: mode });
@@ -964,6 +969,18 @@ function moreCommands(cmd: string, graphId: Id | null, tableId: Id | null): bool
     return true;
   }
   return false;
+}
+
+/** Save the active analysis as a runnable Python script with its data (0.23). */
+async function exportPythonScript(active: Id | null) {
+  const s = useStore.getState();
+  const a = active ? s.project.analyses[active] : undefined;
+  if (!a) return showToast('Open a results sheet first: the script reproduces that analysis.', 'error');
+  if (a.type === 'batchSummary') return showToast('This summary is computed in the app and has no Python script.', 'error');
+  const { version } = await window.gs.info();
+  const bytes = pythonScriptZip(s.project, a, s.results[a.id]?.result, version);
+  const where = await window.gs.exportSave({ defaultName: `${scriptFileName(a)}.zip`, ext: 'zip', bytes });
+  if (where) showToast(`Saved ${where}. Unzip it and run analysis.py with Python.`);
 }
 
 /**

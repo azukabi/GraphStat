@@ -67,10 +67,10 @@ export function RocChart({ curve, area }: { curve: { fpr: number; tpr: number }[
 }
 
 /** Bland-Altman plot: difference (or ratio) against the average, with the bias and 95% limits of agreement. */
-export function BlandAltmanChart({ points, bias, loaLow, loaHigh, yTitle }: { points: { x: number; y: number }[]; bias: number; loaLow: number; loaHigh: number; yTitle: string }) {
+export function BlandAltmanChart({ points, bias, loaLow, loaHigh, yTitle, prop, loaCI }: { points: { x: number; y: number }[]; bias: number; loaLow: number; loaHigh: number; yTitle: string; prop?: { slope: number; intercept: number; p: number } | null; loaCI?: number[] | null }) {
   const pts = points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
   const xs = pts.map((p) => p.x);
-  const ys = [...pts.map((p) => p.y), loaLow, loaHigh, bias].filter(Number.isFinite);
+  const ys = [...pts.map((p) => p.y), loaLow, loaHigh, bias, ...(loaCI ?? [])].filter(Number.isFinite);
   const xlo = Math.min(...xs);
   const xhi = Math.max(...xs);
   const ylo = Math.min(...ys);
@@ -80,9 +80,9 @@ export function BlandAltmanChart({ points, bias, loaLow, loaHigh, yTitle }: { po
   const x = scaleLinear().domain([xlo - padX, xhi + padX]).range([0, W]).nice(6);
   const y = scaleLinear().domain([ylo - padY, yhi + padY]).range([H, 0]).nice(6);
   const lines: [number, string, string][] = [
-    [loaHigh, '#d0473f', `Upper ${loaHigh.toPrecision(4)}`],
+    [loaHigh, '#ff1e56', `Upper ${loaHigh.toPrecision(4)}`],
     [bias, '#0057ff', `Bias ${bias.toPrecision(4)}`],
-    [loaLow, '#d0473f', `Lower ${loaLow.toPrecision(4)}`],
+    [loaLow, '#ff1e56', `Lower ${loaLow.toPrecision(4)}`],
   ];
   return (
     <Chart className="ba-chart" x={x} y={y} xTitle="Average" yTitle={yTitle} width={W + 70}>
@@ -96,8 +96,17 @@ export function BlandAltmanChart({ points, bias, loaLow, loaHigh, yTitle }: { po
           </g>
         ) : null,
       )}
+      {loaCI && loaCI.length === 4 && [0, 2].map((k) => <rect key={k} className="ba-loa-ci" x={0} width={W} y={y(Math.max(loaCI[k], loaCI[k + 1]))} height={Math.abs(y(loaCI[k]) - y(loaCI[k + 1]))} fill="#ff1e56" fillOpacity={0.08} />)}
+      {prop && Number.isFinite(prop.slope) && (
+        <g className="ba-prop">
+          <line x1={0} x2={W} y1={y(prop.intercept + prop.slope * x.domain()[0])} y2={y(prop.intercept + prop.slope * x.domain()[1])} stroke="#8a2be2" strokeWidth={1.4} strokeDasharray="2 3" />
+          <text x={4} y={12} fontSize={10} fill="#8a2be2">
+            Trend: slope {prop.slope.toPrecision(3)}, P {prop.p < 0.0001 ? '< 0.0001' : `= ${prop.p.toPrecision(2)}`}
+          </text>
+        </g>
+      )}
       {pts.map((p, i) => (
-        <circle key={i} className="ba-point" cx={x(p.x)} cy={y(p.y)} r={3.5} fill="#1f2937" />
+        <circle key={i} className="ba-point" cx={x(p.x)} cy={y(p.y)} r={3.5} fill="#1b1b3a" />
       ))}
     </Chart>
   );

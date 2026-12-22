@@ -11,12 +11,17 @@ import { WaterfallGraph } from './WaterfallGraph';
 import { EstimationGraph } from './EstimationGraph';
 import { ForestGraph } from './ForestGraph';
 import { HeatMap } from './GroupedGraph';
+import { UpSetGraph, VennGraph } from './SetsGraph';
+import { RidgeGraph } from './RidgeGraph';
 
 /** Draws a graph with the renderer that fits its table. */
 export function AnyGraph({ graph, table, events, brackets, fits }: { graph: Graph; table: DataTable; events?: GraphEvents; brackets?: Bracket[]; fits?: FitCurve[] }) {
   if (graph.type === 'panels' && table.kind === 'multivar') return <PanelsGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'scatterMatrix' && table.kind === 'multivar') return <ScatterMatrix graph={graph} table={table} events={events} />;
   if (graph.type === 'bubble' && table.kind === 'multivar') return <BubbleGraph graph={graph} table={table} events={events} />;
+  if (graph.type === 'venn' && table.kind === 'multivar') return <VennGraph graph={graph} table={table} events={events} />;
+  if (graph.type === 'upset' && table.kind === 'multivar') return <UpSetGraph graph={graph} table={table} events={events} />;
+  if (graph.type === 'ridgeline' && (table.kind === 'column' || table.kind === 'multivar') && table.yFormat === 'raw') return <RidgeGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'forest' && table.kind === 'multivar') return <ForestGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'heatmap' && table.kind === 'multivar') {
     // Text columns (categories) have no values to colour.

@@ -1013,6 +1013,17 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
         { title: 'Wake up refreshed', values: [3.0, 2.0, 2.0, 3.0, 4.0, 1.0, 1.0, 1.0, 2.0, 2.0, 4.0, 4.0, 3.0, 2.0, 3.0, 4.0, 4.0, 3.0, 4.0, 3.0, 3.0, 2.0, 5.0, 1.0, 2.0, 4.0, 2.0, 2.0, 3.0, 4.0, 5.0, 3.0, 3.0, 4.0, 4.0, 3.0, 3.0, 4.0, 3.0, 3.0, 4.0, 1.0, 2.0, 2.0, 3.0, 3.0, 2.0, 3.0, 3.0, 3.0, 2.0, 3.0, 2.0, 1.0, 1.0, 3.0, 2.0, 3.0, 1.0, 3.0, 1.0, 2.0, 2.0, 3.0, 3.0, 5.0, 2.0, 2.0, 4.0, 3.0, 5.0, 2.0, 2.0, 3.0, 3.0, 2.0, 1.0, 1.0, 3.0, 4.0, 3.0, 4.0, 2.0, 2.0, 5.0, 3.0, 4.0, 3.0, 1.0, 3.0, 3.0, 4.0, 3.0, 3.0, 2.0, 3.0, 5.0, 5.0, 2.0, 1.0, 4.0, 2.0, 4.0, 3.0, 3.0, 2.0, 3.0, 3.0, 3.0, 2.0, 5.0, 3.0, 3.0, 2.0, 5.0, 3.0, 2.0, 4.0, 3.0, 2.0] },
       ]),
   },
+  {
+    id: 'mvSets',
+    label: 'Sets: proteins found in three tissues',
+    description: 'Invented protein codes detected in three tissues, one list per column. Try the Venn diagram or UpSet plot (Sets tab of Change Graph Type).',
+    build: () =>
+      makeMultivarTable('Proteins by tissue', [
+        { title: 'Liver', values: ["PRT-001", "PRT-004", "PRT-005", "PRT-007", "PRT-009", "PRT-012", "PRT-013", "PRT-014", "PRT-015", "PRT-016", "PRT-017", "PRT-019", "PRT-020", "PRT-021", "PRT-023", "PRT-024", "PRT-026", "PRT-027", "PRT-029", "PRT-030", "PRT-032", "PRT-035", "PRT-036", "PRT-037", "PRT-039", "PRT-040", "PRT-042", "PRT-046", "PRT-047", "PRT-049", "PRT-051", "PRT-052", "PRT-054", "PRT-056", "PRT-058", "PRT-060", "PRT-061", "PRT-062", "PRT-063", "PRT-064", "PRT-067", "PRT-068", "PRT-069", "PRT-070", "PRT-071", "PRT-079", "PRT-081", "PRT-083", "PRT-085", "PRT-087", "PRT-090", "PRT-092", "PRT-094", "PRT-100", "PRT-105", "PRT-106", "PRT-109", "PRT-111", "PRT-115", "PRT-119"] },
+        { title: 'Kidney', values: ["PRT-003", "PRT-004", "PRT-005", "PRT-008", "PRT-010", "PRT-015", "PRT-020", "PRT-021", "PRT-022", "PRT-027", "PRT-029", "PRT-031", "PRT-032", "PRT-036", "PRT-037", "PRT-039", "PRT-047", "PRT-049", "PRT-056", "PRT-057", "PRT-058", "PRT-061", "PRT-063", "PRT-064", "PRT-065", "PRT-069", "PRT-071", "PRT-072", "PRT-073", "PRT-074", "PRT-076", "PRT-078", "PRT-080", "PRT-081", "PRT-083", "PRT-084", "PRT-085", "PRT-086", "PRT-088", "PRT-092", "PRT-094", "PRT-095", "PRT-097", "PRT-100", "PRT-104", "PRT-105", "PRT-112", "PRT-113", "PRT-116", "PRT-120"] },
+        { title: 'Heart', values: ["PRT-002", "PRT-003", "PRT-007", "PRT-008", "PRT-009", "PRT-014", "PRT-015", "PRT-017", "PRT-018", "PRT-028", "PRT-039", "PRT-040", "PRT-041", "PRT-043", "PRT-046", "PRT-048", "PRT-050", "PRT-055", "PRT-060", "PRT-062", "PRT-063", "PRT-064", "PRT-065", "PRT-070", "PRT-075", "PRT-077", "PRT-081", "PRT-082", "PRT-083", "PRT-093", "PRT-094", "PRT-096", "PRT-098", "PRT-101", "PRT-103", "PRT-106", "PRT-108", "PRT-110", "PRT-117", "PRT-120"] },
+      ]),
+  },
 ];
 
 

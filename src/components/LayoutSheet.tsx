@@ -6,6 +6,7 @@ import { graphTable } from '../model/table';
 import { newId } from '../model/ids';
 import { graphSvg, exportSvg, type ExportFormat } from '../graph/export';
 import { withConstants } from '../graph/liveResults';
+import { matchAxes } from '../graph/matchAxes';
 import { GRID_CHOICES, PAPERS, gridBoxes, isFigure, labelSize, layoutSvg, pageSize, panelLetter } from '../graph/layout';
 
 const SNAP = 8;
@@ -314,6 +315,19 @@ export function LayoutSheet({ id }: { id: Id }) {
           <option value="paren">(a) (b)</option>
           <option value="upperParen">(A) (B)</option>
         </select>
+        <button
+          className="btn small layout-match"
+          title="Give every graph on this page the same axis range, so the panels can be compared by eye"
+          onClick={() => {
+            let n = 0;
+            edit('Match axes', (p) => {
+              n = matchAxes(p, layout.items.filter((x) => x.kind === 'graph' && x.graphId).map((x) => x.graphId as string));
+            });
+            showToast(n >= 2 ? `Matched the axes of ${n} graphs.` : 'Matching needs two or more column, grouped or XY graphs on the page.', n >= 2 ? 'info' : 'error');
+          }}
+        >
+          Match Axes
+        </button>
         {(() => {
           const pt = smallestTextPt(layout);
           if (pt === null) return null;

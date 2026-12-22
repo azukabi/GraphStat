@@ -1,8 +1,8 @@
-## What's new in 0.22
+## What's new in 0.23
 
-- **McNemar's test**, **Cramér's V and Phi**, **Scheirer-Ray-Hare**, **Schild analysis (pA2)**, the **operational model** and **EC10 to EC90** values; power for correlation and McNemar.
-- **Figure pages at journal sizes** with panel letters, **effect sizes beside stars**, and checks with one-click fixes.
-- **Paste with preview**, saved **cleaning steps**, **project versions**, methods applied to several tables, and **command-line export** (`--export file.gstat --out folder`).
+- **Brighter graphs**: the new Vivid colours are the default, with Deep and Bold contrast schemes.
+- **MANOVA**, **ordinal** and **zero-inflated** regression, **mediation**, **parametric survival**, **discriminant** and **factor analysis**; **Venn**, **UpSet** and **ridgeline** graphs; **Match Axes** on figure pages.
+- **Export an analysis as a Python script**, a **data change log**, **version comparison**, built-in **help** and a quick tour.
 
 ## Which file do I download?
 

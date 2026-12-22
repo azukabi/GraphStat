@@ -67,7 +67,13 @@ async function recalc() {
   timer = null;
   const { project, engine } = useStore.getState();
   if (engine.status !== 'ready') return;
-  for (const a of Object.values(project.analyses)) {
+  // 0.23: what the user is looking at is computed first, so big projects feel ready sooner:
+  // the active results sheet, then analyses of the active table or graph, then the rest.
+  const active = useStore.getState().active;
+  const focusTable = active ? project.tables[active]?.id ?? project.graphs[active]?.tableId ?? project.analyses[active]?.tableId : undefined;
+  const rank = (id: string, tableId: string) => (id === active ? 0 : tableId === focusTable ? 1 : 2);
+  const list = Object.values(project.analyses).sort((x, y) => rank(x.id, x.tableId) - rank(y.id, y.tableId));
+  for (const a of list) {
     const table = project.tables[a.tableId];
     if (!table || a.type === 'batchSummary') continue;
     const data = analysisInput(table, a.dataSetIds);

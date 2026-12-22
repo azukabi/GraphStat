@@ -23,6 +23,7 @@ import { ColorSchemeDialog, DefineSchemeDialog, FormatPointDialog, FormatTablePo
 import { runCommand, guardUnsaved } from '../actions';
 import { CommandPalette, CvdBanner, CvdFilters, PlateDialog, WhichTestDialog } from './dialogs/Stage21';
 import { CleaningDialog, PasteDialog, VersionsDialog } from './dialogs/Stage22';
+import { AuditDialog, HelpDialog, TourDialog } from './dialogs/Stage23';
 import { discardRecovery, openPath, recover, recoverable, save, startAutosave } from '../file/io';
 
 function Welcome() {
@@ -51,6 +52,11 @@ function Welcome() {
             Open project…
           </button>
         </div>
+        {!localStorage.getItem('gs.tourDone') && (
+          <button className="btn welcome-tour" onClick={() => openDialog({ kind: 'tour' })}>
+            New here? Take the 1-minute tour
+          </button>
+        )}
         {recent.length > 0 && (
           <div className="welcome-recent">
             <div className="side-head">Recent projects</div>
@@ -151,6 +157,12 @@ function DialogHost() {
       return <CleaningDialog tableId={d.tableId} />;
     case 'versions':
       return <VersionsDialog />;
+    case 'audit':
+      return <AuditDialog />;
+    case 'help':
+      return <HelpDialog page={d.page} />;
+    case 'tour':
+      return <TourDialog />;
   }
 }
 

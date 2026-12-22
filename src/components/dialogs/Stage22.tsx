@@ -6,7 +6,7 @@ import { addTable } from '../../actions';
 import { makeTable } from '../../model/table';
 import { buildPaste, detectPaste, splitText, type PasteOptions } from '../../model/smartPaste';
 import { STEP_LABELS, applySteps, deleteRecipe, describeStep, saveRecipe, savedRecipes, type CleanStep } from '../../model/cleaning';
-import { deleteVersion, restoreVersion, saveVersion, versionSummary } from '../../model/versions';
+import { deleteVersion, diffVersion, restoreVersion, saveVersion, versionSummary } from '../../model/versions';
 import type { Id, ProjectVersion } from '../../model/types';
 
 // ---------- Paste with preview ----------
@@ -283,7 +283,9 @@ const NO_VERSIONS: ProjectVersion[] = [];
 
 export function VersionsDialog() {
   const versions = useStore((s) => s.project.versions ?? NO_VERSIONS);
+  const project = useStore((s) => s.project);
   const [name, setName] = useState('');
+  const [diff, setDiff] = useState<{ name: string; lines: string[] } | null>(null);
   return (
     <Modal title="Project Versions" onCancel={closeDialog} onOk={closeDialog} okLabel="Close" width={600}>
       <div className="form versions-form">
@@ -314,6 +316,9 @@ export function VersionsDialog() {
                   </div>
                 </div>
                 <span>
+                  <button className="btn small version-diff" onClick={() => setDiff({ name: v.name, lines: diffVersion(v, project) })}>
+                    Compare with Now
+                  </button>
                   <button
                     className="btn small version-restore"
                     onClick={() => {
@@ -330,6 +335,16 @@ export function VersionsDialog() {
               </li>
             ))}
           </ul>
+        )}
+        {diff && (
+          <div className="version-diff-box">
+            <div className="side-head">Changes since “{diff.name}”</div>
+            <ul>
+              {diff.lines.map((l, i) => (
+                <li key={i}>{l}</li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </Modal>

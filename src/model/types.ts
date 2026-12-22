@@ -73,6 +73,8 @@ export type ColumnGraphType =
   | 'estimationMulti' | 'xySpaghetti' | 'xyBand' | 'xyMarginal'
   // 0.20
   | 'heatmap' | 'forest'
+  // 0.23
+  | 'ridgeline' | 'venn' | 'upset'
   // XY family
   | 'xy' | 'xyLine' | 'xyLineOnly' | 'xySpikes' | 'xyArea'
   // survival family
@@ -434,6 +436,14 @@ export interface Project {
   order: Id[]; // Navigator order of every sheet
   /** Named snapshots of the whole project, kept inside the file (0.22). data = the project as JSON, without versions. */
   versions?: ProjectVersion[];
+  /** Data change log (0.23): every change to a data table, with the time. Kept in the file; undo does not erase it. */
+  audit?: AuditEntry[];
+}
+
+export interface AuditEntry {
+  at: number;
+  what: string;
+  tables: string[];
 }
 
 export interface ProjectVersion {

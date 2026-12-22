@@ -425,6 +425,8 @@ export function ResultsSheet({ id }: { id: Id }) {
               loaLow={Number(res?.result?.values?.loaLow)}
               loaHigh={Number(res?.result?.values?.loaHigh)}
               yTitle={String(res?.result?.values?.yTitle ?? 'Difference')}
+              prop={(res?.result?.values?.propBias as { slope: number; intercept: number; p: number } | null) ?? null}
+              loaCI={(res?.result?.values?.loaCI as number[] | null) ?? null}
             />
           </div>
         )}

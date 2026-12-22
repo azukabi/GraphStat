@@ -675,3 +675,25 @@ legend { font-weight: 600; padding: 0 4px; }
 .version-item span { display: inline-flex; gap: 6px; }
 .method-others { margin-top: 10px; }
 .layout-textsize { font-size: 12px; }
+
+/* 0.23 */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.audit-scroll { max-height: 380px; overflow: auto; }
+.audit-table td { font-size: 12px; }
+.version-diff-box { margin-top: 12px; border-top: 1px solid var(--line, #ddd); padding-top: 8px; }
+.version-diff-box ul { margin: 4px 0 0 18px; padding: 0; font-size: 13px; }
+.help-dlg { display: flex; gap: 16px; min-height: 420px; }
+.help-side { width: 220px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line, #ddd); padding-right: 10px; }
+.help-search { margin-bottom: 8px; }
+.help-link { text-align: left; background: none; border: 0; padding: 6px 8px; border-radius: 6px; cursor: pointer; font: inherit; color: inherit; }
+.help-link:hover { background: rgba(0, 87, 255, 0.08); }
+.help-link.on { background: #0057ff; color: #fff; }
+.help-page { flex: 1; overflow: auto; max-height: 520px; line-height: 1.5; }
+.help-page h2 { margin: 0 0 8px; font-size: 18px; }
+.help-page li { margin-left: 18px; }
+.tour-step h2 { margin: 0 0 8px; font-size: 18px; }
+.tour-step p { line-height: 1.5; min-height: 64px; }
+.tour-dots { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+.tour-dots span { width: 8px; height: 8px; border-radius: 50%; background: #c8ccd6; }
+.tour-dots span.on { background: #0057ff; }
+.welcome-tour { margin-top: 14px; background: none; border: 1px dashed #0057ff; color: #0057ff; }

@@ -328,6 +328,30 @@ export function GraphTypeIcon({ type }: { type: Graph['type'] }) {
         </>
       );
       break;
+    case 'venn':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          <circle cx={18} cy={18} r={12} fill="#0057ff" fillOpacity={0.35} stroke="#0057ff" />
+          <circle cx={30} cy={18} r={12} fill="#ff1e56" fillOpacity={0.35} stroke="#ff1e56" />
+        </svg>
+      );
+    case 'upset':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          {[16, 11, 7, 4].map((h, i) => (
+            <rect key={i} x={10 + i * 9} y={18 - h} width={6} height={h} fill="#1b1b3a" />
+          ))}
+          {[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => <circle key={`${r}${c}`} cx={13 + c * 9} cy={23 + r * 5} r={1.8} fill={(c + r) % 2 ? '#d5d7de' : '#0057ff'} />))}
+        </svg>
+      );
+    case 'ridgeline':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          <path d="M4,14C14,14 16,3 22,3C28,3 30,14 44,14Z" fill="#0057ff" fillOpacity={0.8} />
+          <path d="M4,23C10,23 14,10 20,10C27,10 32,23 44,23Z" fill="#ff1e56" fillOpacity={0.8} />
+          <path d="M4,32C16,32 22,18 28,18C34,18 36,32 44,32Z" fill="#00b37e" fillOpacity={0.8} />
+        </svg>
+      );
     case 'forest':
       return (
         <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>

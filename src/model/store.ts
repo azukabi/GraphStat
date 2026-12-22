@@ -1,7 +1,7 @@
 import type { PrismImport } from '../file/prismFiles';
 import type { ImportedFile } from '../file/importData';
 import { create } from 'zustand';
-import { applyPatches, enablePatches, produceWithPatches, type Patch, type Draft } from 'immer';
+import { applyPatches, enablePatches, produce, produceWithPatches, type Patch, type Draft } from 'immer';
 import type { AnalysisResult, Id, Project, SheetKind } from './types';
 import { newId } from './ids';
 import { refreshFormulas } from './dataTools';
@@ -61,6 +61,9 @@ export type Dialog =
   | { kind: 'pasteSpecial' }
   | { kind: 'cleaning'; tableId: Id | null }
   | { kind: 'versions' }
+  | { kind: 'audit' }
+  | { kind: 'help'; page?: string }
+  | { kind: 'tour' }
   | null;
 
 /** The Draw and Write tools: select moves and edits objects, the others add one. */
@@ -144,7 +147,7 @@ export function edit(label: string, recipe: (p: Draft<Project>) => void) {
   });
   if (!patches.length) return;
   set((s) => ({
-    project: next,
+    project: withAudit(next, patches, label),
     dirty: true,
     undo: [...s.undo.slice(-199), { label, patches, inverse }],
     redo: [],
@@ -155,7 +158,7 @@ export function undo() {
   const s = get();
   const step = s.undo[s.undo.length - 1];
   if (!step) return;
-  const project = applyPatches(s.project, step.inverse);
+  const project = withAudit(applyPatches(s.project, step.inverse), step.inverse, `Undo: ${step.label}`);
   set({ project, undo: s.undo.slice(0, -1), redo: [...s.redo, step], dirty: true, active: fixActive(project, s.active) });
 }
 
@@ -163,8 +166,25 @@ export function redo() {
   const s = get();
   const step = s.redo[s.redo.length - 1];
   if (!step) return;
-  const project = applyPatches(s.project, step.patches);
+  const project = withAudit(applyPatches(s.project, step.patches), step.patches, `Redo: ${step.label}`);
   set({ project, redo: s.redo.slice(0, -1), undo: [...s.undo, step], dirty: true, active: fixActive(project, s.active) });
+}
+
+/** Add a line to the data change log when a step changed a data table (0.23). */
+export function withAudit(p: Project, patches: Patch[], label: string): Project {
+  const ids = new Set<string>();
+  for (const pt of patches) if (pt.path[0] === 'tables' && typeof pt.path[1] === 'string') ids.add(pt.path[1]);
+  if (!ids.size) return p;
+  const names = [...ids].map((id) => p.tables[id]?.name ?? '(deleted table)');
+  const now = Date.now();
+  return produce(p, (d) => {
+    const log = (d.audit ??= []);
+    const last = log[log.length - 1];
+    // Typing into one cell after another makes one line per second at most.
+    if (last && last.what === label && now - last.at < 1500 && last.tables.join() === names.join()) last.at = now;
+    else log.push({ at: now, what: label, tables: names });
+    if (log.length > 5000) log.splice(0, log.length - 5000);
+  });
 }
 
 function fixActive(p: Project, active: Id | null): Id | null {

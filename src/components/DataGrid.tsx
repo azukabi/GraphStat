@@ -336,9 +336,41 @@ export function DataGrid({ table }: { table: DataTable }) {
     };
   }, [sel.r0, sel.r1, sel.c0, sel.c1, cellText, clearSelection, writeCells, active, cols, editing, table.id]);
 
+  const jump = (r: number, c: number, extend: boolean) => move(r - active.r, c - active.c, extend);
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (editing || editingTitle) return;
     const shift = e.shiftKey;
+    const ctrl = e.ctrlKey || e.metaKey;
+    const lastRow = Math.max(0, table.rowCount - 1);
+    const firstCol = cols.length > 1 ? 1 : 0;
+    // 0.23: keyboard-only use: jump to the ends of the data, select all, open the cell menu.
+    if (ctrl && (e.key === 'Home' || e.key === 'End')) {
+      e.preventDefault();
+      return e.key === 'Home' ? jump(0, firstCol, shift) : jump(lastRow, cols.length - 1, shift);
+    }
+    if (ctrl && e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      if (e.key === 'ArrowUp') return jump(0, active.c, shift);
+      if (e.key === 'ArrowDown') return jump(lastRow, active.c, shift);
+      if (e.key === 'ArrowLeft') return jump(active.r, firstCol, shift);
+      return jump(active.r, cols.length - 1, shift);
+    }
+    if (ctrl && (e.key === 'a' || e.key === 'A')) {
+      e.preventDefault();
+      setAnchor({ r: 0, c: firstCol });
+      setActive({ r: lastRow, c: cols.length - 1 });
+      return;
+    }
+    if (e.key === 'ContextMenu' || (shift && e.key === 'F10')) {
+      e.preventDefault();
+      const box = gridRef.current?.querySelector('.g-cell.active')?.getBoundingClientRect() ?? gridRef.current?.getBoundingClientRect();
+      setCtx({ x: (box?.left ?? 0) + 20, y: (box?.bottom ?? 0) });
+      return;
+    }
+    if (e.key === 'End') {
+      e.preventDefault();
+      return jump(active.r, cols.length - 1, shift);
+    }
     switch (e.key) {
       case 'ArrowUp':
         e.preventDefault();
@@ -495,12 +527,23 @@ export function DataGrid({ table }: { table: DataTable }) {
       ref={gridRef}
       tabIndex={0}
       onKeyDown={onKeyDown}
+      role="grid"
+      aria-rowcount={table.rowCount}
+      aria-colcount={cols.length}
       aria-label={`Data table ${table.name}`}
       onContextMenu={(e) => {
         e.preventDefault();
         setCtx({ x: e.clientX, y: e.clientY });
       }}
     >
+      <div className="sr-only grid-announce" aria-live="polite">
+        {(() => {
+          const col = cols[active.c];
+          const name = !col ? '' : col.ds === -1 ? 'Row title' : col.ds === -2 ? table.xTitle ?? 'X' : col.ds === -3 ? 'X error' : `${table.dataSets[col.ds]?.title ?? ''}${nSub > 1 ? ` ${col.sub + 1}` : ''}`;
+          const v = cellText(active.r, active.c);
+          return `Row ${active.r + 1}, ${name}: ${v === '' ? 'blank' : v}`;
+        })()}
+      </div>
       {ctx && (
         <div className="pop menu-pop ctx-menu grid-ctx" role="menu" style={{ position: 'fixed', left: Math.min(ctx.x, window.innerWidth - 260), top: Math.min(ctx.y, window.innerHeight - 160), zIndex: 50 }} onMouseDown={(e) => e.stopPropagation()}>
           <button
