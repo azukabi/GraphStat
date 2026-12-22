@@ -639,3 +639,23 @@ legend { font-weight: 600; padding: 0 4px; }
 .data-checks .chk-warn { color: #9a5b00; }
 .data-checks .chk-ok { color: #256b2a; }
 .nav-item.drop-before { box-shadow: inset 0 2px 0 var(--accent, #0f7a6a); }
+
+/* 0.21: colour-blind check, command palette, which-test guide, plate layouts */
+.workspace.cvd-deutan .graph-page svg, .workspace.cvd-deutan .layout-page { filter: url(#gs-cvd-deutan); }
+.workspace.cvd-protan .graph-page svg, .workspace.cvd-protan .layout-page { filter: url(#gs-cvd-protan); }
+.workspace.cvd-tritan .graph-page svg, .workspace.cvd-tritan .layout-page { filter: url(#gs-cvd-tritan); }
+.workspace.cvd-gray .graph-page svg, .workspace.cvd-gray .layout-page { filter: url(#gs-cvd-gray); }
+.cvd-banner { flex-wrap: wrap; background: #eef4ff; border-bottom-color: #c9d8f5; }
+.palette-back { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.18); z-index: 60; display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh; }
+.palette { width: min(640px, 90vw); background: var(--panel, #fff); border: 1px solid var(--line, #ccd); border-radius: 10px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); overflow: hidden; }
+.palette-input { width: 100%; border: 0; border-bottom: 1px solid var(--line, #ccd); border-radius: 0; padding: 12px 14px; font-size: 15px; box-sizing: border-box; }
+.palette-list { max-height: 50vh; overflow-y: auto; padding: 4px 0; }
+.palette-item { display: flex; justify-content: space-between; gap: 12px; padding: 7px 14px; cursor: pointer; }
+.palette-item.sel { background: var(--sel, #e7efff); }
+.palette-empty { padding: 10px 14px; }
+.which-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.which-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--line, #dde); border-radius: 8px; }
+.which-item.first { border-color: #7aa2e3; background: rgba(122, 162, 227, 0.08); }
+.plate-form textarea { width: 100%; box-sizing: border-box; font-size: 12px; }
+.plate-summary { margin-top: 8px; font-size: 13px; }
+.plate-summary ul { margin: 4px 0 0 18px; padding: 0; }

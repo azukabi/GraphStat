@@ -123,6 +123,35 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (pl !== null && pl < 0.05) out.push('The cusum test suggests the relation is not linear, so the Passing-Bablok line may not describe it well.');
       break;
     }
+    case 'bayesT':
+    case 'bayesAnova': {
+      const bf = n(values.bf10);
+      if (bf !== null) {
+        const b = bf >= 1 ? bf : 1 / bf;
+        const word = b < 3 ? 'only anecdotal' : b < 10 ? 'moderate' : b < 30 ? 'strong' : b < 100 ? 'very strong' : 'extreme';
+        out.push(`BF10 = ${bf.toPrecision(3)}: the data are ${b.toPrecision(3)} times more likely ${bf >= 1 ? 'if the groups differ than if they do not' : 'if the groups do not differ than if they do'}. That is ${word} evidence.`);
+      }
+      out.push('Unlike a P value, a Bayes factor can also show evidence that there is no difference.');
+      break;
+    }
+    case 'robustReg':
+      out.push('Points far from the line get less weight, so the robust slope describes the bulk of the data. If it differs much from the least-squares slope, a few points are driving the ordinary fit.');
+      break;
+    case 'rmst': {
+      const p = n(values.p);
+      if (p !== null) out.push(p < alpha ? `The average event-free time up to the time limit differs between the first two groups (${P(p)}).` : `There is no clear difference in average event-free time up to the time limit between the first two groups (${P(p)}).`);
+      out.push('RMST is the area under the survival curve up to the time limit: the mean time without the event within that window.');
+      break;
+    }
+    case 'rmcorr': {
+      const p = n(values.p);
+      if (p !== null) out.push(p < alpha ? `Within subjects, the two measures change together (${P(p)}).` : `Within subjects, there is no clear association between the two measures (${P(p)}).`);
+      out.push('Differences between subjects are set aside: this asks whether, when one measure goes up in a subject, the other tends to go up (or down) too.');
+      break;
+    }
+    case 'qpcr':
+      out.push('Fold change above 1 means more of the target transcript than in the control group, after normalizing to the reference gene(s). Statistics are done on ΔCt (a log2 scale), so CIs of fold changes are not symmetric.');
+      break;
     case 'mice':
       out.push('The pooled coefficients combine the analyses of every imputed data set (Rubin\'s rules). A large fraction of missing information means the missing values add much uncertainty to that coefficient.');
       break;

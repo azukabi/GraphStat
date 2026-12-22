@@ -180,6 +180,8 @@ export function schemeItems(): MenuItem[] {
     { sep: true },
     { label: 'Browse Color Schemes…', cmd: 'change.colorScheme' },
     { label: 'Define Color Scheme…', cmd: 'change.defineScheme' },
+    { sep: true },
+    { label: 'Colour-blind Check…', cmd: 'view.cvd:deutan' },
   ];
 }
 

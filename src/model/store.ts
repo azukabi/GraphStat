@@ -55,6 +55,9 @@ export type Dialog =
   | { kind: 'power' }
   | { kind: 'graphStyles'; graphId: Id }
   | { kind: 'prismImport'; fileName: string; data: PrismImport }
+  | { kind: 'plate' }
+  | { kind: 'whichTest' }
+  | { kind: 'palette' }
   | null;
 
 /** The Draw and Write tools: select moves and edits objects, the others add one. */
@@ -80,6 +83,8 @@ interface State {
   snap: boolean;
   /** Rulers above and left of the graph, where guide lines are dragged from. */
   rulers: boolean;
+  /** Colour-blind check: graphs drawn as seen with this colour vision (not saved). */
+  cvd: 'none' | 'deutan' | 'protan' | 'tritan' | 'gray';
 }
 
 export function emptyProject(): Project {
@@ -101,6 +106,7 @@ export const useStore = create<State>(() => ({
   drawSel: null,
   snap: typeof localStorage !== 'undefined' && localStorage.getItem('gs.snap') === '1',
   rulers: typeof localStorage !== 'undefined' && localStorage.getItem('gs.rulers') === '1',
+  cvd: 'none',
 }));
 
 export function setTool(tool: DrawTool) {

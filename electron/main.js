@@ -260,6 +260,17 @@ async function buildMenu() {
         item('Undo History…', 'view.history'),
         item('Dark Theme', 'view.darkTheme'),
         item('Keyboard Shortcuts…', 'view.shortcuts'),
+        item('Command Search…', 'view.palette', 'CmdOrCtrl+K'),
+        {
+          label: 'Colour-blind Check',
+          submenu: [
+            item('Deuteranopia (green-blind)', 'view.cvd:deutan'),
+            item('Protanopia (red-blind)', 'view.cvd:protan'),
+            item('Tritanopia (blue-blind)', 'view.cvd:tritan'),
+            item('Grayscale', 'view.cvd:gray'),
+            item('Normal Colours', 'view.cvd:none'),
+          ],
+        },
         ...(app.isPackaged ? [] : [{ type: 'separator' }, { role: 'toggleDevTools' }]),
       ],
     },
@@ -322,6 +333,7 @@ async function buildMenu() {
         item('Change Analysis Parameters…', 'analyze.params'),
         item('Recalculate All Analyses', 'analyze.recalcAll', 'CmdOrCtrl+Shift+R'),
         item('Power and Sample Size…', 'analyze.power'),
+        item('Which Test?…', 'analyze.whichTest'),
         {
           label: 'Quick Transform to a New Table',
           submenu: [
@@ -344,6 +356,7 @@ async function buildMenu() {
             item('Recode or Bin a Column…', 'data.tool:bin'),
             item('Reshape: Wide and Long…', 'data.tool:reshape'),
             item('Merge Two Tables…', 'data.tool:merge'),
+            item('Plate Reader Layout…', 'data.plate'),
           ],
         },
         { type: 'separator' },

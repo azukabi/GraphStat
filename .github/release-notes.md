@@ -1,9 +1,8 @@
-## What's new in 0.20
+## What's new in 0.21
 
-- **Mixed models with random slopes**, **GEE**, **Fine-Gray** competing risks regression, **quantile regression**, **Passing-Bablok**, **multiple imputation**.
-- **Compare EC50s** (or any best-fit value) between data sets in nonlinear regression.
-- **Forest plots**, **heat maps** of any variables table, stars from multiple t tests, **graph templates**.
-- **Drag sheets to reorder**, **Recalculate All**, faster engine start.
+- **Bayesian t test and ANOVA**, **robust regression**, **restricted mean survival time**, **repeated-measures correlation**.
+- **qPCR fold change (ΔΔCt)** and **plate reader layouts** (96 and 384 wells).
+- **Which Test?** guide, **command search** (Ctrl+K) and a **colour-blind check** for graphs.
 
 ## Which file do I download?
 

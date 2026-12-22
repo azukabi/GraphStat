@@ -49,6 +49,7 @@ export type AnalysisType = 'descriptive' | 'ttest.unpaired' | 'ttest' | 'onesamp
   | 'bootstrap' | 'permutation' | 'art'
   | 'meta' | 'glm' | 'rocCompare' | 'cmprisk'
   | 'lmm' | 'gee' | 'finegray' | 'quantreg' | 'passingBablok' | 'mice'
+  | 'bayesT' | 'bayesAnova' | 'robustReg' | 'rmst' | 'rmcorr' | 'qpcr'
   // the combined summary of one analysis run on several tables (0.16)
   | 'batchSummary';
 

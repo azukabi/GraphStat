@@ -13,6 +13,7 @@ import { STAGE17_FORMS } from './Stage17Forms';
 import { STAGE18_FORMS } from './Stage18Forms';
 import { STAGE19_FORMS } from './Stage19Forms';
 import { STAGE20_FORMS } from './Stage20Forms';
+import { STAGE21_FORMS } from './Stage21Forms';
 
 type Params = Record<string, unknown>;
 type Setter = (patch: Params) => void;
@@ -158,7 +159,7 @@ export function ParamsDialog({ analysisId, draft }: { analysisId?: Id; draft?: {
       break;
     default: {
       const F = STAGE10_FORMS[type];
-      const G = STAGE11_FORMS[type] ?? STAGE17_FORMS[type] ?? STAGE18_FORMS[type] ?? STAGE19_FORMS[type] ?? STAGE20_FORMS[type];
+      const G = STAGE11_FORMS[type] ?? STAGE17_FORMS[type] ?? STAGE18_FORMS[type] ?? STAGE19_FORMS[type] ?? STAGE20_FORMS[type] ?? STAGE21_FORMS[type];
       const levels: Record<string, string[]> = {};
       for (const id of dsIds) {
         const ds = table?.dataSets.find((d) => d.id === id);

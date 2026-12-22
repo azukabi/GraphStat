@@ -902,6 +902,29 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
         { title: 'Nitrogen (mg)', values: [37, 11, 16, 59, 16, 15, 54, 39, 59, 47, 42, 30, 13, 52, 46, 13, 18, 38, 16, 58, 34, 13, 27, 53, 54, 14, 13, 15, 55, 43] },
       ]),
   },
+  {
+    id: 'mvQpcr',
+    label: 'qPCR: target and two reference genes',
+    description: 'Ct values of one target gene and two reference genes in 12 samples from three groups. Try qPCR relative expression (ΔΔCt) with Control as the control group.',
+    build: () =>
+      makeMultivarTable('qPCR Ct values', [
+        { title: 'Group', values: ['Control', 'Control', 'Control', 'Control', 'Drug low', 'Drug low', 'Drug low', 'Drug low', 'Drug high', 'Drug high', 'Drug high', 'Drug high'] },
+        { title: 'Target Ct', values: [23.55, 24.18, 23.73, 24.4, 23.04, 23.61, 22.93, 23.05, 21.8, 22.34, 21.57, 22.0] },
+        { title: 'Ref A Ct', values: [18.09, 18.42, 17.8, 18.21, 17.58, 18.24, 17.74, 18.05, 17.96, 18.4, 18.12, 18.25] },
+        { title: 'Ref B Ct', values: [21.49, 21.51, 20.68, 21.43, 20.36, 21.78, 21.1, 20.99, 21.24, 21.34, 21.05, 21.46] },
+      ]),
+  },
+  {
+    id: 'mvVisits',
+    label: 'Repeated visits: heart rate and blood pressure',
+    description: 'Eight people measured on four visits each. Try repeated-measures correlation: does blood pressure rise with heart rate within a person?',
+    build: () =>
+      makeMultivarTable('Repeated visits', [
+        { title: 'Person', values: ['P1', 'P1', 'P1', 'P1', 'P2', 'P2', 'P2', 'P2', 'P3', 'P3', 'P3', 'P3', 'P4', 'P4', 'P4', 'P4', 'P5', 'P5', 'P5', 'P5', 'P6', 'P6', 'P6', 'P6', 'P7', 'P7', 'P7', 'P7', 'P8', 'P8', 'P8', 'P8'] },
+        { title: 'Heart rate (bpm)', values: [74.1, 73.9, 71.8, 69.0, 59.4, 58.0, 64.8, 63.8, 64.6, 61.2, 61.4, 66.8, 69.4, 67.5, 72.1, 69.0, 73.2, 75.0, 79.3, 77.0, 77.9, 69.2, 74.5, 79.5, 57.6, 51.1, 58.1, 54.3, 62.2, 60.5, 62.5, 58.1] },
+        { title: 'Systolic BP (mmHg)', values: [112.6, 116.4, 114.1, 108.8, 118.8, 121.4, 121.1, 118.9, 116.0, 115.9, 114.2, 123.0, 119.0, 115.7, 122.3, 120.2, 132.2, 132.8, 141.1, 136.4, 131.6, 126.8, 127.1, 134.6, 120.5, 111.2, 122.1, 107.8, 129.9, 122.1, 125.8, 122.0] },
+      ]),
+  },
 ];
 
 

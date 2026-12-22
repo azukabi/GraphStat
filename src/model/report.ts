@@ -93,6 +93,24 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'passingBablok':
       s.push('The two methods were compared by Passing-Bablok regression (Passing and Bablok, 1983), with confidence intervals for the slope and intercept from the ranks of the pairwise slopes and linearity checked with the cusum test.');
       break;
+    case 'bayesT':
+      s.push(`A Bayesian t test (${String(p.test ?? 'unpaired') === 'paired' ? 'paired' : String(p.test) === 'oneSample' ? 'one-sample' : 'independent groups'}) was computed with a Cauchy prior of scale ${Number(p.prior ?? 0.7071).toPrecision(3)} on the standardized effect size (JZS Bayes factor; Rouder et al., 2009).`);
+      break;
+    case 'bayesAnova':
+      s.push('A Bayes factor for the one-way design was computed from the BIC of the one-way and intercept-only models (unit-information prior; Wagenmakers, 2007).');
+      break;
+    case 'robustReg':
+      s.push(`Robust linear regression by M-estimation with ${String(p.norm ?? 'huber') === 'tukey' ? "Tukey's biweight" : String(p.norm) === 'hampel' ? "Hampel's" : "Huber's"} weighting (iteratively reweighted least squares) was used.`);
+      break;
+    case 'rmst':
+      s.push(`Restricted mean survival time${p.tau !== '' && p.tau !== undefined ? ` up to ${String(p.tau)}` : ''} was computed as the area under the Kaplan-Meier curve, with standard errors from the Greenwood-type formula; groups were compared by the difference and ratio of RMST.`);
+      break;
+    case 'rmcorr':
+      s.push('The within-subject association was estimated by repeated-measures correlation (Bakdash and Marusich, 2017).');
+      break;
+    case 'qpcr':
+      s.push(`Relative expression was calculated by the ${Number(p.effTarget ?? 100) === 100 && Number(p.effRef ?? 100) === 100 ? '2^-ΔΔCt method (Livak and Schmittgen, 2001)' : 'efficiency-corrected method (Pfaffl, 2001)'}, normalized to the reference gene(s) and expressed relative to the control group; groups were compared with unpaired t tests on ΔCt.`);
+      break;
     case 'mice':
       s.push(`Missing values were imputed ${Number(p.imputations ?? 20)} times by multivariate imputation by chained equations (MICE, predictive mean matching; random seed ${String(p.seed ?? 1)}), each completed data set was analyzed by multiple linear regression, and the results were pooled with Rubin's rules.`);
       break;

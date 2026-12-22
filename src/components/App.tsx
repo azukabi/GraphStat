@@ -20,6 +20,7 @@ import { LayoutSheet } from './LayoutSheet';
 import { InfoSheet } from './InfoSheet';
 import { ColorSchemeDialog, DefineSchemeDialog, FormatPointDialog, FormatTablePointsDialog, ExportDialog, FormatAxesDialog, FormatGraphDialog, GraphTypeDialog, NewGraphDialog, PairwiseDialog } from './dialogs/GraphDialogs';
 import { runCommand, guardUnsaved } from '../actions';
+import { CommandPalette, CvdBanner, CvdFilters, PlateDialog, WhichTestDialog } from './dialogs/Stage21';
 import { discardRecovery, openPath, recover, recoverable, save, startAutosave } from '../file/io';
 
 function Welcome() {
@@ -136,6 +137,12 @@ function DialogHost() {
       return <ShortcutsDialog />;
     case 'graphStyles':
       return <GraphStylesDialog graphId={d.graphId} />;
+    case 'plate':
+      return <PlateDialog />;
+    case 'whichTest':
+      return <WhichTestDialog />;
+    case 'palette':
+      return <CommandPalette />;
   }
 }
 
@@ -177,6 +184,7 @@ function RecoveryBanner() {
 
 export function App() {
   const active = useStore((s) => s.active);
+  const cvd = useStore((s) => s.cvd);
   const project = useStore((s) => s.project);
   const dirty = useStore((s) => s.dirty);
   const kind = active ? sheetKind(project, active) : null;
@@ -212,7 +220,8 @@ export function App() {
     <div className="app">
       <Ribbon />
       <RecoveryBanner />
-      <div className="workspace">
+      <CvdBanner />
+      <div className={`workspace ${cvd !== 'none' ? `cvd-${cvd}` : ''}`}>
         <Navigator />
         <NavSplitter />
         <main className="main">
@@ -227,6 +236,7 @@ export function App() {
       </div>
       <DialogHost />
       <Toast />
+      <CvdFilters />
     </div>
   );
 }

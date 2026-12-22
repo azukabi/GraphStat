@@ -23,6 +23,7 @@ import { buildReportHtml } from './file/report';
 import { makeContingencyTable, makeGroupedTable, makeMultivarTable, makeTable, makeXYTable, graphTable, canShareGraph, formatHasN } from './model/table';
 import { importPrismBytes, openWithDialog, save } from './file/io';
 import { forgetResults } from './stats/engine';
+import { cvdReport } from './components/dialogs/Stage21';
 
 export function addTable(table: DataTable) {
   const graph = makeGraph(table);
@@ -327,6 +328,15 @@ export function runCommand(cmd: string) {
   if (cmd.startsWith('table.quick:')) return quickTransformTable(tableId, cmd.slice('table.quick:'.length) as QuickOp);
   if (cmd === 'view.history') return openDialog({ kind: 'history' });
   if (cmd === 'view.search') return openDialog({ kind: 'search' });
+  if (cmd === 'view.palette') return openDialog({ kind: 'palette' });
+  if (cmd === 'analyze.whichTest') return openDialog({ kind: 'whichTest' });
+  if (cmd === 'data.plate') return openDialog({ kind: 'plate' });
+  if (cmd.startsWith('view.cvd:')) {
+    const mode = cmd.slice('view.cvd:'.length) as 'none' | 'deutan' | 'protan' | 'tritan' | 'gray';
+    useStore.setState({ cvd: mode });
+    if (mode !== 'none') setTimeout(() => showToast(cvdReport(mode)), 50);
+    return;
+  }
   if (cmd === 'analyze.recalcAll') {
     if (useStore.getState().engine.status !== 'ready') return showToast('The statistics engine is still starting. Try again in a moment.');
     const n = Object.keys(p.analyses).length;

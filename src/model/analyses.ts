@@ -487,6 +487,42 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { imputations: 20, seed: 1, ciLevel: 0.95 },
   },
   {
+    type: 'bayesT', label: 'Bayesian t test (Bayes factor)', group: 'Compare groups (column)',
+    description: 'How strongly do the data favour a difference, or no difference? A Bayes factor for two groups, paired data or one group against a value, with the classical t test beside it.',
+    minSets: 1, maxSets: 2, rawOnly: true, tables: ['column'],
+    defaults: { test: 'unpaired', prior: 0.7071, hypothetical: 0 },
+  },
+  {
+    type: 'bayesAnova', label: 'Bayesian one-way ANOVA (Bayes factor)', group: 'Compare groups (column)',
+    description: 'Evidence for or against a difference among three or more group means, as a Bayes factor, with the ordinary ANOVA beside it.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['column'],
+    defaults: {},
+  },
+  {
+    type: 'robustReg', label: 'Robust linear regression', group: 'Curves and relationships (XY)',
+    description: 'A straight line that outlying points cannot drag: Huber, Tukey biweight or Hampel weighting, compared with least squares.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['xy'],
+    defaults: { norm: 'huber', ciLevel: 0.95 },
+  },
+  {
+    type: 'rmst', label: 'Restricted mean survival time', group: 'Time to event',
+    description: 'The average event-free time up to a time limit, per group, and the difference and ratio between two groups. Useful when hazards are not proportional.',
+    minSets: 1, maxSets: 999, rawOnly: false, tables: ['survival'],
+    defaults: { tau: '', ciLevel: 0.95 },
+  },
+  {
+    type: 'rmcorr', label: 'Repeated-measures correlation', group: 'Many variables',
+    description: 'Do two measures go up and down together within subjects? A correlation that uses every repeated measurement without treating them as independent.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { ciLevel: 0.95 },
+  },
+  {
+    type: 'qpcr', label: 'qPCR relative expression (ΔΔCt)', group: 'Many variables',
+    description: 'Fold change of a target gene against a control group, normalized to one or more reference genes, by ΔΔCt or with amplification efficiencies.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { effTarget: 100, effRef: 100, ciLevel: 0.95 },
+  },
+  {
     type: 'meta', label: 'Meta-analysis', group: 'Many variables',
     description: 'Pool one estimate per study (with its SE or CI): fixed or random effects, heterogeneity (Q, I², tau²), a prediction interval, Egger\'s test and a forest plot.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -675,6 +711,18 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Multiple imputation regression of ${table.name}`;
     case 'passingBablok':
       return `Passing-Bablok of ${table.name}`;
+    case 'bayesT':
+      return `Bayesian t test of ${table.name}`;
+    case 'bayesAnova':
+      return `Bayesian ANOVA of ${table.name}`;
+    case 'robustReg':
+      return `Robust regression of ${table.name}`;
+    case 'rmst':
+      return `RMST of ${table.name}`;
+    case 'rmcorr':
+      return `rm correlation of ${table.name}`;
+    case 'qpcr':
+      return `ΔΔCt of ${table.name}`;
     case 'rocCompare':
       return `Two ROC curves of ${table.name}`;
     case 'cmprisk':
@@ -823,6 +871,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
     items: [
       { label: 'Curve fitting (nonlinear regression)', type: 'nonlin' },
       { label: 'Linear regression', type: 'linreg' },
+      { label: 'Robust linear regression', type: 'robustReg' },
       { label: 'Logistic regression (one X)', type: 'logistic' },
       { label: 'Spline or LOWESS fit', type: 'spline' },
       { label: 'Smooth, derivative or integral', type: 'smooth' },
@@ -839,6 +888,8 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
     items: [
       { label: 'Two groups: t tests, Mann-Whitney or Wilcoxon', type: 'ttest' },
       { label: 'One-way ANOVA, Kruskal-Wallis or Friedman', type: 'anova1' },
+      { label: 'Bayesian t test (Bayes factor)', type: 'bayesT' },
+      { label: 'Bayesian one-way ANOVA (Bayes factor)', type: 'bayesAnova' },
       { label: 'Compare with a hypothetical value', type: 'onesample' },
       { label: 'Equivalence test (TOST)', type: 'tost' },
       { label: 'Permutation test', type: 'permutation' },
@@ -869,7 +920,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
   {
     label: 'Time to event',
     kind: 'survival',
-    items: [{ label: 'Kaplan-Meier survival', type: 'survival' }, { label: 'Cox proportional hazards regression', type: 'cox' }],
+    items: [{ label: 'Kaplan-Meier survival', type: 'survival' }, { label: 'Restricted mean survival time', type: 'rmst' }, { label: 'Cox proportional hazards regression', type: 'cox' }],
   },
   {
     label: 'Shares of a total',
@@ -897,6 +948,8 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Generalized estimating equations (GEE)', type: 'gee' },
       { label: 'Quantile regression', type: 'quantreg' },
       { label: 'Multiple imputation (MICE) regression', type: 'mice' },
+      { label: 'Repeated-measures correlation', type: 'rmcorr' },
+      { label: 'qPCR relative expression (ΔΔCt)', type: 'qpcr' },
       { label: 'Meta-analysis', type: 'meta' },
       { label: 'Compare two ROC curves (paired)', type: 'rocCompare' },
       { label: 'Competing risks (cumulative incidence)', type: 'cmprisk' },

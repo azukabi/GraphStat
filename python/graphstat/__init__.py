@@ -1,7 +1,7 @@
 """Graph stat statistics engine. Runs in Pyodide inside the app and on CPython in tests."""
 import json
 
-from . import power, readers, stage16, stage17, stage18, stage19, stage20
+from . import power, readers, stage16, stage17, stage18, stage19, stage20, stage21
 from . import anova, colextra, generate, mvmodels, transforms, xyextra, contingency, multivar, nested, parts, descriptive, survival, nonlin, normality, onesample, ttest, twoway, xy
 
 ANALYSES = {
@@ -77,11 +77,17 @@ ANALYSES = {
     "quantreg": stage20.run_quantreg,
     "passingBablok": stage20.run_passing_bablok,
     "mice": stage20.run_mice,
+    "bayesT": stage21.run_bayes_t,
+    "bayesAnova": stage21.run_bayes_anova,
+    "robustReg": stage21.run_robust,
+    "rmst": stage21.run_rmst,
+    "rmcorr": stage21.run_rmcorr,
+    "qpcr": stage21.run_qpcr,
     "rocCompare": stage19.run_roccompare,
     "cmprisk": stage19.run_cmprisk,
 }
 
-VERSION = "0.20.0"
+VERSION = "0.21.0"
 
 
 def run(analysis_type, data, params):

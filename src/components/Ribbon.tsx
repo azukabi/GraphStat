@@ -609,8 +609,8 @@ export function Ribbon() {
           disabled={!hasTables}
           items={() =>
             recent.length
-              ? [{ head: true, label: 'Recently used' }, ...recent.map((r) => ({ label: `${r.label}…`, cmd: `analyze.pick:${r.type}` })), { sep: true }, { label: 'Analyze Data…', cmd: 'analyze.new' }]
-              : [{ label: 'Analyze Data…', cmd: 'analyze.new' }]
+              ? [{ head: true, label: 'Recently used' }, ...recent.map((r) => ({ label: `${r.label}…`, cmd: `analyze.pick:${r.type}` })), { sep: true }, { label: 'Analyze Data…', cmd: 'analyze.new' }, { label: 'Which Test?…', cmd: 'analyze.whichTest' }]
+              : [{ label: 'Analyze Data…', cmd: 'analyze.new' }, { label: 'Which Test?…', cmd: 'analyze.whichTest' }]
           }
         />
         <Btn icon="exclude" title="Exclude or include the selected values" cmd="edit.exclude" disabled={kind !== 'table'} />
@@ -625,6 +625,7 @@ export function Ribbon() {
             { label: 'Recode or Bin a Column…', cmd: 'data.tool:bin' },
             { label: 'Reshape: Wide and Long…', cmd: 'data.tool:reshape' },
             { label: 'Merge Two Tables…', cmd: 'data.tool:merge' },
+            { label: 'Plate Reader Layout…', cmd: 'data.plate' },
             { sep: true },
             { head: true, label: 'Quick transform to a new table' },
             ...QUICK_OPS.map((q) => ({ label: q.label, cmd: `table.quick:${q.op}` })),
