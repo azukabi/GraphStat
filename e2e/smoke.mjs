@@ -2567,5 +2567,40 @@ await step('0.24: radar and slope charts, clustered heat map graph, volcano labe
   await win.locator('svg.volcano .volcano-labels text').first().waitFor();
   await shot('372-volcano-labels');
 });
+await step('0.24: units from column titles on the Y axis, allowed ranges', async () => {
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Column' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Two groups: enzyme activity').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  const rename = async (i, text) => {
+    await win.locator('.gh-ds:not(.placeholder) .gh-ds-title').nth(i).dblclick();
+    await win.locator('.gh-input').fill(text);
+    await win.locator('.gh-input').press('Enter');
+  };
+  await rename(0, 'Control (U/mg)');
+  await rename(1, 'Knock-down (U/mg)');
+  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await win.locator('.graph-page svg text', { hasText: 'Value (U/mg)' }).first().waitFor();
+  await shot('373-units-axis');
+  await win.locator('.nav-section').nth(0).locator('.nav-item').last().click();
+  await win.locator('.grid-wrap').waitFor();
+  await sendCmd('table.checks');
+  await win.locator('.range-editor summary').click();
+  await win.locator('.range-min').first().fill('0');
+  await win.locator('.range-max').first().fill('10');
+  await win.locator('.range-max').first().blur();
+  await win.locator('.data-checks li', { hasText: 'allowed range' }).first().waitFor();
+  await shot('374-allowed-ranges');
+  await win.getByRole('button', { name: 'Close', exact: true }).click();
+  await win.locator('.g-cell.out-of-range').first().waitFor();
+  await shot('375-out-of-range-cells');
+  // A renamed column updates the automatic axis title.
+  await rename(0, 'Control (mU/mg)');
+  await rename(1, 'Knock-down (mU/mg)');
+  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await win.locator('.graph-page svg text', { hasText: 'Value (mU/mg)' }).first().waitFor();
+});
 console.log(errors.length ? 'Page errors:\n' + errors.join('\n') : 'No page errors');
 await app.evaluate(({ app }) => app.exit(0)).catch(() => {});

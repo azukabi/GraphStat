@@ -5,6 +5,7 @@ import { applyPatches, enablePatches, produce, produceWithPatches, type Patch, t
 import type { AnalysisResult, Id, Project, SheetKind } from './types';
 import { newId } from './ids';
 import { refreshFormulas } from './dataTools';
+import { syncAutoTitles } from './units';
 
 enablePatches();
 
@@ -146,6 +147,7 @@ export function edit(label: string, recipe: (p: Draft<Project>) => void) {
     recipe(p);
     // Formula columns (0.19) follow the columns they are computed from, in the same undo step.
     for (const t of Object.values(p.tables)) if (t.dataSets.some((d) => d.formula)) refreshFormulas(t as Project['tables'][string]);
+    syncAutoTitles(p.graphs as Project['graphs'], p.tables as Project['tables']);
   });
   if (!patches.length) return;
   set((s) => ({

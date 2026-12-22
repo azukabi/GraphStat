@@ -136,6 +136,18 @@ export function checkTable(t: DataTable): DataCheck[] {
       if (s[0] < 0 && s[s.length - 1] > 0 && s.filter((x) => x < 0).length === 1) out.push({ level: 'info', text: `${c.name}: one negative value (${s[0]}) among positive values. Check the sign.` });
     }
   }
+  // Allowed ranges (0.24)
+  for (const c of numCols) {
+    const rg = c.d.range;
+    if (!rg || (rg.min == null && rg.max == null)) continue;
+    const bad: string[] = [];
+    c.col.forEach((x, i) => {
+      if (x !== null && ((rg.min != null && x < rg.min) || (rg.max != null && x > rg.max))) bad.push(`row ${i + 1}: ${x}`);
+    });
+    const span = rg.min != null && rg.max != null ? `${rg.min} to ${rg.max}` : rg.min != null ? `at least ${rg.min}` : `at most ${rg.max}`;
+    if (bad.length) out.push({ level: 'warn', text: `${c.name}: ${bad.length} value${bad.length === 1 ? ' is' : 's are'} outside the allowed range (${span}): ${bad.slice(0, 6).join(', ')}${bad.length > 6 ? `, and ${bad.length - 6} more` : ''}.` });
+    else out.push({ level: 'ok', text: `${c.name}: every value is in the allowed range (${span}).` });
+  }
   // Repeated row titles (IDs) and repeated rows
   const titles = t.rowTitles.slice(0, n).map((r) => (r ?? '').trim()).filter((r) => r);
   const dupT = [...new Set(titles.filter((r, i) => titles.indexOf(r) !== i))];

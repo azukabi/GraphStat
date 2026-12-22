@@ -691,11 +691,13 @@ export function DataGrid({ table }: { table: DataTable }) {
                   const isActive = r === active.r && c === active.c;
                   const ds = col.ds >= 0 ? table.dataSets[col.ds] : null;
                   const excluded = ds ? isExcluded(ds, col.sub, r) : false;
+                  const rv0 = ds?.range ? ds.sub[col.sub]?.[r] : null;
+                  const outRange = rv0 != null && !!ds?.range && ((ds.range.min != null && rv0 < ds.range.min) || (ds.range.max != null && rv0 > ds.range.max));
                   const isEditing = editing && editing.r === r && editing.c === c;
                   return (
                     <div
                       key={c}
-                      className={`g-cell ${c === 0 ? 'g-rowtitle' : ''} ${inSel ? 'sel' : ''} ${isActive ? 'active' : ''} ${excluded ? 'excluded' : ''} ${(col.sub === nSub - 1 && c > 0) || col.ds === -2 || col.ds === -3 ? 'ds-end' : ''} ${col.ds === -2 || col.ds === -3 ? 'g-x' : ''}`}
+                      className={`g-cell ${c === 0 ? 'g-rowtitle' : ''} ${inSel ? 'sel' : ''} ${isActive ? 'active' : ''} ${excluded ? 'excluded' : ''} ${outRange ? 'out-of-range' : ''} ${(col.sub === nSub - 1 && c > 0) || col.ds === -2 || col.ds === -3 ? 'ds-end' : ''} ${col.ds === -2 || col.ds === -3 ? 'g-x' : ''}`}
                       style={{ left: colX(c), width: colW(c) }}
                       onMouseDown={onCellMouseDown(r, c)}
                       onMouseEnter={() => {

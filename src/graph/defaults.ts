@@ -1,7 +1,14 @@
+import { autoYTitle } from '../model/units';
 import { prefs } from '../model/prefs';
 import type { Axis, DataSetFormat, DataTable, Graph } from '../model/types';
 import { newId } from '../model/ids';
 import { schemeById } from './schemes';
+
+/** A Y axis whose title follows the column titles and their units (0.24). */
+function autoAxis(table: DataTable): Axis {
+  const t = autoYTitle(table);
+  return { ...defaultAxis(t), autoTitle: t };
+}
 
 export function defaultAxis(title: string): Axis {
   return {
@@ -186,7 +193,7 @@ function baseGraph0(table: DataTable): Graph {
       titleSize: 16,
       showTitle: true,
       x: defaultAxis(''),
-      y: defaultAxis('Value'),
+      y: autoAxis(table),
       frame: 'axes',
       gridY: false,
       font: 'Arial',
@@ -210,7 +217,7 @@ function baseGraph0(table: DataTable): Graph {
       titleSize: 16,
       showTitle: true,
       x: defaultAxis(table.xTitle ?? 'X'),
-      y: defaultAxis(table.dataSets.length === 1 ? table.dataSets[0].title || 'Y' : 'Y'),
+      y: autoAxis(table),
       frame: 'axes',
       gridY: false,
       font: 'Arial',
@@ -236,7 +243,7 @@ function baseGraph0(table: DataTable): Graph {
     titleSize: 16,
     showTitle: true,
     x: { ...defaultAxis(''), labelAngle: table.kind === 'multivar' ? 45 : 0 },
-    y: defaultAxis('Value'),
+    y: autoAxis(table),
     frame: 'axes',
     gridY: false,
     font: 'Arial',

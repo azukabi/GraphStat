@@ -42,16 +42,66 @@ export function DataChecksDialog({ tableId }: { tableId: Id | null }) {
       {!t ? (
         <p>Select a data table first.</p>
       ) : (
-        <ul className="data-checks">
-          {checks.map((c, i) => (
-            <li key={i} className={`chk-${c.level}`}>
-              {c.text}
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="data-checks">
+            {checks.map((c, i) => (
+              <li key={i} className={`chk-${c.level}`}>
+                {c.text}
+              </li>
+            ))}
+          </ul>
+          <RangeEditor tableId={t.id} />
+        </>
       )}
-      <p className="muted small">These checks look for common data entry problems. They change nothing in the table.</p>
+      <p className="muted small">These checks look for common data entry problems. Only the allowed ranges you set here are saved with the table; nothing else changes.</p>
     </Modal>
+  );
+}
+
+/** Allowed ranges (0.24): a lowest and highest value for each column. Values outside are flagged and tinted in the grid. */
+function RangeEditor({ tableId }: { tableId: Id }) {
+  const t = useStore((s) => s.project.tables[tableId]);
+  const [open, setOpen] = useState(() => !!t?.dataSets.some((d) => d.range));
+  if (!t) return null;
+  const sets = t.dataSets.filter((d) => !d.text?.some((x) => x));
+  const setRange = (id: Id, key: 'min' | 'max', raw: string) => {
+    const v = raw.trim() === '' ? null : Number(raw);
+    if (v !== null && !Number.isFinite(v)) return;
+    edit('Set allowed range', (p) => {
+      const d = p.tables[tableId]?.dataSets.find((x) => x.id === id);
+      if (!d) return;
+      const next = { min: d.range?.min ?? null, max: d.range?.max ?? null, [key]: v };
+      if (next.min === null && next.max === null) delete d.range;
+      else d.range = next;
+    });
+  };
+  return (
+    <details className="range-editor" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary>Allowed ranges</summary>
+      <p className="muted small">Type the lowest and highest value that makes sense for a column (for example 0 to 120 for age). Leave a box empty for no limit.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Column</th>
+            <th>Lowest</th>
+            <th>Highest</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sets.map((d) => (
+            <tr key={d.id}>
+              <td>{d.title || '(untitled)'}</td>
+              <td>
+                <input className="range-min" type="number" defaultValue={d.range?.min ?? ''} aria-label={`Lowest value for ${d.title}`} onBlur={(e) => setRange(d.id, 'min', e.target.value)} />
+              </td>
+              <td>
+                <input className="range-max" type="number" defaultValue={d.range?.max ?? ''} aria-label={`Highest value for ${d.title}`} onBlur={(e) => setRange(d.id, 'max', e.target.value)} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
   );
 }
 

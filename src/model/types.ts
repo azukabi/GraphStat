@@ -17,6 +17,8 @@ export interface DataSet {
   excluded: string[];
   /** A formula column (0.19): its values are computed from the other columns after every edit. */
   formula?: string;
+  /** Allowed range (0.24): values outside it are flagged by Check Data and tinted in the grid. */
+  range?: { min: number | null; max: number | null };
 }
 
 export interface DataTable {
@@ -145,6 +147,8 @@ export interface DataSetFormat {
 
 export interface Axis {
   title: string;
+  /** The last title made from the column titles (0.24). While title equals it, it follows the column titles. */
+  autoTitle?: string;
   scale: 'linear' | 'log10' | 'log2' | 'ln';
   min: number | null; // null = auto
   max: number | null;
