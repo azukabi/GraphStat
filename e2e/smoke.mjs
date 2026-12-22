@@ -2502,5 +2502,28 @@ await step('0.24: sample data gallery and Try it in help', async () => {
   await win.locator('.nav-item', { hasText: /^ELISA plate/ }).first().waitFor();
   await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'Cancel' }).click();
 });
+await step("0.24: Cochran's Q, Mantel-Haenszel, mixed logistic, partial correlation, model comparison", async () => {
+  const runSample = async (id, params, waitText, shotName) => {
+    await sendCmd('help.samples');
+    await win.locator(`.gallery-item[data-sample="${id}"] .gallery-analyze`).click();
+    await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+    if (params) await params();
+    await win.getByRole('button', { name: 'OK', exact: true }).click();
+    try {
+      await win.locator('.res-table').getByText(waitText).first().waitFor({ timeout: 90000 });
+    } catch (e) {
+      await shot(`fail-${id}`);
+      throw e;
+    }
+    if (shotName) await shot(shotName);
+  };
+  await runSample('mvCochran', null, "Cochran's Q test", '365-cochran');
+  await runSample('mvStrata', async () => {
+    await win.locator('.mh-form select').nth(3).selectOption('People');
+  }, 'Mantel-Haenszel odds ratio', '366-mantel-haenszel');
+  await runSample('mvDiary', null, 'Dose (mg)', '367-mixed-logistic');
+  await runSample('mvChildren', null, 'r (partial)', null);
+  await runSample('mvFish', null, 'Akaike weight', '368-model-comparison');
+});
 console.log(errors.length ? 'Page errors:\n' + errors.join('\n') : 'No page errors');
 await app.evaluate(({ app }) => app.exit(0)).catch(() => {});

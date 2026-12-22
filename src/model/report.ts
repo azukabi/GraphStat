@@ -105,6 +105,21 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'mediation':
       s.push(`Mediation was assessed with the product-of-coefficients method; the indirect effect was given a percentile bootstrap confidence interval from ${Number(p.nboot ?? 5000)} resamples (Preacher and Hayes, 2008), and the Sobel test is also reported.`);
       break;
+    case 'cochranq':
+      s.push("Proportions of yes/no answers in matched columns were compared with Cochran's Q test, followed by pairwise exact McNemar tests with Holm's correction.");
+      break;
+    case 'mh':
+      s.push(`The association was tested within strata by the Cochran-Mantel-Haenszel test${p.correction === false ? '' : ' with continuity correction'}; the Mantel-Haenszel pooled odds ratio is given with the Robins-Breslow-Greenland confidence interval, and homogeneity of odds ratios was tested by the Breslow-Day test with Tarone's correction.`);
+      break;
+    case 'glmm':
+      s.push(`A mixed-effects ${p.family === 'poisson' ? 'Poisson' : 'logistic'} regression with a random intercept for each subject was fitted by maximum likelihood using adaptive Gauss-Hermite quadrature (15 points); the random intercepts were tested by a likelihood ratio test against the fixed-effects model.`);
+      break;
+    case 'partialcorr':
+      s.push(`${p.method === 'spearman' ? 'Spearman' : 'Pearson'} partial correlation was computed from the residuals of both variables on the control variables, with a t test and a Fisher z confidence interval.`);
+      break;
+    case 'modelcomp':
+      s.push('Candidate models with every combination of the predictors were fitted by maximum likelihood and ranked by the corrected Akaike information criterion (AICc), with Akaike weights and BIC.');
+      break;
     case 'elisa': {
       const m: Record<string, string> = { '4pl': 'four-parameter logistic', '5pl': 'five-parameter logistic', linear: 'straight-line', loglog: 'log-log straight-line' };
       s.push(`Concentrations were read from a ${m[String(p.model ?? '4pl')] ?? 'four-parameter logistic'} standard curve${p.weighting === 'y2' ? ' weighted by 1/Y²' : ''}, fitted by least squares to the ${p.blank === false ? '' : 'blank-subtracted '}standards${p.scope === 'all' ? '' : ' of each plate'}, and multiplied by each sample's dilution factor; samples outside the range of the standards were not extrapolated.`);

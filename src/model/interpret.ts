@@ -266,6 +266,36 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('Mediation is a causal claim: it needs the order X, then mediator, then outcome to make sense, and no unmeasured cause shared by the mediator and the outcome.');
       break;
     }
+    case 'cochranq': {
+      const p_ = n(values.p);
+      if (p_ !== null) out.push(p_ < 0.05 ? `The proportion of yes differs between the columns (P ${p_ < 0.0001 ? '< 0.0001' : `= ${p_.toPrecision(2)}`}). The Pairwise comparisons tab shows which pairs differ.` : `The proportions of yes do not differ clearly between the columns (P = ${p_.toPrecision(2)}).`);
+      break;
+    }
+    case 'mh': {
+      const or = n(values.or);
+      const crude = n(values.crude);
+      const p_ = n(values.p);
+      const bd = n(values.bdP);
+      if (or !== null && p_ !== null) out.push(`Allowing for the strata, the odds of the outcome are ${or.toPrecision(3)} times as high with the exposure (P ${p_ < 0.0001 ? '< 0.0001' : `= ${p_.toPrecision(2)}`}).`);
+      if (or !== null && crude !== null && Math.abs(Math.log(or / crude)) > Math.log(1.1)) out.push(`The crude odds ratio, ignoring the strata, is ${crude.toPrecision(3)}: the strata change the answer by more than 10%, so they matter (confounding).`);
+      if (bd !== null && bd < 0.05) out.push('The Breslow-Day test says the odds ratio is not the same in every stratum: look at the Each stratum tab before relying on the pooled value.');
+      break;
+    }
+    case 'glmm': {
+      const lr = n(values.lrP);
+      out.push(values.family === 'poisson' ? 'A rate ratio above 1 means more events per unit of the predictor, for a typical subject.' : 'An odds ratio above 1 means higher odds of the outcome per unit of the predictor, for a typical subject (not averaged over subjects, which GEE gives).');
+      if (lr !== null) out.push(lr < 0.05 ? 'Subjects differ in their baseline: the random intercepts are needed.' : 'Subjects hardly differ in their baseline; an ordinary regression would give similar answers.');
+      break;
+    }
+    case 'partialcorr': {
+      const r = n(values.partial);
+      const r0 = n(values.r0);
+      if (r !== null && r0 !== null) out.push(`The correlation is ${r0.toFixed(3)} on its own and ${r.toFixed(3)} after taking out the control variables.${Math.abs(r) < Math.abs(r0) - 0.1 ? ' Part of the link between the two runs through the variables you controlled for.' : ''}`);
+      break;
+    }
+    case 'modelcomp':
+      out.push(`The model with the lowest AICc is ${String(values.best ?? '')}. Models within 2 AICc units of it are about as well supported; Akaike weights give the chance each one is the best of those compared.`);
+      break;
     case 'elisa': {
       const samples = (values.samples as { conc: number | null; note: string }[] | undefined) ?? [];
       const out_ = samples.filter((x) => x.conc === null).length;

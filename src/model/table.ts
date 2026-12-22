@@ -1030,6 +1030,66 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvCochran',
+    label: "Three screening tests on 40 people",
+    description: "Invented positive or negative results of three tests done on the same 40 people. Try Cochran's Q.",
+    build: () =>
+      makeMultivarTable("Screening tests", [
+        { title: "Swab test", values: ["Negative", "Negative", "Negative", "Positive", "Negative", "Negative", "Negative", "Positive", "Positive", "Positive", "Negative", "Negative", "Negative", "Positive", "Negative", "Positive", "Negative", "Negative", "Positive", "Negative", "Negative", "Negative", "Positive", "Negative", "Negative", "Positive", "Positive", "Positive", "Negative", "Negative", "Negative", "Negative", "Negative", "Negative", "Negative", "Negative", "Negative", "Negative", "Positive", "Negative"] },
+        { title: "Saliva test", values: ["Negative", "Positive", "Positive", "Positive", "Negative", "Negative", "Negative", "Positive", "Positive", "Positive", "Positive", "Negative", "Negative", "Positive", "Negative", "Positive", "Positive", "Positive", "Positive", "Negative", "Negative", "Negative", "Positive", "Negative", "Negative", "Negative", "Positive", "Positive", "Negative", "Negative", "Negative", "Negative", "Positive", "Negative", "Positive", "Negative", "Negative", "Negative", "Positive", "Positive"] },
+        { title: "Blood test", values: ["Negative", "Positive", "Positive", "Positive", "Negative", "Negative", "Negative", "Positive", "Negative", "Positive", "Positive", "Negative", "Negative", "Positive", "Positive", "Positive", "Negative", "Positive", "Positive", "Negative", "Negative", "Negative", "Positive", "Positive", "Negative", "Positive", "Positive", "Positive", "Positive", "Positive", "Positive", "Negative", "Positive", "Negative", "Positive", "Positive", "Negative", "Negative", "Positive", "Positive"] },
+      ]),
+  },
+  {
+    id: 'mvStrata',
+    label: "Smoking and cough in four towns",
+    description: "Invented counts of smokers and non-smokers with and without a cough in four towns, one row per cell with a count column. Try Mantel-Haenszel with People as the count.",
+    build: () =>
+      makeMultivarTable("Smoking and cough", [
+        { title: "Town", values: ["North", "North", "North", "North", "South", "South", "South", "South", "East", "East", "East", "East", "West", "West", "West", "West"] },
+        { title: "Smoker", values: ["Yes", "Yes", "No", "No", "Yes", "Yes", "No", "No", "Yes", "Yes", "No", "No", "Yes", "Yes", "No", "No"] },
+        { title: "Cough", values: ["Yes", "No", "Yes", "No", "Yes", "No", "Yes", "No", "Yes", "No", "Yes", "No", "Yes", "No", "Yes", "No"] },
+        { title: "People", values: [13.0, 34.0, 19.0, 92.0, 29.0, 35.0, 16.0, 48.0, 7.0, 24.0, 16.0, 108.0, 35.0, 27.0, 25.0, 68.0] },
+      ]),
+  },
+  {
+    id: 'mvDiary',
+    label: "Headache diary: 30 people over 8 days",
+    description: "Invented daily records: dose taken and whether a headache followed, eight days per person. Try mixed-effects logistic regression with Person as the subject.",
+    build: () =>
+      makeMultivarTable("Headache diary", [
+        { title: "Person", values: ["P01", "P01", "P01", "P01", "P01", "P01", "P01", "P01", "P02", "P02", "P02", "P02", "P02", "P02", "P02", "P02", "P03", "P03", "P03", "P03", "P03", "P03", "P03", "P03", "P04", "P04", "P04", "P04", "P04", "P04", "P04", "P04", "P05", "P05", "P05", "P05", "P05", "P05", "P05", "P05", "P06", "P06", "P06", "P06", "P06", "P06", "P06", "P06", "P07", "P07", "P07", "P07", "P07", "P07", "P07", "P07", "P08", "P08", "P08", "P08", "P08", "P08", "P08", "P08", "P09", "P09", "P09", "P09", "P09", "P09", "P09", "P09", "P10", "P10", "P10", "P10", "P10", "P10", "P10", "P10", "P11", "P11", "P11", "P11", "P11", "P11", "P11", "P11", "P12", "P12", "P12", "P12", "P12", "P12", "P12", "P12", "P13", "P13", "P13", "P13", "P13", "P13", "P13", "P13", "P14", "P14", "P14", "P14", "P14", "P14", "P14", "P14", "P15", "P15", "P15", "P15", "P15", "P15", "P15", "P15", "P16", "P16", "P16", "P16", "P16", "P16", "P16", "P16", "P17", "P17", "P17", "P17", "P17", "P17", "P17", "P17", "P18", "P18", "P18", "P18", "P18", "P18", "P18", "P18", "P19", "P19", "P19", "P19", "P19", "P19", "P19", "P19", "P20", "P20", "P20", "P20", "P20", "P20", "P20", "P20", "P21", "P21", "P21", "P21", "P21", "P21", "P21", "P21", "P22", "P22", "P22", "P22", "P22", "P22", "P22", "P22", "P23", "P23", "P23", "P23", "P23", "P23", "P23", "P23", "P24", "P24", "P24", "P24", "P24", "P24", "P24", "P24", "P25", "P25", "P25", "P25", "P25", "P25", "P25", "P25", "P26", "P26", "P26", "P26", "P26", "P26", "P26", "P26", "P27", "P27", "P27", "P27", "P27", "P27", "P27", "P27", "P28", "P28", "P28", "P28", "P28", "P28", "P28", "P28", "P29", "P29", "P29", "P29", "P29", "P29", "P29", "P29", "P30", "P30", "P30", "P30", "P30", "P30", "P30", "P30"] },
+        { title: "Day", values: [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0] },
+        { title: "Dose (mg)", values: [50.0, 100.0, 50.0, 0.0, 0.0, 50.0, 100.0, 0.0, 50.0, 50.0, 50.0, 50.0, 50.0, 100.0, 100.0, 0.0, 50.0, 100.0, 100.0, 50.0, 50.0, 0.0, 100.0, 0.0, 0.0, 100.0, 50.0, 50.0, 100.0, 50.0, 100.0, 100.0, 50.0, 0.0, 50.0, 50.0, 50.0, 100.0, 0.0, 0.0, 100.0, 50.0, 0.0, 100.0, 0.0, 0.0, 0.0, 50.0, 50.0, 100.0, 100.0, 50.0, 100.0, 100.0, 50.0, 0.0, 100.0, 100.0, 100.0, 100.0, 50.0, 50.0, 100.0, 0.0, 50.0, 100.0, 50.0, 50.0, 100.0, 0.0, 50.0, 100.0, 50.0, 100.0, 0.0, 50.0, 50.0, 0.0, 100.0, 50.0, 0.0, 100.0, 50.0, 100.0, 100.0, 0.0, 0.0, 50.0, 100.0, 50.0, 50.0, 50.0, 100.0, 50.0, 100.0, 50.0, 50.0, 100.0, 0.0, 0.0, 100.0, 50.0, 100.0, 0.0, 50.0, 50.0, 0.0, 50.0, 50.0, 100.0, 50.0, 0.0, 0.0, 0.0, 0.0, 100.0, 100.0, 50.0, 100.0, 100.0, 100.0, 0.0, 0.0, 50.0, 50.0, 50.0, 100.0, 100.0, 0.0, 0.0, 100.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 50.0, 0.0, 100.0, 0.0, 0.0, 100.0, 100.0, 100.0, 0.0, 100.0, 50.0, 50.0, 100.0, 50.0, 0.0, 0.0, 100.0, 100.0, 0.0, 0.0, 50.0, 50.0, 100.0, 50.0, 100.0, 0.0, 50.0, 50.0, 100.0, 50.0, 100.0, 100.0, 100.0, 100.0, 0.0, 50.0, 0.0, 50.0, 0.0, 0.0, 100.0, 50.0, 0.0, 50.0, 50.0, 50.0, 100.0, 0.0, 100.0, 100.0, 100.0, 0.0, 100.0, 50.0, 50.0, 0.0, 50.0, 0.0, 100.0, 50.0, 50.0, 50.0, 100.0, 50.0, 0.0, 0.0, 100.0, 0.0, 100.0, 100.0, 0.0, 100.0, 0.0, 50.0, 0.0, 100.0, 100.0, 0.0, 0.0, 0.0, 50.0, 0.0, 50.0, 100.0, 0.0, 100.0, 100.0, 0.0, 50.0, 100.0, 50.0, 100.0, 100.0, 100.0, 0.0, 100.0, 100.0, 100.0, 100.0, 50.0, 0.0, 100.0, 100.0] },
+        { title: "Headache", values: ["Yes", "No", "No", "No", "Yes", "Yes", "Yes", "Yes", "No", "No", "Yes", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "Yes", "No", "No", "No", "No", "No", "Yes", "No", "Yes", "No", "No", "No", "No", "No", "Yes", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "Yes", "No", "No", "No", "No", "Yes", "Yes", "No", "No", "Yes", "No", "Yes", "No", "No", "No", "No", "Yes", "Yes", "No", "No", "Yes", "Yes", "No", "No", "No", "No", "Yes", "Yes", "No", "Yes", "No", "No", "No", "No", "No", "No", "Yes", "No", "No", "Yes", "No", "No", "Yes", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "Yes", "No", "No", "Yes", "No", "No", "No", "No", "No", "Yes", "No", "Yes", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "Yes", "No", "No", "No", "No", "No", "Yes", "No", "No", "No", "No", "No", "No", "No", "No", "Yes", "No", "No", "Yes", "No", "No", "No", "No", "Yes", "Yes", "No", "No", "No", "No", "Yes", "No", "No", "No", "Yes", "Yes", "Yes", "No", "Yes", "No", "No", "Yes", "No", "No", "Yes", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "Yes", "No", "No", "No", "No", "No", "Yes", "No", "Yes", "No", "No", "Yes", "Yes", "No", "No", "No", "No", "Yes", "Yes", "Yes", "No", "Yes", "Yes", "No", "No", "Yes", "Yes", "No", "Yes", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "No", "Yes", "No", "No", "No", "Yes", "Yes", "Yes", "Yes"] },
+      ]),
+  },
+  {
+    id: 'mvChildren',
+    label: "Height, weight and age of 60 children",
+    description: "Invented measurements of children aged 4 to 12. Try partial correlation of height and weight, controlling for age.",
+    build: () =>
+      makeMultivarTable("Children", [
+        { title: "Age (years)", values: [7.1, 4.4, 8.0, 11.5, 9.4, 6.3, 6.8, 9.7, 6.8, 4.2, 7.3, 4.9, 5.5, 8.7, 11.6, 10.7, 9.7, 6.7, 5.2, 4.7, 11.4, 6.6, 7.1, 5.4, 7.4, 11.3, 4.6, 6.8, 11.9, 8.9, 10.9, 8.2, 5.5, 5.9, 7.9, 10.8, 7.0, 8.2, 11.7, 6.1, 11.6, 8.4, 11.3, 10.8, 5.4, 4.8, 8.3, 10.0, 5.2, 8.9, 11.0, 8.6, 5.6, 9.3, 9.9, 10.0, 9.6, 4.9, 10.5, 10.2] },
+        { title: "Height (cm)", values: [118.4, 101.4, 121.4, 145.8, 147.2, 116.5, 119.6, 141.6, 123.0, 103.6, 123.3, 109.3, 110.0, 138.2, 147.3, 142.4, 137.1, 118.2, 111.4, 108.7, 147.3, 122.0, 118.5, 119.2, 121.8, 147.2, 102.8, 114.3, 163.2, 140.0, 159.9, 129.3, 110.0, 113.7, 124.9, 155.5, 128.7, 131.0, 149.7, 113.3, 157.5, 131.2, 156.4, 149.0, 107.2, 111.3, 135.4, 146.4, 113.1, 126.9, 139.4, 129.0, 119.8, 134.5, 142.4, 140.0, 134.2, 112.9, 144.3, 144.3] },
+        { title: "Weight (kg)", values: [32.1, 24.6, 30.9, 41.0, 37.9, 28.4, 28.0, 39.8, 29.0, 22.9, 30.5, 23.9, 25.9, 37.3, 44.9, 37.2, 37.6, 28.5, 26.9, 24.3, 39.8, 30.4, 27.4, 31.0, 31.6, 39.6, 23.0, 27.4, 40.9, 34.2, 40.3, 32.1, 30.5, 30.4, 31.2, 42.2, 32.8, 30.1, 39.9, 27.5, 43.0, 32.3, 36.3, 39.0, 23.5, 25.6, 33.9, 35.0, 27.0, 35.0, 38.2, 30.2, 25.3, 36.2, 38.8, 35.1, 40.0, 24.7, 36.7, 37.3] },
+      ]),
+  },
+  {
+    id: 'mvFish',
+    label: "Fish growth: five possible predictors",
+    description: "Invented growth of fish in 48 tanks with temperature, food, crowding, light and pH. Try Compare regression models.",
+    build: () =>
+      makeMultivarTable("Fish growth", [
+        { title: "Growth (g)", values: [25.6, 28.5, 23.7, 29.9, 25.3, 27.9, 27.5, 32.0, 28.1, 25.1, 27.3, 20.0, 31.1, 19.1, 26.3, 29.4, 27.2, 26.1, 27.2, 21.7, 27.9, 27.6, 20.6, 27.7, 29.5, 25.4, 26.6, 26.9, 33.2, 22.8, 35.1, 27.8, 24.8, 24.1, 22.5, 25.6, 24.7, 25.9, 30.4, 26.2, 37.6, 27.9, 28.1, 23.4, 29.2, 32.9, 25.1, 30.9] },
+        { title: "Temperature (°C)", values: [18.6, 15.3, 14.3, 21.8, 20.3, 19.9, 21.2, 19.8, 19.5, 17.0, 21.4, 18.1, 18.3, 14.8, 16.5, 18.9, 14.6, 15.7, 14.5, 16.2, 17.4, 21.4, 14.4, 22.3, 17.4, 16.9, 21.1, 23.0, 23.5, 17.0, 20.0, 17.6, 14.1, 15.3, 16.6, 21.4, 18.8, 14.0, 22.1, 16.3, 20.9, 17.7, 23.0, 14.3, 16.3, 21.3, 16.7, 23.0] },
+        { title: "Food (% body weight)", values: [2.4, 2.78, 2.89, 3.45, 1.85, 1.65, 3.53, 3.0, 2.32, 1.99, 2.41, 1.22, 3.6, 1.55, 3.52, 3.89, 3.77, 3.57, 3.15, 1.18, 3.94, 1.41, 2.35, 2.18, 3.01, 3.4, 1.94, 1.32, 3.18, 1.82, 3.94, 1.48, 2.66, 2.05, 2.66, 3.1, 1.52, 2.96, 1.58, 1.55, 3.8, 2.79, 1.33, 2.28, 3.26, 2.93, 2.89, 2.27] },
+        { title: "Fish per tank", values: [17.0, 10.0, 13.0, 28.0, 23.0, 6.0, 25.0, 12.0, 19.0, 28.0, 15.0, 24.0, 25.0, 19.0, 21.0, 28.0, 23.0, 25.0, 11.0, 25.0, 27.0, 9.0, 29.0, 13.0, 6.0, 21.0, 19.0, 23.0, 21.0, 16.0, 21.0, 5.0, 13.0, 22.0, 29.0, 10.0, 11.0, 18.0, 14.0, 11.0, 13.0, 29.0, 15.0, 22.0, 14.0, 17.0, 20.0, 20.0] },
+        { title: "Light (h/day)", values: [15.2, 11.3, 10.7, 12.6, 9.6, 12.2, 14.0, 9.6, 14.6, 12.8, 14.3, 14.2, 12.3, 10.7, 12.4, 8.8, 8.3, 13.9, 8.1, 14.7, 14.2, 13.2, 10.7, 8.3, 12.4, 12.8, 14.2, 10.7, 10.0, 11.3, 13.5, 15.2, 14.9, 12.3, 15.3, 14.5, 9.8, 12.5, 8.9, 8.7, 12.8, 12.5, 12.3, 15.1, 11.2, 8.6, 9.8, 9.8] },
+        { title: "pH", values: [7.55, 7.18, 6.98, 7.89, 7.97, 7.88, 7.09, 7.56, 7.3, 7.04, 7.96, 7.6, 6.67, 7.62, 7.75, 7.74, 6.5, 6.73, 7.4, 7.22, 7.53, 7.25, 7.46, 6.79, 7.97, 7.72, 6.84, 7.52, 6.9, 7.62, 7.3, 7.06, 6.68, 7.45, 7.59, 6.79, 6.74, 6.98, 6.61, 6.53, 7.69, 6.8, 7.67, 7.89, 7.58, 7.18, 6.94, 6.54] },
+      ]),
+  },
+  {
     id: 'mvSets',
     label: 'Sets: proteins found in three tissues',
     description: 'Invented protein codes detected in three tissues, one list per column. Try the Venn diagram or UpSet plot (Sets tab of Change Graph Type).',

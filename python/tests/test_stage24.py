@@ -128,3 +128,141 @@ def test_linear_and_loglog_models_run():
 def test_needs_type_and_reading_columns():
     with pytest.raises(ValueError):
         run("elisa", {"columns": [{"title": "Reading", "values": [1.0]}]}, {})
+
+
+# ---------------------------------------------------------------- 0.24 statistics
+
+from graphstat import stage24  # noqa: E402
+
+
+def mv(**cols):
+    out = []
+    for name, v in cols.items():
+        if any(isinstance(x, str) for x in v):
+            out.append({"title": name, "values": [None] * len(v), "text": [None if x is None else str(x) for x in v]})
+        else:
+            out.append({"title": name, "values": [None if x is None else float(x) for x in v]})
+    return {"columns": out}
+
+
+def test_cochran_q_matches_statsmodels():
+    from statsmodels.stats.contingency_tables import cochrans_q
+
+    rng = np.random.default_rng(4)
+    Y = (rng.random((40, 4)) < np.array([0.3, 0.45, 0.6, 0.7])).astype(int)
+    res = run("cochranq", mv(A=Y[:, 0], B=Y[:, 1], C=Y[:, 2], D=Y[:, 3]), {})
+    ref = cochrans_q(Y)
+    assert res["values"]["q"] == pytest.approx(ref.statistic)
+    assert res["values"]["p"] == pytest.approx(ref.pvalue)
+
+
+def test_mantel_haenszel_matches_statsmodels():
+    from statsmodels.stats.contingency_tables import StratifiedTable
+
+    tables = [np.array([[12, 18], [6, 24]]), np.array([[20, 10], [11, 19]]), np.array([[8, 22], [4, 26]])]
+    S, E, O = [], [], []
+    for k, t in enumerate(tables):
+        for (i, j), cnt in np.ndenumerate(t):
+            for _ in range(cnt):
+                S.append(f"Site {k + 1}")
+                E.append("Yes" if i == 0 else "No")
+                O.append("Yes" if j == 0 else "No")
+    res = run("mh", mv(Site=S, Smoker=E, Disease=O), {"stratum": "Site", "exposure": "Smoker", "outcome": "Disease"})
+    st = StratifiedTable(tables)
+    v = res["values"]
+    assert v["or"] == pytest.approx(st.oddsratio_pooled)
+    lo, hi = st.oddsratio_pooled_confint()
+    assert v["lo"] == pytest.approx(lo, rel=1e-6) and v["hi"] == pytest.approx(hi, rel=1e-6)
+    assert v["p"] == pytest.approx(st.test_null_odds(correction=True).pvalue)
+    assert v["bdP"] == pytest.approx(st.test_equal_odds(adjust=True).pvalue)
+    # A count column gives the same answer as one row per subject.
+    S2, E2, O2, N2 = [], [], [], []
+    for k, t in enumerate(tables):
+        for (i, j), cnt in np.ndenumerate(t):
+            S2.append(f"Site {k + 1}")
+            E2.append("Yes" if i == 0 else "No")
+            O2.append("Yes" if j == 0 else "No")
+            N2.append(cnt)
+    res2 = run("mh", mv(Site=S2, Smoker=E2, Disease=O2, N=N2), {"stratum": "Site", "exposure": "Smoker", "outcome": "Disease", "count": "N"})
+    assert res2["values"]["or"] == pytest.approx(v["or"])
+
+
+def _glmm_data(family, seed=11, sigma=0.9, G=60, per=8):
+    rng = np.random.default_rng(seed)
+    g = np.repeat(np.arange(G), per)
+    x = rng.normal(size=G * per)
+    b = rng.normal(0, sigma, G)[g]
+    eta = -0.3 + 0.8 * x + b
+    if family == "binomial":
+        y = (rng.random(len(x)) < 1 / (1 + np.exp(-eta))).astype(float)
+    else:
+        y = rng.poisson(np.exp(eta)).astype(float)
+    return g, x, y
+
+
+def test_glmm_recovers_truth_and_matches_glm_without_spread():
+    g, x, y = _glmm_data("binomial")
+    res = run("glmm", mv(Subject=[f"P{k}" for k in g], Dose=x, Response=y), {"outcome": "Response", "group": "Subject", "predictors": ["Dose"], "family": "binomial"})
+    v = res["values"]
+    assert v["coef"][1] == pytest.approx(0.8, abs=0.25)
+    assert v["sigma"] == pytest.approx(0.9, abs=0.4)
+    assert v["lrP"] < 0.05
+    g, x, y = _glmm_data("poisson", sigma=0.6)
+    res = run("glmm", mv(Subject=[f"P{k}" for k in g], Dose=x, Count=y), {"outcome": "Count", "group": "Subject", "predictors": ["Dose"], "family": "poisson"})
+    assert res["values"]["coef"][1] == pytest.approx(0.8, abs=0.1)
+    assert res["values"]["sigma"] == pytest.approx(0.6, abs=0.25)
+
+
+def test_glmm_quadrature_matches_brute_force_integral():
+    # With few clusters the marginal likelihood can be checked with plain numerical integration.
+    from scipy import integrate
+
+    g, x, y = _glmm_data("binomial", G=6, per=5, seed=3)
+    X = np.column_stack([np.ones(len(x)), x])
+    f = stage24.glmm_fit(y, X, g, "binomial")
+    beta, sig = f["beta"], f["sigma"]
+    ll = 0.0
+    for k in range(6):
+        ii = g == k
+
+        def integrand(b):
+            eta = X[ii] @ beta + b
+            return np.exp(np.sum(y[ii] * eta - np.logaddexp(0, eta))) * stats.norm.pdf(b, 0, sig)
+
+        ll += np.log(integrate.quad(integrand, -12 * sig - 5, 12 * sig + 5, limit=200)[0])
+    assert f["llf"] == pytest.approx(ll, abs=1e-4)
+
+
+def test_partial_correlation_residual_method():
+    rng = np.random.default_rng(8)
+    z = rng.normal(size=80)
+    x = z + rng.normal(size=80)
+    y = z + 0.3 * x + rng.normal(size=80)
+    res = run("partialcorr", mv(X=x, Y=y, Z=z), {"x": "X", "y": "Y", "controls": ["Z"]})
+    A = np.column_stack([np.ones(80), z])
+    rx = x - A @ np.linalg.lstsq(A, x, rcond=None)[0]
+    ry = y - A @ np.linalg.lstsq(A, y, rcond=None)[0]
+    r = np.corrcoef(rx, ry)[0, 1]
+    assert res["values"]["partial"] == pytest.approx(r)
+    t = r * np.sqrt(77 / (1 - r * r))
+    assert res["values"]["p"] == pytest.approx(2 * stats.t.sf(abs(t), 77))
+    # The matrix form agrees with the residual form.
+    assert res["values"]["matrix"][0][1] == pytest.approx(r)
+
+
+def test_model_comparison_ranks_by_aicc():
+    import statsmodels.api as sm
+
+    rng = np.random.default_rng(9)
+    a, b, c = rng.normal(size=(3, 60))
+    y = 2 * a - b + rng.normal(size=60)
+    res = run("modelcomp", mv(Y=y, A=a, B=b, C=c), {"outcome": "Y", "predictors": ["A", "B", "C"]})
+    v = res["values"]
+    assert len(v["models"]) == 8
+    assert v["best"] in ("A + B", "A + B + C")
+    fit = sm.OLS(y, np.column_stack([np.ones(60), a, b])).fit()
+    k = 4
+    aicc = -2 * fit.llf + 2 * k + 2 * k * (k + 1) / (60 - k - 1)
+    m = next(x for x in v["models"] if x["label"] == "A + B")
+    assert m["aicc"] == pytest.approx(aicc)
+    assert sum(x["weight"] for x in v["models"]) == pytest.approx(1)

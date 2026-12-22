@@ -517,6 +517,36 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { model: '4pl', weighting: 'none', blank: true, scope: 'plate', cvLimit: 15, compare: 'auto', units: '', ciLevel: 0.95 },
   },
   {
+    type: 'cochranq', label: "Cochran's Q (several yes/no answers)", group: 'Many variables',
+    description: 'Three or more yes/no answers from the same subjects: is the proportion of yes the same in each? With pairwise McNemar tests.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: {},
+  },
+  {
+    type: 'mh', label: 'Mantel-Haenszel (stratified 2×2 tables)', group: 'Many variables',
+    description: 'An exposure and a yes/no outcome checked within strata (sites, age bands) and pooled into one odds ratio, with the Breslow-Day test of equal odds ratios.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { correction: true, ciLevel: 0.95 },
+  },
+  {
+    type: 'glmm', label: 'Mixed-effects logistic or Poisson regression', group: 'Many variables',
+    description: 'Yes/no outcomes or counts with repeated rows per subject: a random intercept for each subject, fitted by maximum likelihood.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { family: 'binomial', ciLevel: 0.95 },
+  },
+  {
+    type: 'partialcorr', label: 'Partial correlation', group: 'Many variables',
+    description: 'The correlation of two variables after the effect of other variables is removed from both, with the matrix of all partial correlations.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { method: 'pearson', ciLevel: 0.95 },
+  },
+  {
+    type: 'modelcomp', label: 'Compare regression models (AICc table)', group: 'Many variables',
+    description: 'Every combination of the chosen predictors, ranked by AICc, with BIC, R², Akaike weights and the importance of each predictor.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { family: 'linear', top: 20 },
+  },
+  {
     type: 'parsurv', label: 'Parametric survival (Weibull and others)', group: 'Time to event',
     description: 'Smooth survival curves of a chosen shape (Weibull, exponential, log-normal, log-logistic): median survival, time ratios and which shape fits best.',
     minSets: 1, maxSets: 999, rawOnly: true, tables: ['survival'],
@@ -783,6 +813,16 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Mediation of ${table.name}`;
     case 'elisa':
       return `Standard curve of ${table.name}`;
+    case 'cochranq':
+      return `Cochran's Q of ${table.name}`;
+    case 'mh':
+      return `Mantel-Haenszel of ${table.name}`;
+    case 'glmm':
+      return `Mixed ${params.family === 'poisson' ? 'Poisson' : 'logistic'} regression of ${table.name}`;
+    case 'partialcorr':
+      return `Partial correlation of ${table.name}`;
+    case 'modelcomp':
+      return `Model comparison of ${table.name}`;
     case 'parsurv':
       return `Parametric survival of ${table.name}`;
     case 'lda':
@@ -1029,6 +1069,11 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Generalized linear model (GLM)', type: 'glm' },
       { label: 'MANOVA (several outcomes)', type: 'manova' },
       { label: 'Mediation analysis', type: 'mediation' },
+      { label: 'Compare regression models (AICc table)', type: 'modelcomp' },
+      { label: 'Mixed-effects logistic or Poisson regression', type: 'glmm' },
+      { label: 'Partial correlation', type: 'partialcorr' },
+      { label: "Cochran's Q (several yes/no answers)", type: 'cochranq' },
+      { label: 'Mantel-Haenszel (stratified 2×2 tables)', type: 'mh' },
       { label: 'Linear mixed model (random slopes)', type: 'lmm' },
       { label: 'Generalized estimating equations (GEE)', type: 'gee' },
       { label: 'Quantile regression', type: 'quantreg' },
