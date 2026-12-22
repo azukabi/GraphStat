@@ -210,7 +210,7 @@ export function readImportFile(name: string, bytes: Uint8Array): ImportedFile {
   if (ext === '.ods') return { name, sheets: readOds(bytes) };
   if (ext === '.json') return { name, sheets: readJsonData(new TextDecoder('utf-8').decode(bytes)), fromStats: true };
   if (ext === '.sas7bdat') throw new Error('SAS .sas7bdat files are read by the statistics engine.');
-  if (ext === '.prism' || ext === '.pzfx') throw new Error('Prism files are opened with File > Import Data.');
+  if (ext === '.prism' || ext === '.pzfx') throw new Error('Prism files come in with File > Import Data.');
   if (lower.endsWith('.xlsx') || lower.endsWith('.xlsm')) return { name, sheets: parseXlsx(bytes) };
   if (lower.endsWith('.xls')) throw new Error('Old .xls workbooks cannot be read. Save the file as .xlsx or .csv in your spreadsheet program first.');
   const text = new TextDecoder('utf-8').decode(bytes);

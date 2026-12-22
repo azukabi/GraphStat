@@ -7,14 +7,14 @@ Statistics and scientific graphing for Windows, macOS and Linux. Enter data in t
 - **Data tables:** column, XY, grouped, contingency, survival, parts of whole, nested and multiple variables.
 - **Analyses:** t tests, ANOVA, nonparametric tests, regression and curve fitting, survival, mixed models and more, with plain-language notes.
 - **Graphs:** many graph types, with full formatting, significance stars and drawing tools. Graphs update when the data changes.
-- **Files:** opens and saves its own `.gstat` projects, imports CSV, Excel and other stats files, and opens and saves Prism files.
+- **Files:** opens and saves its own `.gstat` projects, and imports data from CSV, Excel, other stats files and Prism files (data tables only).
 - **Export:** PNG, TIFF, PDF and SVG graphs, plus full reports as PDF.
 
 ## License and trademarks
 
 Graph stat is released under the [MIT License](LICENSE). The open-source parts it is built on, and their licenses, are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Graph stat is an independent program, not affiliated with, endorsed by or supported by GraphPad Software or Dotmatics. GraphPad and Prism are trademarks of their owner and are named here only to say which file formats Graph stat opens and saves.
+Graph stat is an independent program, not affiliated with, endorsed by or supported by GraphPad Software or Dotmatics. GraphPad and Prism are trademarks of their owner and are named here only to say which file formats Graph stat can import data from.
 
 ## Download
 

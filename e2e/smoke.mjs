@@ -1336,7 +1336,7 @@ await step('0.16: import SPSS, Stata, SAS and OpenDocument files', async () => {
   await win.locator('.grid-wrap').getByText('Control').first().waitFor();
   await shot('155-imported-multivar');
 });
-await step('0.16: open a .prism file and a .pzfx file (0.18: Open takes both)', async () => {
+await step('0.16: import data from a .prism file and a .pzfx file', async () => {
   const j = (o) => strToU8(JSON.stringify(o));
   const file = path.join(userData, 'invented.prism');
   fs.writeFileSync(file, zipSync({
@@ -1359,24 +1359,12 @@ await step('0.16: open a .prism file and a .pzfx file (0.18: Open takes both)', 
   await shot('156-prism-import');
   await win.locator('.modal').getByRole('button', { name: 'Import', exact: true }).click();
   await win.locator('.nav-item', { hasText: 'Lung function' }).first().waitFor();
-  await win.locator('.nav-item', { hasText: 'Prism results' }).first().waitFor();
+  if (await win.locator('.nav-item', { hasText: 'Prism results' }).count()) throw new Error('Prism results must not be imported');
   await win.locator('.grid-wrap').getByText('Day 7').first().waitFor();
   await shot('157-prism-table');
-  // Save as .prism (experimental) and read it back.
-  const out = path.join(userData, 'saved.prism');
-  await saveTo(out);
-  await sendCmd('file.exportPrism');
-  for (let i = 0; i < 50 && !fs.existsSync(out); i++) await new Promise((r) => setTimeout(r, 100));
-  await new Promise((r) => setTimeout(r, 300));
-  const back = unzipSync(fs.readFileSync(out));
-  const sheets = Object.keys(back).filter((k) => k.endsWith('/sheet.json')).map((k) => strFromU8(back[k]));
-  if (!sheets.some((t) => t.includes('"Lung function"') && t.includes('"grouped"'))) throw new Error('the .prism file is missing the grouped table');
-  await saveTo(out);
-  await sendCmd('file.import');
-  await win.locator('.prism-import .prism-table').first().waitFor();
-  await win.locator('.modal').getByRole('button', { name: 'Import', exact: true }).click();
-  await win.locator('.nav-item', { hasText: 'Lung function 2' }).first().waitFor();
-  // 0.18: File > Open takes a .pzfx too (invented values, laid out the way Prism 10 writes them).
+  // Graph stat never writes Prism files.
+  if (await app.evaluate(({ Menu }) => JSON.stringify(Menu.getApplicationMenu()?.items.map((m) => m.submenu?.items.map((i) => i.label))).includes('.prism'))) throw new Error('a Prism export is still in the menu');
+  // A .pzfx comes in with Import Data, like other formats (invented values).
   const pz = path.join(userData, 'invented.pzfx');
   fs.writeFileSync(pz, `<?xml version="1.0" encoding="UTF-8"?><GraphPadPrismFile xmlns="http://graphpad.com/prism/Prism.htm" PrismXMLVersion="5.00">
 <Created><OriginalVersion CreatedByProgram="GraphPad Prism" CreatedByVersion="10.3.1.509" Login="x" DateTime="2025-01-01T00:00:00+00:00"></OriginalVersion></Created>
@@ -1387,12 +1375,12 @@ await step('0.16: open a .prism file and a .pzfx file (0.18: Open takes both)', 
 </Table>
 <Template dt:dt="bin.base64" xmlns:dt="urn:schemas-microsoft-com:datatypes">eNrsXX9s</Template></GraphPadPrismFile>`);
   await saveTo(pz);
-  await sendCmd('file.open');
+  await sendCmd('file.import');
   await win.locator('.prism-import .prism-table').first().waitFor();
   await win.locator('.modal').getByRole('button', { name: 'Import', exact: true }).click();
   await win.locator('.nav-item', { hasText: 'Breathing rate' }).first().waitFor();
   await win.locator('.grid-wrap').getByText('61.5').first().waitFor();
-  await win.locator('.nav-item', { hasText: 'Lung function 2' }).first().waitFor(); // the open project was kept
+  await win.locator('.nav-item', { hasText: 'Lung function' }).first().waitFor(); // the open project was kept
   if (process.env.PRISM_FILE) {
     // A real Prism file, given only on the developer's machine (never part of the repository).
     await saveTo(process.env.PRISM_FILE);

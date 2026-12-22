@@ -20,7 +20,7 @@ import { LayoutSheet } from './LayoutSheet';
 import { InfoSheet } from './InfoSheet';
 import { ColorSchemeDialog, DefineSchemeDialog, FormatPointDialog, FormatTablePointsDialog, ExportDialog, FormatAxesDialog, FormatGraphDialog, GraphTypeDialog, NewGraphDialog, PairwiseDialog } from './dialogs/GraphDialogs';
 import { runCommand, guardUnsaved } from '../actions';
-import { discardRecovery, isPrismPath, openPath, recover, recoverable, save, startAutosave } from '../file/io';
+import { discardRecovery, openPath, recover, recoverable, save, startAutosave } from '../file/io';
 
 function Welcome() {
   const [recent, setRecent] = useState<{ path: string; name: string; folder: string; mtime: number }[]>([]);
@@ -190,7 +190,7 @@ export function App() {
     const offLinks = startLinks();
     const offMenu = window.gs.onMenu((cmd) => runCommand(cmd));
     const offOpen = window.gs.onOpenPath(async (p) => {
-      if (isPrismPath(p) || (await guardUnsaved())) openPath(p);
+      if (await guardUnsaved()) openPath(p);
     });
     const offClose = window.gs.onRequestClose(async () => {
       const s = useStore.getState();

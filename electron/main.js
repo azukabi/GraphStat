@@ -204,8 +204,7 @@ async function buildMenu() {
         item('Save As…', 'file.saveAs', 'CmdOrCtrl+Shift+S'),
         item('Save as Template…', 'file.saveTemplate'),
         { type: 'separator' },
-        item('Import Data (CSV, Excel, SPSS, Stata, SAS, Prism .pzfx and .prism)…', 'file.import', 'CmdOrCtrl+I'),
-        item('Export Data as Prism File (.prism, experimental)…', 'file.exportPrism'),
+        item('Import Data (CSV, Excel, SPSS, Stata, SAS, Prism)…', 'file.import', 'CmdOrCtrl+I'),
         item('Export All Results to Excel…', 'file.exportResultsXlsx'),
         item('Export Report as PDF…', 'file.exportReportPdf'),
         item('Export Report as Web Page (HTML)…', 'file.exportReportHtml'),
@@ -468,13 +467,9 @@ async function buildMenu() {
 
 // ---------- IPC ----------
 const FILTERS = [{ name: 'Graph stat project', extensions: ['gstat'] }];
-// Open… also takes Prism files: their data tables are added to the open project (0.18).
-const OPEN_FILTERS = [
-  { name: 'Graph stat and Prism files', extensions: ['gstat', 'prism', 'pzfx'] },
-  { name: 'Graph stat project', extensions: ['gstat'] },
-  { name: 'Prism files', extensions: ['prism', 'pzfx'] },
-];
-const OPENABLE = /\.(gstat|prism|pzfx)$/i;
+// Open… is for Graph stat projects only. Data from other programs comes in with Import Data.
+const OPEN_FILTERS = [{ name: 'Graph stat project', extensions: ['gstat'] }];
+const OPENABLE = /\.gstat$/i;
 
 ipcMain.handle('file:open-dialog', async (e) => {
   const win = BrowserWindow.fromWebContents(e.sender);
@@ -488,7 +483,6 @@ ipcMain.handle('import:pick', async (e) => {
     title: 'Import data',
     filters: [
       { name: 'Data files', extensions: ['csv', 'tsv', 'txt', 'tab', 'xlsx', 'xlsm', 'xls', 'ods', 'json', 'sav', 'zsav', 'dta', 'xpt', 'sas7bdat', 'prism', 'pzfx'] },
-      { name: 'Prism files', extensions: ['prism', 'pzfx'] },
       { name: 'SPSS, Stata and SAS', extensions: ['sav', 'zsav', 'dta', 'xpt', 'sas7bdat'] },
       { name: 'All files', extensions: ['*'] },
     ],
@@ -645,7 +639,7 @@ ipcMain.handle('library:delete', async (_e, kind, name) => {
 
 ipcMain.handle('export:save', async (e, { defaultName, ext, bytes }) => {
   const win = BrowserWindow.fromWebContents(e.sender);
-  const names = { prism: 'Prism file', xlsx: 'Excel workbook', png: 'PNG image', tif: 'TIFF image', jpg: 'JPEG image', bmp: 'BMP image', svg: 'SVG vector image', pdf: 'PDF document', html: 'Web page' };
+  const names = { xlsx: 'Excel workbook', png: 'PNG image', tif: 'TIFF image', jpg: 'JPEG image', bmp: 'BMP image', svg: 'SVG vector image', pdf: 'PDF document', html: 'Web page' };
   const r = await dialog.showSaveDialog(win, {
     defaultPath: defaultName,
     filters: [{ name: names[ext] || ext, extensions: [ext] }],

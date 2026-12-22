@@ -48,26 +48,15 @@ function titleFromPath(p: string): string {
   return name.replace(/\.gstat$/i, '');
 }
 
-/** True for files that Open adds to the current project instead of replacing it (Prism files). */
-export const isPrismPath = (p: string) => /\.(prism|pzfx)$/i.test(p);
-
 /** Read a Prism .prism or .pzfx file and show the import dialog for its tables. */
 export function importPrismBytes(name: string, bytes: Uint8Array) {
   const zipped = bytes[0] === 0x50 && bytes[1] === 0x4b; // 'PK': a zip, whatever the extension says
   const data = zipped ? readPrism(bytes) : readPzfxBytes(bytes);
-  if (!data.tables.length && !data.results.length) throw new Error(`No data tables with values were found in ${name}.`);
+  if (!data.tables.length) throw new Error(`No data tables with values were found in ${name}.`);
   openDialog({ kind: 'prismImport', fileName: name, data });
 }
 
 export async function openPath(path: string) {
-  if (isPrismPath(path)) {
-    try {
-      importPrismBytes(path.split(/[\\/]/).pop() || path, await window.gs.readFile(path));
-    } catch (e) {
-      showToast(`Could not read the Prism file: ${(e as Error).message}`, 'error');
-    }
-    return;
-  }
   try {
     const bytes = await window.gs.readFile(path);
     const project = deserialize(bytes);
@@ -79,11 +68,11 @@ export async function openPath(path: string) {
   }
 }
 
-/** File > Open: a Graph stat project replaces the open one (after asking to save); a Prism file is imported into it. */
+/** File > Open: a Graph stat project replaces the open one (after asking to save). */
 export async function openWithDialog(guard: () => Promise<boolean> = async () => true) {
   const p = await window.gs.openDialog();
   if (!p) return;
-  if (!isPrismPath(p) && !(await guard())) return;
+  if (!(await guard())) return;
   await openPath(p);
 }
 

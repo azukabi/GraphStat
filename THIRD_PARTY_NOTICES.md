@@ -32,4 +32,4 @@ TypeScript (Apache-2.0), Vite and @vitejs/plugin-react (MIT), Vitest (MIT), elec
 
 ## Trademarks
 
-GraphPad and Prism are trademarks of their owner. Graph stat is an independent program. It is not made, endorsed or supported by GraphPad Software or Dotmatics. These names appear only to say which file formats Graph stat can open and save.
+GraphPad and Prism are trademarks of their owner. Graph stat is an independent program. It is not made, endorsed or supported by GraphPad Software or Dotmatics. These names appear only to say which file formats Graph stat can import data from.

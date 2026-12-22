@@ -6,7 +6,6 @@ import { writeXlsx } from './file/xlsxWriter';
 import { resultsSheets } from './file/resultsWorkbook';
 import { showSheetNotes } from './components/SheetNotes';
 import { readImportFile } from './file/importData';
-import { writePrism } from './file/prismFiles';
 import { runOnce } from './stats/engine';
 import { closeDialog, deleteSheet, edit, emptyProject, loadProject, openDialog, redo, selectDrawing, selectedIds, setActive, setSnap, setTool, showToast, undo, useStore, type DrawTool } from './model/store';
 import type { AnalysisType, DataTable, Drawing, Id, Project } from './model/types';
@@ -118,15 +117,6 @@ export async function importData() {
   } catch (err) {
     showToast((err as Error).message, 'error');
   }
-}
-
-/** Save the data tables and info sheets as a Prism 10 .prism file (0.18, experimental). */
-export async function exportPrism() {
-  const p = useStore.getState().project;
-  const { bytes, written } = writePrism(p, (await window.gs.info()).version);
-  if (!written) return showToast('There are no data tables to save in a Prism file.', 'error');
-  const where = await window.gs.exportSave({ defaultName: `${p.title || 'Untitled'}.prism`, ext: 'prism', bytes });
-  if (where) showToast(`Saved ${written} table${written === 1 ? '' : 's'} as a .prism file (experimental). Analyses and graphs are not saved in this file, and excluded values are saved as ordinary values.`);
 }
 
 /** Every analysis's results in one Excel workbook: a contents sheet, then a sheet per analysis. */
@@ -363,8 +353,6 @@ export function runCommand(cmd: string) {
       return openWithDialog(guardUnsaved);
     case 'file.import':
       return importData();
-    case 'file.exportPrism':
-      return exportPrism();
     case 'file.exportReportHtml':
       return exportReport('html');
     case 'file.exportReportPdf':
