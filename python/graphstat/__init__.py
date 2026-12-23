@@ -130,6 +130,8 @@ ANALYSES = {
     "nicurve": "trials.run_nicurve",
     "shelflife": "stability.run_shelflife",
     "bioeq": "bioeq.run_bioeq",
+    "validation": "validation.run_validation",
+    "gagerr": "validation.run_gagerr",
 }
 
 VERSION = "0.28.0"

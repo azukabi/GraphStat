@@ -3435,6 +3435,36 @@ await step('0.29: bioequivalence of two formulations', async () => {
   await win.locator('.res-table').getByText('Sequence', { exact: false }).first().waitFor();
   await shot('468-bioequivalence-model');
 });
+await step('0.29: method validation and Gage R&R', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvValidation"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.mv-conf').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('R squared', { exact: false }).first().waitFor({ timeout: 120000 });
+  const r2cells = await win.locator('.res-table tr').filter({ hasText: /^R squared/ }).first().locator('td, th').allTextContents();
+  if (!(Number((r2cells[1] ?? '').trim()) > 0.99)) throw new Error(`the sample method is linear: ${r2cells.join(' | ')}`);
+  await shot('469-method-validation');
+  await win.locator('.tab', { hasText: 'Precision' }).click();
+  await win.locator('.res-table').first().waitFor();
+  await shot('470-precision');
+  await win.locator('.tab', { hasText: 'Uncertainty' }).click();
+  await win.locator('.res-table').getByText('Expanded uncertainty', { exact: false }).first().waitFor();
+  await shot('471-uncertainty');
+  // Gage R&R on a second sample.
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvGage"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.gr-inter').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Measuring system in all', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.tab', { hasText: 'What it means' }).click();
+  const share = await win.locator('.res-table tr').filter({ hasText: /share of the study variation/i }).first().locator('td, th').allTextContents();
+  const pct = Number((share[1] ?? '').trim());
+  // The vials differ far more than the operators do, so the measuring should be a small share.
+  if (!(pct > 0 && pct < 30)) throw new Error(`the gauge should be usable: ${share.join(' | ')}`);
+  await shot('472-gage-rr');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

@@ -865,6 +865,18 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { design: 'crossover', alpha: 0.05, lower: 80, upper: 125, power: 0.8, equalVar: true },
   },
   {
+    type: 'validation', label: 'Method validation: linearity, recovery and precision', group: 'Many variables',
+    description: 'Samples of known content measured by the method: whether the response is a straight line, how much of what was put in comes back, how far a repeat moves within a run and between runs, and the uncertainty of a reported result.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { confidence: 0.95 },
+  },
+  {
+    type: 'gagerr', label: 'Gage R&R: is the measuring good enough?', group: 'Many variables',
+    description: 'Each part measured more than once by each operator: how much of the spread is the parts really differing, and how much is the measuring itself.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { interactionAlpha: 0.25 },
+  },
+  {
     type: 'interim', label: 'Interim looks: when a study may stop', group: 'Study planning',
     description: 'How far from zero the result has to be at each interim look for the study to stop early, so that the overall false-positive rate is still the one you chose.',
     minSets: 0, maxSets: 999, rawOnly: false, tables: ['column', 'xy', 'grouped', 'contingency', 'survival', 'parts', 'nested', 'multivar'],
@@ -1035,6 +1047,10 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Shelf life of ${table.name}`;
     case 'bioeq':
       return `Bioequivalence of ${table.name}`;
+    case 'validation':
+      return `Method validation of ${table.name}`;
+    case 'gagerr':
+      return `Gage R&R of ${table.name}`;
     case 'interim':
       return 'Interim looks';
     case 'pilotn':
@@ -1315,6 +1331,8 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Groups that were not randomised (propensity score)', type: 'propensity' },
       { label: 'Stability and shelf life', type: 'shelflife' },
       { label: 'Bioequivalence (crossover or parallel)', type: 'bioeq' },
+      { label: 'Method validation: linearity, recovery and precision', type: 'validation' },
+      { label: 'Gage R&R: is the measuring good enough?', type: 'gagerr' },
       { label: 'Cox model with a covariate that changes (time-varying)', type: 'tvcox' },
       { label: 'Landmark survival analysis', type: 'landmark' },
       { label: 'Time-dependent ROC (a marker against survival)', type: 'tdroc' },

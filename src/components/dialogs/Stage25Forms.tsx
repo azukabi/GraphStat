@@ -24,6 +24,16 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'treatment', label: 'Formulation', def: 'Treatment' },
     { key: 'value', label: 'Measurement (AUC or Cmax)', def: 'Value' },
   ],
+  validation: [
+    { key: 'level', label: 'Nominal (known) amount', def: 'Nominal' },
+    { key: 'run', label: 'Run or day', def: 'Run', optional: true },
+    { key: 'measured', label: 'Measured', def: 'Measured' },
+  ],
+  gagerr: [
+    { key: 'part', label: 'Part or sample', def: 'Part' },
+    { key: 'operator', label: 'Operator or instrument', def: 'Operator', optional: true },
+    { key: 'measured', label: 'Measured', def: 'Measured' },
+  ],
   shelflife: [
     { key: 'batch', label: 'Batch', def: 'Batch', optional: true },
     { key: 'time', label: 'Time since release', def: 'Time' },

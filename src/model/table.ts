@@ -1444,6 +1444,28 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvValidation',
+    label: 'A method measured against known amounts',
+    description: 'Invented readings of five known amounts, measured three times on each of three days. Try Method validation: linearity, recovery and precision.',
+    build: () =>
+      makeMultivarTable('Method validation', [
+        { title: 'Nominal (ug/mL)', values: [10, 10, 10, 10, 10, 10, 10, 10, 10, 25, 25, 25, 25, 25, 25, 25, 25, 25, 50, 50, 50, 50, 50, 50, 50, 50, 50, 100, 100, 100, 100, 100, 100, 100, 100, 100, 200, 200, 200, 200, 200, 200, 200, 200, 200] },
+        { title: 'Run', values: ['Day 1', 'Day 1', 'Day 1', 'Day 2', 'Day 2', 'Day 2', 'Day 3', 'Day 3', 'Day 3', 'Day 1', 'Day 1', 'Day 1', 'Day 2', 'Day 2', 'Day 2', 'Day 3', 'Day 3', 'Day 3', 'Day 1', 'Day 1', 'Day 1', 'Day 2', 'Day 2', 'Day 2', 'Day 3', 'Day 3', 'Day 3', 'Day 1', 'Day 1', 'Day 1', 'Day 2', 'Day 2', 'Day 2', 'Day 3', 'Day 3', 'Day 3', 'Day 1', 'Day 1', 'Day 1', 'Day 2', 'Day 2', 'Day 2', 'Day 3', 'Day 3', 'Day 3'] },
+        { title: 'Measured', values: [10.334, 10.321, 10.256, 9.984, 10.007, 10.103, 10.132, 10.098, 10.305, 25.681, 25.231, 24.993, 25.63, 25.544, 25.569, 25.164, 24.682, 25.634, 49.371, 49.833, 49.625, 50.847, 50.169, 50.359, 49.791, 50.342, 48.695, 101.385, 98.109, 101.056, 100.595, 100.631, 99.502, 100.828, 98.677, 99.631, 201.92, 200.74, 201.294, 200.054, 192.408, 199.504, 194.27, 204.581, 198.846] },
+      ]),
+  },
+  {
+    id: 'mvGage',
+    label: 'Ten vials, three operators, three goes each',
+    description: 'Invented readings of ten vials measured three times by each of three operators. Try Gage R&R to see how much of the spread is the measuring.',
+    build: () =>
+      makeMultivarTable('Gage study', [
+        { title: 'Part', values: ['Vial 01', 'Vial 01', 'Vial 01', 'Vial 01', 'Vial 01', 'Vial 01', 'Vial 01', 'Vial 01', 'Vial 01', 'Vial 02', 'Vial 02', 'Vial 02', 'Vial 02', 'Vial 02', 'Vial 02', 'Vial 02', 'Vial 02', 'Vial 02', 'Vial 03', 'Vial 03', 'Vial 03', 'Vial 03', 'Vial 03', 'Vial 03', 'Vial 03', 'Vial 03', 'Vial 03', 'Vial 04', 'Vial 04', 'Vial 04', 'Vial 04', 'Vial 04', 'Vial 04', 'Vial 04', 'Vial 04', 'Vial 04', 'Vial 05', 'Vial 05', 'Vial 05', 'Vial 05', 'Vial 05', 'Vial 05', 'Vial 05', 'Vial 05', 'Vial 05', 'Vial 06', 'Vial 06', 'Vial 06', 'Vial 06', 'Vial 06', 'Vial 06', 'Vial 06', 'Vial 06', 'Vial 06', 'Vial 07', 'Vial 07', 'Vial 07', 'Vial 07', 'Vial 07', 'Vial 07', 'Vial 07', 'Vial 07', 'Vial 07', 'Vial 08', 'Vial 08', 'Vial 08', 'Vial 08', 'Vial 08', 'Vial 08', 'Vial 08', 'Vial 08', 'Vial 08', 'Vial 09', 'Vial 09', 'Vial 09', 'Vial 09', 'Vial 09', 'Vial 09', 'Vial 09', 'Vial 09', 'Vial 09', 'Vial 10', 'Vial 10', 'Vial 10', 'Vial 10', 'Vial 10', 'Vial 10', 'Vial 10', 'Vial 10', 'Vial 10'] },
+        { title: 'Operator', values: ['Anna', 'Anna', 'Anna', 'Ben', 'Ben', 'Ben', 'Cem', 'Cem', 'Cem', 'Anna', 'Anna', 'Anna', 'Ben', 'Ben', 'Ben', 'Cem', 'Cem', 'Cem', 'Anna', 'Anna', 'Anna', 'Ben', 'Ben', 'Ben', 'Cem', 'Cem', 'Cem', 'Anna', 'Anna', 'Anna', 'Ben', 'Ben', 'Ben', 'Cem', 'Cem', 'Cem', 'Anna', 'Anna', 'Anna', 'Ben', 'Ben', 'Ben', 'Cem', 'Cem', 'Cem', 'Anna', 'Anna', 'Anna', 'Ben', 'Ben', 'Ben', 'Cem', 'Cem', 'Cem', 'Anna', 'Anna', 'Anna', 'Ben', 'Ben', 'Ben', 'Cem', 'Cem', 'Cem', 'Anna', 'Anna', 'Anna', 'Ben', 'Ben', 'Ben', 'Cem', 'Cem', 'Cem', 'Anna', 'Anna', 'Anna', 'Ben', 'Ben', 'Ben', 'Cem', 'Cem', 'Cem', 'Anna', 'Anna', 'Anna', 'Ben', 'Ben', 'Ben', 'Cem', 'Cem', 'Cem'] },
+        { title: 'Measured', values: [25.176, 25.604, 26.149, 25.493, 25.584, 25.752, 25.068, 25.466, 25.565, 23.774, 23.923, 23.796, 23.241, 23.355, 23.419, 23.561, 23.564, 23.745, 25.002, 25.451, 25.693, 25.304, 25.468, 25.069, 25.181, 24.772, 25.402, 28.599, 28.798, 28.645, 28.15, 28.227, 27.893, 28.471, 28.235, 28.305, 26.724, 26.626, 26.983, 25.949, 26.449, 25.914, 26.383, 26.505, 26.18, 26.537, 26.5, 26.259, 26.32, 26.245, 26.202, 26.356, 25.938, 26.87, 23.28, 23.24, 23.085, 22.409, 22.831, 22.683, 22.652, 22.595, 22.658, 24.332, 24.51, 23.833, 24.355, 23.86, 23.959, 24.083, 23.75, 24.163, 26.673, 26.62, 26.766, 26.466, 26.557, 26.412, 26.358, 26.71, 26.64, 27.053, 27.105, 27.509, 27.035, 26.99, 27.47, 27.099, 27.039, 27.27] },
+      ]),
+  },
+  {
     id: 'mvStability',
     label: 'Three batches tested over three years',
     description: 'Invented stability readings of three batches at eight time points, drifting slowly down. Try Stability and shelf life with a limit of 95.',

@@ -308,6 +308,30 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('The interval, not the ratio on its own, is what decides: a ratio near 100% with a wide interval is not a pass.');
       break;
     }
+    case 'validation': {
+      const slope = n(values.slope);
+      const rec = n(values.recovery);
+      const cv = n(values.repeatCV);
+      const exp = n(values.expanded);
+      const lof = n(values.lackOfFit);
+      if (slope !== null) out.push(`The response rises by ${slope.toPrecision(4)} for each unit put in, with R² of ${(n(values.r2) ?? 0).toFixed(4)}.`);
+      if (lof !== null) out.push(lof < 0.05
+        ? `A straight line does not follow the data over this range (lack of fit P = ${lof.toPrecision(2)}): shorten the range or fit a curve.`
+        : 'There is no sign of a curve: a straight line follows the data over this range.');
+      if (rec !== null) out.push(`On average ${rec.toFixed(1)}% of what was put in comes back.`);
+      if (cv !== null && exp !== null) out.push(`A repeat moves by about ${cv.toFixed(1)}%, and a reported result carries an expanded uncertainty of ${exp.toFixed(1)}% (k = 2).`);
+      break;
+    }
+    case 'gagerr': {
+      const rr = n(values.rr);
+      const ndc = n(values.ndc);
+      if (rr !== null) out.push(`The measuring system accounts for ${rr.toFixed(1)}% of the spread seen in this study, which is ${values.verdict}.`);
+      if (ndc !== null) out.push(ndc >= 5
+        ? `It can tell ${ndc} distinct groups of parts apart, which is enough to rank them.`
+        : `It can tell only ${ndc} distinct group${ndc === 1 ? '' : 's'} of parts apart, so most of what you see is the measuring, not the parts.`);
+      out.push('Repeatability is the same operator measuring again; reproducibility is the difference between operators.');
+      break;
+    }
     case 'shelflife': {
       const life = n(values.shelfLife);
       const batches = (values.batches as { name: string; life: number | null }[] | undefined) ?? [];
