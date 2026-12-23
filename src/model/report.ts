@@ -123,6 +123,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'survey':
       s.push("Internal consistency of the item set was summarised by Cronbach's alpha and by McDonald's omega from a single-factor model fitted to the covariance matrix. For each item the corrected item-rest correlation, the alpha of the remaining items, the factor loading and the difference in mean score between the top and bottom 27% of respondents are reported, together with the percentage giving each response.");
       break;
+    case 'diagnostic':
+      s.push(`Test performance was summarised as sensitivity and specificity with exact (Clopper-Pearson) ${pct(p.ciLevel)} confidence intervals, together with positive and negative likelihood ratios, the diagnostic odds ratio, and predictive values at the prevalence of the sample and at a stated prevalence. Two tests measured on the same patients were compared with an exact McNemar test, separately among those with and without the condition.`);
+      break;
     case 'penalized': {
       const a = typeof p.alpha === 'number' ? p.alpha : 1;
       const kind = a >= 0.999 ? 'Lasso (L1)' : a <= 0.001 ? 'Ridge (L2)' : `Elastic net (alpha = ${a})`;

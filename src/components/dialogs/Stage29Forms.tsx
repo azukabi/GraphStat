@@ -9,6 +9,46 @@ import { RoleColumns } from './Stage25Forms';
 const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d);
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
+function DiagnosticForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        One row for each patient: what the test said, and what they really had. A test can look excellent here
+        and still mislead in a clinic where the disease is rare, so set the prevalence you care about.
+      </p>
+      <RoleColumns type="diagnostic" {...p} />
+      <div className="side-head">Settings</div>
+      <Field label="Prevalence to report at (%)">
+        <NumberInput
+          className="dx-prev"
+          value={num(params.prevalence, NaN)}
+          onChange={(v) => set({ prevalence: v === null || !Number.isFinite(v) ? undefined : Math.max(0.01, Math.min(99.99, v)) })}
+          min={0.01}
+          max={99.99}
+          step={1}
+        />
+      </Field>
+      <p className="muted">Leave it blank to use the prevalence of this sample.</p>
+      <Field label="Precision wanted in a future study (±%)">
+        <NumberInput className="dx-precision" value={num(params.precision, 5)} onChange={(v) => set({ precision: Math.max(0.5, Math.min(25, v ?? 5)) })} min={0.5} max={25} step={0.5} />
+      </Field>
+      <Field label="Confidence level">
+        <Select
+          className="dx-level"
+          value={String(num(params.ciLevel, 0.95))}
+          onChange={(v) => set({ ciLevel: Number(v) })}
+          options={[
+            ['0.9', '90%'],
+            ['0.95', '95%'],
+            ['0.99', '99%'],
+          ]}
+        />
+      </Field>
+    </>
+  );
+}
+
 function BioeqForm(p: Stage11Props) {
   const { params, set } = p;
   const design = str(params.design, 'crossover');
@@ -283,6 +323,7 @@ function ForecastForm(p: Stage11Props) {
 }
 
 export const STAGE29_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
+  diagnostic: DiagnosticForm,
   bioeq: BioeqForm,
   validation: ValidationForm,
   gagerr: GageForm,

@@ -316,6 +316,22 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (values.weakest) out.push(`${values.weakest} agrees least with the rest; see its item-rest correlation and what alpha would be without it.`);
       break;
     }
+    case 'diagnostic': {
+      const se = n(values.sensitivity);
+      const sp = n(values.specificity);
+      if (se !== null && sp !== null) out.push(`The test finds ${(se * 100).toFixed(1)}% of the people who have the disease and clears ${(sp * 100).toFixed(1)}% of those who do not.`);
+      const ppv = n(values.ppv);
+      const prev = n(values.prevalence);
+      if (ppv !== null && prev !== null) out.push(`${(prev * 100).toFixed(1)}% of these patients had the disease, so a positive result here meant disease ${(ppv * 100).toFixed(1)}% of the time.`);
+      const at = n(values.atPrevalence);
+      const ppvAt = n(values.ppvAt);
+      if (at !== null && ppvAt !== null && prev !== null && Math.abs(at - prev) > 0.001)
+        out.push(`Where the disease runs at ${(at * 100).toFixed(2)}%, the same test would be right about a positive result only ${(ppvAt * 100).toFixed(1)}% of the time.`);
+      const lr = n(values.lrPlus);
+      if (lr !== null) out.push(`A positive result is ${lr.toPrecision(3)} times as likely in someone with the disease as in someone without it${lr > 10 ? ', which is strong evidence' : lr > 5 ? ', which is useful' : ', which shifts the odds only a little'}.`);
+      if (n(values.sensitivity2) !== null) out.push('The last tab compares the two tests on the patients they disagree about, which is where the information is.');
+      break;
+    }
     case 'penalized': {
       const kept = n(values.kept);
       const offered = n(values.offered);

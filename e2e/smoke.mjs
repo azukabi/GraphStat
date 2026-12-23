@@ -3495,6 +3495,29 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.30: how good a diagnostic test is', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvDxTest"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.dx-prev').waitFor();
+  await win.locator('.dx-prev').fill('1');
+  await shot('498-diagnostic-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Sensitivity', { exact: false }).first().waitFor({ timeout: 120000 });
+  const sens = await win.locator('.res-table tr').filter({ hasText: /^Sensitivity/ }).first().locator('td, th').allTextContents();
+  const v = Number((sens[1] ?? '').trim());
+  if (!(v > 70 && v <= 100)) throw new Error(`the rapid test should find most cases: ${sens.join(' | ')}`);
+  await shot('499-diagnostic-results');
+  await win.locator('.tab', { hasText: 'As the disease gets rarer' }).click();
+  await win.locator('.spec-chart').waitFor();
+  await shot('500-predictive-values');
+  await win.locator('.tab', { hasText: 'The second test' }).click();
+  await win.locator('.res-table').getByText('Only the first test was right', { exact: false }).first().waitFor();
+  await shot('501-two-tests');
+  await win.locator('.tab', { hasText: 'Planning the next study' }).click();
+  await win.locator('.res-table').first().waitFor();
+  await shot('502-diagnostic-planning');
+});
 await step('0.30: choosing predictors with a penalty', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvWide"] .gallery-analyze').click();

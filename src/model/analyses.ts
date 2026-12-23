@@ -883,6 +883,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: {},
   },
   {
+    type: 'diagnostic', label: 'How good a diagnostic test is', group: 'Many variables',
+    description: 'One column for the true answer and one for the test. Sensitivity and specificity with exact intervals, likelihood ratios, what a result means at any prevalence, how many patients the next study needs, and a second test compared on the same patients.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { ciLevel: 0.95, precision: 5 },
+  },
+  {
     type: 'penalized', label: 'Choose predictors with a penalty (lasso, ridge, elastic net)', group: 'Many variables',
     description: 'With many columns and few rows, ordinary regression fits the noise. A penalty holds the coefficients back, and the lasso holds the useless ones at zero, so the fit also says which columns matter. The strength is chosen by cross-validation.',
     minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1091,6 +1097,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Bioequivalence of ${table.name}`;
     case 'survey':
       return `Questionnaire: ${table.name}`;
+    case 'diagnostic':
+      return `Diagnostic test in ${table.name}`;
     case 'penalized':
       return `Chosen predictors in ${table.name}`;
     case 'modelcheck':
@@ -1387,6 +1395,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Groups that were not randomised (propensity score)', type: 'propensity' },
       { label: 'Stability and shelf life', type: 'shelflife' },
       { label: 'Bioequivalence (crossover or parallel)', type: 'bioeq' },
+      { label: 'How good a diagnostic test is', type: 'diagnostic' },
       { label: 'Choose predictors with a penalty (lasso, ridge, elastic net)', type: 'penalized' },
       { label: 'Check a model on data it has not seen', type: 'modelcheck' },
       { label: 'Method validation: linearity, recovery and precision', type: 'validation' },

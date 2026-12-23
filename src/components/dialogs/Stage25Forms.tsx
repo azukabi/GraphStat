@@ -29,6 +29,11 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'run', label: 'Run or day', def: 'Run', optional: true },
     { key: 'measured', label: 'Measured', def: 'Measured' },
   ],
+  diagnostic: [
+    { key: 'truth', label: 'The true answer (gold standard)', def: 'Disease' },
+    { key: 'test', label: 'The test being judged', def: 'Test' },
+    { key: 'test2', label: 'A second test on the same patients', def: 'Second test', optional: true },
+  ],
   gagerr: [
     { key: 'part', label: 'Part or sample', def: 'Part' },
     { key: 'operator', label: 'Operator or instrument', def: 'Operator', optional: true },
