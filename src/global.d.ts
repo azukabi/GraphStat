@@ -9,6 +9,22 @@ declare global {
       shortcutsSet(map: Record<string, string>): Promise<{ cmd: string; label: string; builtIn: string; current: string }[]>;
       recentList(): Promise<{ path: string; name: string; folder: string; mtime: number }[]>;
       importPick(): Promise<{ name: string; path?: string; bytes: Uint8Array } | null>;
+      bigPick(): Promise<{ name: string; path: string; size: number; head: string[]; delimiter: string } | null>;
+      bigCount(path: string): Promise<number>;
+      bigRead(o: {
+        path: string;
+        delimiter: string;
+        header?: boolean;
+        maxRows?: number;
+        step?: number;
+        chance?: number;
+        skip?: number;
+        seed?: number;
+        test?: 'none' | 'contains' | 'equals' | 'notEmpty' | 'gt' | 'lt' | 'between';
+        column?: number;
+        value?: string;
+        value2?: string;
+      }): Promise<{ grid: string[][]; rowsRead: number; matched: number; kept: number; truncated: boolean }>;
       importPickFolder(): Promise<{ folder: string; files: { name: string; path: string; bytes: Uint8Array }[]; more: number } | null>;
       cliWrite(name: string, bytes: Uint8Array): Promise<string>;
       cliDone?(msg: string): void;

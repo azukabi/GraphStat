@@ -3495,6 +3495,46 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.29: a large text file read in chunks', async () => {
+  // A file of a quarter of a million rows, written here so nothing large is kept in the repository.
+  const big = path.join(os.tmpdir(), `gs-big-${process.pid}.csv`);
+  if (!fs.existsSync(big)) {
+    const lines = ['Reading,Site,Batch,Temperature'];
+    for (let i = 0; i < 250000; i += 1) {
+      const site = ['North', 'South', 'East'][i % 3];
+      lines.push(`${(i % 97) + (i % 7) / 10},${site},B${(i % 40) + 1},${20 + (i % 15)}`);
+      if (lines.length > 50000) {
+        fs.appendFileSync(big, `${lines.join('\n')}\n`);
+        lines.length = 0;
+      }
+    }
+    if (lines.length) fs.appendFileSync(big, `${lines.join('\n')}\n`);
+  }
+  await saveTo(big);
+  await sendCmd('file.bigFile');
+  await win.locator('.bigfile-dialog').waitFor();
+  await win.locator('.big-pick').click();
+  await win.locator('.big-name').waitFor();
+  await win.locator('.big-count').click();
+  await win.locator('.big-name', { hasText: '250,000 rows' }).waitFor({ timeout: 60000 });
+  await shot('489-large-file');
+  await win.locator('.big-take').selectOption('every');
+  await win.locator('.big-step').fill('25');
+  await win.locator('.big-col').selectOption({ label: 'Site' });
+  await win.locator('.big-test').selectOption('equals');
+  await win.locator('.big-value').fill('North');
+  await shot('490-large-file-filter');
+  await win.getByRole('button', { name: 'Bring the rows in' }).click();
+  await win.locator('.toast', { hasText: /rows read/ }).waitFor({ timeout: 60000 });
+  const note = await win.locator('.toast').first().innerText();
+  if (!note.includes('83,334 matched')) throw new Error(`the filter should match a third of the rows: ${note}`);
+  await win.locator('.modal').getByText('Temperature').first().waitFor({ timeout: 30000 });
+  await shot('491-large-file-import');
+  await win.locator('.modal').getByRole('button', { name: 'Import', exact: true }).click();
+  await win.locator('.grid-wrap').waitFor({ timeout: 60000 });
+  await shot('492-large-file-table');
+  fs.rmSync(big, { force: true });
+});
 await step('0.29: a draft write-up of the project', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-analyze').click();

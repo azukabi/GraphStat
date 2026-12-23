@@ -31,6 +31,7 @@ export type Dialog =
   | { kind: 'caption'; sheetId: Id }
   | { kind: 'annotations'; graphId?: Id }
   | { kind: 'writeup' }
+  | { kind: 'bigFile' }
   | { kind: 'startTemplate' }
   | { kind: 'workflow'; tableId?: Id }
   | { kind: 'analyze'; tableId?: Id; pick?: string }

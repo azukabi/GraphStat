@@ -2,7 +2,9 @@
 // onto another, in this project or a later one.
 import { useEffect, useMemo, useState } from 'react';
 import { Modal } from '../Modal';
-import { closeDialog, edit, showToast, useStore } from '../../model/store';
+import { P, Sel } from './controls';
+import { NumberInput } from '../Modal';
+import { closeDialog, edit, openDialog, showToast, useStore } from '../../model/store';
 import { addAnnotationTo, annotationSummary, deleteAnnotation, loadAnnotations, renameAnnotation, saveAnnotation, type SavedAnnotation } from '../../model/annotations';
 import { writeupBlocks, writeupMarkdown } from '../../model/writeup';
 import { graphTable } from '../../model/table';
@@ -177,6 +179,219 @@ export function WriteupDialog() {
           </label>
         </div>
         <textarea className="wu-text" readOnly value={text} rows={22} />
+      </div>
+    </Modal>
+  );
+}
+
+type BigFile = { name: string; path: string; size: number; head: string[]; delimiter: string };
+
+const DELIMS: { id: string; label: string }[] = [
+  { id: ',', label: 'Comma' },
+  { id: '\t', label: 'Tab' },
+  { id: ';', label: 'Semicolon' },
+  { id: '|', label: 'Bar (|)' },
+  { id: ' ', label: 'Space' },
+];
+
+function splitLine(line: string, d: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let q = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const c = line[i];
+    if (q) {
+      if (c === '"') {
+        if (line[i + 1] === '"') {
+          cur += '"';
+          i += 1;
+        } else q = false;
+      } else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === d) {
+      out.push(cur);
+      cur = '';
+    } else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+
+const mb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
+
+/** 0.29: a file too big to open whole. It is read in chunks, and only the rows asked for are kept. */
+export function BigFileDialog() {
+  const [file, setFile] = useState<BigFile | null>(null);
+  const [delimiter, setDelimiter] = useState(',');
+  const [header, setHeader] = useState(true);
+  const [take, setTake] = useState<'first' | 'every' | 'random' | 'all'>('first');
+  const [maxRows, setMaxRows] = useState(50000);
+  const [step, setStep] = useState(10);
+  const [chance, setChance] = useState(10);
+  const [test, setTest] = useState<'none' | 'contains' | 'equals' | 'notEmpty' | 'gt' | 'lt' | 'between'>('none');
+  const [column, setColumn] = useState(0);
+  const [value, setValue] = useState('');
+  const [value2, setValue2] = useState('');
+  const [rows, setRows] = useState<number | null>(null);
+  const [busy, setBusy] = useState('');
+
+  const pick = async () => {
+    const f = await window.gs.bigPick();
+    if (!f) return;
+    setFile(f);
+    setDelimiter(f.delimiter || ',');
+    setRows(null);
+  };
+
+  const names = useMemo(() => {
+    if (!file) return [];
+    const first = splitLine(file.head[0] ?? '', delimiter);
+    return header ? first.map((c, i) => c.trim() || `Column ${i + 1}`) : first.map((_c, i) => `Column ${i + 1}`);
+  }, [file, delimiter, header]);
+
+  const preview = useMemo(() => (file ? file.head.slice(0, 8).map((l) => splitLine(l, delimiter)) : []), [file, delimiter]);
+
+  const count = async () => {
+    if (!file) return;
+    setBusy('Counting the rows…');
+    const n = await window.gs.bigCount(file.path);
+    setRows(Math.max(0, n - (header ? 1 : 0)));
+    setBusy('');
+  };
+
+  const bring = async () => {
+    if (!file) return;
+    setBusy('Reading the rows you asked for…');
+    try {
+      const r = await window.gs.bigRead({
+        path: file.path,
+        delimiter,
+        header,
+        maxRows,
+        step: take === 'every' ? step : 1,
+        chance: take === 'random' ? chance / 100 : 1,
+        test,
+        column,
+        value,
+        value2,
+      });
+      closeDialog();
+      openDialog({ kind: 'import', file: { name: file.name, path: file.path, sheets: [{ name: 'Data', grid: r.grid }] } });
+      showToast(
+        `${r.kept.toLocaleString()} of ${r.rowsRead.toLocaleString()} rows read${test === 'none' ? '' : ` (${r.matched.toLocaleString()} matched the filter)`}${r.truncated ? `; stopped at the limit of ${maxRows.toLocaleString()}` : ''}.`,
+      );
+    } catch (err) {
+      setBusy('');
+      showToast((err as Error).message, 'error');
+    }
+  };
+
+  return (
+    <Modal title="Open a large text file" onOk={bring} okLabel="Bring the rows in" okDisabled={!file || !!busy} onCancel={closeDialog} width={760}>
+      <div className="form bigfile-dialog">
+        <p className="muted">
+          A file of millions of rows is read a line at a time, so it never has to fit in memory. Choose which rows you
+          want and only those are brought into a data table.
+        </p>
+        <div className="row">
+          <button className="btn big-pick" onClick={pick}>
+            Choose a file…
+          </button>
+          {file && (
+            <span className="muted big-name">
+              {file.name} — {mb(file.size)}
+              {rows !== null ? `, ${rows.toLocaleString()} rows` : ''}
+            </span>
+          )}
+          {file && (
+            <button className="btn small big-count" onClick={count} disabled={!!busy}>
+              Count the rows
+            </button>
+          )}
+        </div>
+        {file && (
+          <>
+            <div className="pg">
+              <P label="Columns are separated by:">
+                <Sel className="inp sm big-delim" value={delimiter} onChange={(v: string) => setDelimiter(v)} options={DELIMS.map((d) => ({ id: d.id, label: d.label }))} />
+              </P>
+              <P label="Rows to bring in at most:">
+                <NumberInput className="big-max" value={maxRows} min={100} max={500000} onChange={(v) => v !== null && setMaxRows(Math.round(v))} />
+              </P>
+            </div>
+            <label className="check-row">
+              <input type="checkbox" className="big-header" checked={header} onChange={(e) => setHeader(e.target.checked)} /> The first line holds the column names
+            </label>
+            <div className="pg">
+              <P label="Which rows:">
+                <Sel
+                  className="inp sm big-take"
+                  value={take}
+                  onChange={(v: string) => setTake(v as typeof take)}
+                  options={[
+                    { id: 'first', label: 'The first rows' },
+                    { id: 'every', label: 'Every Nth row, spread through the file' },
+                    { id: 'random', label: 'A random share of the rows' },
+                    { id: 'all', label: 'Everything that passes the filter' },
+                  ]}
+                />
+              </P>
+              {take === 'every' && (
+                <P label="Take one row in every:">
+                  <NumberInput className="big-step" value={step} min={2} max={10000} onChange={(v) => v !== null && setStep(Math.round(v))} />
+                </P>
+              )}
+              {take === 'random' && (
+                <P label="Share to keep (%):">
+                  <NumberInput className="big-chance" value={chance} min={1} max={100} onChange={(v) => v !== null && setChance(v)} />
+                </P>
+              )}
+            </div>
+            <div className="pg">
+              <P label="Keep rows where:">
+                <Sel className="inp sm big-col" value={String(column)} onChange={(v: string) => setColumn(Number(v))} options={names.map((n, i) => ({ id: String(i), label: n }))} />
+              </P>
+              <P label="">
+                <Sel
+                  className="inp sm big-test"
+                  value={test}
+                  onChange={(v: string) => setTest(v as typeof test)}
+                  options={[
+                    { id: 'none', label: 'No filter: every row' },
+                    { id: 'contains', label: 'contains' },
+                    { id: 'equals', label: 'is exactly' },
+                    { id: 'notEmpty', label: 'is not blank' },
+                    { id: 'gt', label: 'is more than' },
+                    { id: 'lt', label: 'is less than' },
+                    { id: 'between', label: 'is between' },
+                  ]}
+                />
+              </P>
+              {test !== 'none' && test !== 'notEmpty' && (
+                <P label="">
+                  <input className="inp sm big-value" value={value} onChange={(e) => setValue(e.target.value)} />
+                </P>
+              )}
+              {test === 'between' && (
+                <P label="and">
+                  <input className="inp sm big-value2" value={value2} onChange={(e) => setValue2(e.target.value)} />
+                </P>
+              )}
+            </div>
+            <table className="big-preview">
+              <tbody>
+                {preview.map((r, i) => (
+                  <tr key={i} className={i === 0 && header ? 'sec' : ''}>
+                    {r.slice(0, 12).map((c, j) => (
+                      <td key={j}>{c}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+        {busy && <p className="muted big-busy">{busy}</p>}
       </div>
     </Modal>
   );

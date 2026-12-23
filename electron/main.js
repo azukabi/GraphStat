@@ -213,6 +213,7 @@ async function buildMenu() {
         item('Export Report as PDF…', 'file.exportReportPdf'),
         item('Export Report as Word (DOCX)…', 'file.exportReportWord'),
         item('Draft Write-up…', 'file.writeup'),
+        item('Open a Large Text File…', 'file.bigFile'),
         item('Export Report as Web Page (HTML)…', 'file.exportReportHtml'),
         item('Export Graph…', 'file.export', 'CmdOrCtrl+E'),
         { type: 'separator' },
@@ -566,6 +567,158 @@ ipcMain.handle('import:pick-folder', async (e) => {
     files.push({ name: n, path: p, bytes: new Uint8Array(await fs.readFile(p)) });
   }
   return { folder: path.basename(folder), files, more: Math.max(0, names.length - 200) };
+});
+
+// ----- Large text files (0.29): read in chunks, so a file of millions of rows never lands in memory whole -----
+const readline = require('node:readline');
+const fsStream = require('node:fs');
+
+/** Splits one line of a delimited file, honouring quotes. */
+function splitLine(line, d) {
+  const out = [];
+  let cur = '';
+  let q = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const c = line[i];
+    if (q) {
+      if (c === '"') {
+        if (line[i + 1] === '"') {
+          cur += '"';
+          i += 1;
+        } else q = false;
+      } else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === d) {
+      out.push(cur);
+      cur = '';
+    } else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+
+function guessDelimiter(lines) {
+  const counts = { ',': 0, '\t': 0, ';': 0, '|': 0 };
+  for (const d of Object.keys(counts)) {
+    const widths = new Map();
+    lines.forEach((l) => {
+      const w = splitLine(l, d).length;
+      if (w > 1) widths.set(w, (widths.get(w) ?? 0) + 1);
+    });
+    counts[d] = Math.max(0, ...widths.values());
+  }
+  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+}
+
+/** Reads a file line by line and hands each line to `onLine`; stops when it returns false. */
+async function eachLine(file, onLine) {
+  const rl = readline.createInterface({ input: fsStream.createReadStream(file, { encoding: 'utf8' }), crlfDelay: Infinity });
+  let i = 0;
+  for await (const line of rl) {
+    if (onLine(line, i) === false) break;
+    i += 1;
+  }
+  rl.close();
+}
+
+const BIG_EXT = ['csv', 'tsv', 'txt', 'tab', 'dat'];
+
+ipcMain.handle('big:pick', async (e) => {
+  const win = BrowserWindow.fromWebContents(e.sender);
+  const r = await dialog.showOpenDialog(win, {
+    title: 'Open a large text file',
+    filters: [{ name: 'Text and CSV files', extensions: BIG_EXT }, { name: 'All files', extensions: ['*'] }],
+    properties: ['openFile'],
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const file = r.filePaths[0];
+  const st = await fs.stat(file);
+  const head = [];
+  await eachLine(file, (line, i) => {
+    head.push(line);
+    return i < 40;
+  });
+  const delimiter = guessDelimiter(head.slice(0, 20).filter(Boolean));
+  return { name: path.basename(file), path: file, size: st.size, head, delimiter };
+});
+
+/** Counts the rows of a file without keeping any of it. */
+ipcMain.handle('big:count', async (_e, file) => {
+  let n = 0;
+  await eachLine(file, () => {
+    n += 1;
+  });
+  return n;
+});
+
+/**
+ * Reads the rows that are wanted: the first ones, every Nth, a random one in K, or the rows whose
+ * chosen column passes a test. Only the kept rows are ever held, so the file's size does not matter.
+ */
+ipcMain.handle('big:read', async (_e, o) => {
+  const d = o.delimiter === '\\t' ? '\t' : o.delimiter || ',';
+  const header = o.header !== false;
+  const max = Math.max(1, Math.min(o.maxRows ?? 100000, 500000));
+  const step = Math.max(1, Math.round(o.step ?? 1));
+  const chance = Math.max(0, Math.min(1, o.chance ?? 1));
+  const skip = Math.max(0, Math.round(o.skip ?? 0));
+  const test = o.test ?? 'none';
+  const col = Math.max(0, Math.round(o.column ?? 0));
+  const v1 = o.value ?? '';
+  const num1 = Number(v1);
+  const num2 = Number(o.value2 ?? '');
+  let head = null;
+  const rows = [];
+  let seen = 0;
+  let kept = 0;
+  let matched = 0;
+  // A plain repeatable generator, so the same sample comes back a second time.
+  let seed = (o.seed ?? 1) >>> 0 || 1;
+  const rnd = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const passes = (cells) => {
+    if (test === 'none') return true;
+    const cell = (cells[col] ?? '').trim();
+    const n = Number(cell);
+    switch (test) {
+      case 'contains':
+        return cell.toLowerCase().includes(String(v1).toLowerCase());
+      case 'equals':
+        return cell.toLowerCase() === String(v1).toLowerCase();
+      case 'notEmpty':
+        return cell !== '';
+      case 'gt':
+        return Number.isFinite(n) && n > num1;
+      case 'lt':
+        return Number.isFinite(n) && n < num1;
+      case 'between':
+        return Number.isFinite(n) && n >= Math.min(num1, num2) && n <= Math.max(num1, num2);
+      default:
+        return true;
+    }
+  };
+  await eachLine(o.path, (line, i) => {
+    if (line === '') return true;
+    const cells = splitLine(line, d);
+    if (header && i === 0) {
+      head = cells;
+      return true;
+    }
+    seen += 1;
+    if (!passes(cells)) return true;
+    matched += 1;
+    if (matched <= skip) return true;
+    if ((matched - skip - 1) % step !== 0) return true;
+    if (chance < 1 && rnd() > chance) return true;
+    rows.push(cells);
+    kept += 1;
+    return kept < max;
+  });
+  const width = Math.max(head ? head.length : 0, ...rows.map((r) => r.length), 1);
+  const pad = (r) => (r.length === width ? r : [...r, ...Array(width - r.length).fill('')]);
+  return { grid: [...(head ? [pad(head)] : []), ...rows.map(pad)], rowsRead: seen, matched, kept, truncated: kept >= max };
 });
 
 // ----- Linked data files (0.15): tables that re-import when their file changes -----

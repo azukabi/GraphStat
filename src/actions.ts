@@ -382,6 +382,7 @@ export function runCommand(cmd: string) {
   if (cmd === 'view.check') return openDialog({ kind: 'projectCheck' });
   if (cmd === 'file.startTemplate') return openDialog({ kind: 'startTemplate' });
   if (cmd === 'data.workflow') return openDialog({ kind: 'workflow', tableId: tableId ?? undefined });
+  if (cmd === 'file.bigFile') return openDialog({ kind: 'bigFile' });
   if (cmd === 'file.writeup') return openDialog({ kind: 'writeup' });
   if (cmd === 'graph.annotations') return openDialog({ kind: 'annotations', graphId: graphId ?? undefined });
   if (cmd === 'graph.caption') {
