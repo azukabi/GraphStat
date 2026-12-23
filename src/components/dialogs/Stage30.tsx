@@ -2,7 +2,11 @@
 import { useMemo, useState } from 'react';
 import { Modal } from '../Modal';
 import { Field } from '../Modal';
-import { closeDialog, edit, showToast, useStore } from '../../model/store';
+import { closeDialog, edit, setActive, showToast, useStore } from '../../model/store';
+import { gridPlacement, groupingColumns, sharedRange, tableForLevel, textLevels } from '../../model/smallMultiples';
+import { makeGraph } from '../../graph/defaults';
+import { uniqueName } from '../../actions';
+import { newId } from '../../model/ids';
 import { readImportFile } from '../../file/importData';
 import { tableFromGrid } from '../../file/importTables';
 import { compare, diffText, fits, replaceData, snapshot, type Diff } from '../../model/reanalyse';
@@ -164,6 +168,102 @@ export function ReanalyseDialog() {
             </div>
           </div>
         )}
+      </div>
+    </Modal>
+  );
+}
+
+// 0.30: one panel per level of a grouping column, laid out on a page.
+export function SmallMultiplesDialog() {
+  const project = useStore((s) => s.project);
+  const tables = useMemo(() => (Object.values(project.tables) as DataTable[]).filter((t) => groupingColumns(t).length > 0), [project.tables]);
+  const [tableId, setTableId] = useState(() => tables[0]?.id ?? '');
+  const table = project.tables[tableId] as DataTable | undefined;
+  const cols = useMemo(() => (table ? groupingColumns(table) : []), [table]);
+  const [colId, setColId] = useState('');
+  const col = cols.find((c) => c.id === colId) ?? cols[0];
+  const [perRow, setPerRow] = useState(2);
+  const [sameAxis, setSameAxis] = useState(true);
+
+  const make = () => {
+    if (!table || !col) return;
+    const levels = textLevels(table, col.id);
+    const built = levels.map((lv) => tableForLevel(table, col.id, lv, uniqueName(`${table.name} – ${lv}`)));
+    const range = sameAxis ? sharedRange(built) : null;
+    const graphs = built.map((t) => {
+      const g = makeGraph(t);
+      g.name = uniqueName(t.name);
+      g.title = t.name.split('–').pop()?.trim() || t.name;
+      g.showTitle = true;
+      if (range) g.y = { ...g.y, min: range.min, max: range.max };
+      return g;
+    });
+    const page = gridPlacement(built.length, perRow, 816, 1056);
+    // Draw each panel at the size of its box, so the page is filled rather than dotted with small graphs.
+    graphs.forEach((g, i) => {
+      const box = page[i];
+      g.plotHeight = Math.max(90, Math.round(box.h - 90));
+      const n = Math.max(1, g.dataSetIds.length);
+      g.columnWidth = Math.max(16, Math.round((box.w - 90) / n));
+      if (g.plotWidth) g.plotWidth = Math.max(80, Math.round(box.w - 90));
+    });
+    const lid = newId();
+    edit(`Small multiples by ${col.title}`, (p) => {
+      built.forEach((t, i) => {
+        p.tables[t.id] = t;
+        p.graphs[graphs[i].id] = graphs[i];
+        p.order.push(t.id, graphs[i].id);
+      });
+      p.layouts ??= {};
+      p.layouts[lid] = {
+        id: lid,
+        name: uniqueName(`${table.name} by ${col.title}`),
+        orientation: 'portrait',
+        autoLetters: true,
+        items: graphs.map((g, i) => ({ id: newId(), kind: 'graph' as const, graphId: g.id, ...page[i] })),
+      };
+      p.order.push(lid);
+    });
+    setActive(lid);
+    closeDialog();
+    showToast(`${levels.length} panels, one for each ${col.title.toLowerCase()}.`);
+  };
+
+  return (
+    <Modal title="Small Multiples" width={520} onCancel={closeDialog} okLabel="Make the Panels" okDisabled={!table || !col} onOk={make}>
+      <div className="small-mult">
+        <p className="hint">One panel for each level of a column, all on one page, drawn the same way so they can be read against each other.</p>
+        <Field label="Data">
+          <select className="inp sm sm-table" value={tableId} onChange={(e) => setTableId(e.target.value)}>
+            {tables.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="One panel for each">
+          <select className="inp sm sm-col" value={col?.id ?? ''} onChange={(e) => setColId(e.target.value)}>
+            {cols.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title} ({c.levels} levels)
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Panels across the page">
+          <select className="inp sm sm-per-row" value={perRow} onChange={(e) => setPerRow(Number(e.target.value))}>
+            {[1, 2, 3, 4].map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <label className="check sm-same">
+          <input type="checkbox" checked={sameAxis} onChange={(e) => setSameAxis(e.target.checked)} /> The same Y axis on every panel
+        </label>
+        {tables.length === 0 && <p className="hint">No table here has a column with 2 to 12 repeated levels to split on.</p>}
       </div>
     </Modal>
   );

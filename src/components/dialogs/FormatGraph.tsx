@@ -575,6 +575,53 @@ function SettingsTab({ draft, setDraft, table }: { draft: Graph; setDraft: (g: G
               </P>
             </div>
           </Section>
+          <Section title="Inset panel">
+            <label className="check-row">
+              <input
+                type="checkbox"
+                className="inset-on"
+                checked={!!draft.inset?.show}
+                onChange={(e) =>
+                  set({ inset: { xMin: 0, xMax: 1, yMin: 0, yMax: 1, x: 55, y: 8, w: 38, h: 34, frame: true, mark: true, ...draft.inset, show: e.target.checked } })
+                }
+              />{' '}
+              Show part of the plot again, larger, in a panel
+            </label>
+            {draft.inset?.show && (
+              <div className="pg">
+                <P label="X from:">
+                  <NumberInput className="inset-x1" value={draft.inset.xMin} onChange={(v) => v !== null && draft.inset && set({ inset: { ...draft.inset, xMin: v } })} />
+                </P>
+                <P label="X to:">
+                  <NumberInput className="inset-x2" value={draft.inset.xMax} onChange={(v) => v !== null && draft.inset && set({ inset: { ...draft.inset, xMax: v } })} />
+                </P>
+                <P label="Y from:">
+                  <NumberInput className="inset-y1" value={draft.inset.yMin} onChange={(v) => v !== null && draft.inset && set({ inset: { ...draft.inset, yMin: v } })} />
+                </P>
+                <P label="Y to:">
+                  <NumberInput className="inset-y2" value={draft.inset.yMax} onChange={(v) => v !== null && draft.inset && set({ inset: { ...draft.inset, yMax: v } })} />
+                </P>
+                <P label="Across the plot (%):">
+                  <NumberInput className="inset-left" value={draft.inset.x} min={0} max={95} onChange={(v) => v !== null && draft.inset && set({ inset: { ...draft.inset, x: v } })} />
+                </P>
+                <P label="Down the plot (%):">
+                  <NumberInput className="inset-top" value={draft.inset.y} min={0} max={95} onChange={(v) => v !== null && draft.inset && set({ inset: { ...draft.inset, y: v } })} />
+                </P>
+                <P label="Width (%):">
+                  <NumberInput className="inset-w" value={draft.inset.w} min={10} max={90} onChange={(v) => v !== null && draft.inset && set({ inset: { ...draft.inset, w: v } })} />
+                </P>
+                <P label="Height (%):">
+                  <NumberInput className="inset-h" value={draft.inset.h} min={10} max={90} onChange={(v) => v !== null && draft.inset && set({ inset: { ...draft.inset, h: v } })} />
+                </P>
+              </div>
+            )}
+            {draft.inset?.show && (
+              <label className="check-row">
+                <input type="checkbox" className="inset-mark" checked={draft.inset.mark !== false} onChange={(e) => draft.inset && set({ inset: { ...draft.inset, mark: e.target.checked } })} /> Mark the part it
+                shows with a dashed box
+              </label>
+            )}
+          </Section>
           <Section title="Curves">
             <div className="pg">
               <P label="Bands around a fitted curve:">

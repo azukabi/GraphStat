@@ -561,6 +561,37 @@ export function GraphSheet({ id }: { id: Id }) {
             ref={wrapRef}
             className={`graph-wrap${dropping ? ' drop-target' : ''}`}
             onMouseDown={(e) => {
+              // A significance bracket can be dragged where it reads best (0.30); the move is kept with the graph.
+              const br = (e.target as Element).closest('[data-br]') as SVGGElement | null;
+              if (br && !e.shiftKey && e.button === 0 && tool === 'select' && graph) {
+                e.preventDefault();
+                e.stopPropagation();
+                const key = br.getAttribute('data-br')!;
+                const was = graph.stars?.moved?.[key] ?? { dx: 0, dy: 0 };
+                const m = (br as SVGGraphicsElement).getScreenCTM();
+                const scale = m ? Math.hypot(m.a, m.b) || 1 : 1;
+                const sx = e.clientX;
+                const sy = e.clientY;
+                let dx = was.dx;
+                let dy = was.dy;
+                const move = (mv: MouseEvent) => {
+                  dx = was.dx + (mv.clientX - sx) / scale;
+                  dy = was.dy + (mv.clientY - sy) / scale;
+                  br.setAttribute('transform', `translate(${dx},${dy})`);
+                };
+                const up = () => {
+                  window.removeEventListener('mousemove', move);
+                  window.removeEventListener('mouseup', up);
+                  edit('Move bracket', (p) => {
+                    const g = p.graphs[graph.id];
+                    if (!g.stars) return;
+                    g.stars.moved = { ...(g.stars.moved ?? {}), [key]: { dx: Math.round(dx), dy: Math.round(dy) } };
+                  });
+                };
+                window.addEventListener('mousemove', move);
+                window.addEventListener('mouseup', up);
+                return;
+              }
               // Shift and drag draws a box around points, to find their rows, label them or leave them out.
               if (!e.shiftKey || e.button !== 0) return;
               const wrap = e.currentTarget.getBoundingClientRect();

@@ -136,6 +136,17 @@ export function PairwiseDialog({ graphId, tab: initial }: { graphId: Id; tab?: '
                     <Sel value={st.distance ?? 8} onChange={(v) => set({ distance: v })} options={[2, 4, 8, 12, 16, 24].map((v) => ({ id: v, label: `${v} px` }))} />
                   </P>
                 </div>
+                <p className="muted small">
+                  A bracket can be dragged on the graph with the Select tool, to clear a tall bar or a label.
+                  {Object.keys(st.moved ?? {}).length > 0 && (
+                    <>
+                      {' '}
+                      <button className="btn sm star-reset" onClick={() => set({ moved: {} })}>
+                        Put them all back
+                      </button>
+                    </>
+                  )}
+                </p>
               </Section>
               <Section title="Text">
                 <div className="pg">

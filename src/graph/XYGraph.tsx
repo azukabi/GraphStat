@@ -399,6 +399,54 @@ export function XYGraph({ graph, table, events, fits = [] }: { graph: Graph; tab
     }
   }
 
+  // An inset panel (0.30): the same points and curves again over a small range, drawn inside the plot.
+  let insetMarks: ReactNode = null;
+  const ins = g.inset;
+  if (ins?.show && ins.xMax > ins.xMin && ins.yMax > ins.yMin) {
+    const iw = Math.max(40, (ins.w / 100) * W);
+    const ih = Math.max(40, (ins.h / 100) * H);
+    const ix = (ins.x / 100) * W;
+    const iy = (ins.y / 100) * H;
+    const ipx = (v: number) => ((v - ins.xMin) / (ins.xMax - ins.xMin)) * iw;
+    const ipy = (v: number) => ih - ((v - ins.yMin) / (ins.yMax - ins.yMin)) * ih;
+    const inRange = (x: number, y: number) => x >= ins.xMin && x <= ins.xMax && y >= ins.yMin && y <= ins.yMax;
+    const body = sets.map((s, i) => {
+      const pts = s.pts.filter((p) => Number.isFinite(p.y) && inRange(p.x, p.y));
+      const line = showLineOf(s.f) ? [...pts].sort((a, b) => a.x - b.x) : [];
+      return (
+        <g key={`in${i}`} className="inset-set">
+          {line.length > 1 && <polyline points={line.map((p) => `${ipx(p.x).toFixed(2)},${ipy(p.y).toFixed(2)}`).join(' ')} fill="none" stroke={s.f.lineColor ?? s.f.color} strokeWidth={Math.max(1, s.f.lineWidth)} />}
+          {(s.f.showSymbols ?? true) && pts.map((p, k) => <circle key={k} cx={ipx(p.x)} cy={ipy(p.y)} r={Math.max(1.5, s.f.symbolSize / 3)} fill={s.f.symbolFill === 'hollow' ? '#fff' : s.f.color} stroke={s.f.color} strokeWidth={1} />)}
+        </g>
+      );
+    });
+    const insetCurves = curves.map((c, k) => {
+      const f = g.formats[c.dataSetId] ?? formatFor(k, g.colorScheme);
+      const pts: string[] = [];
+      c.x.forEach((x, i) => {
+        const y = c.y[i];
+        if (inRange(x, y)) pts.push(`${ipx(x).toFixed(2)},${ipy(y).toFixed(2)}`);
+      });
+      return pts.length > 1 ? <polyline key={`inf${k}`} className="inset-fit" points={pts.join(' ')} fill="none" stroke={f.lineColor ?? f.color} strokeWidth={Math.max(1.2, f.lineWidth)} /> : null;
+    });
+    // The dashed box marks the part shown, clamped to the plot so it never runs off the page.
+    const rl = Math.max(0, Math.min(px(ins.xMin), px(ins.xMax)));
+    const rr = Math.min(W, Math.max(px(ins.xMin), px(ins.xMax)));
+    const rt = Math.max(0, Math.min(py(ins.yMin), py(ins.yMax)));
+    const rb = Math.min(H, Math.max(py(ins.yMin), py(ins.yMax)));
+    const onPlot = rr > rl && rb > rt;
+    insetMarks = (
+      <g className="xy-inset">
+        {ins.mark !== false && onPlot && <rect className="inset-region" x={rl} y={rt} width={rr - rl} height={rb - rt} fill="none" stroke="#888" strokeWidth={1} strokeDasharray="4 3" />}
+        <g transform={`translate(${ix},${iy})`}>
+          <rect className="inset-frame" x={0} y={0} width={iw} height={ih} fill={g.plotBg ?? "#fff"} fillOpacity={1} stroke={ins.frame === false ? 'none' : (g.axisColor ?? '#333')} strokeWidth={g.axisWidth ?? 1} />
+          {body}
+          {insetCurves}
+        </g>
+      </g>
+    );
+  }
+
   const id = g.identityLine;
   let identity: ReactNode = null;
   if (id?.show) {
@@ -428,6 +476,7 @@ export function XYGraph({ graph, table, events, fits = [] }: { graph: Graph; tab
           {curveMarks}
           {marks}
         </g>
+        {insetMarks}
         {marginal && <Marginals sets={sets} W={W} H={H} X={X.s.domain() as [number, number]} Yd={Y.s.domain() as [number, number]} px={px} py={py} okX={okX} okY={okY} />}
         {Y2 && <RightYAxis g={g} axis={y2Axis} H={H} W={W} sc={Y2} fmt={fy2} mr={mrAxis} onAxis={ev ? () => ev.onAxis?.('y2') : undefined} />}
         {legendItems.length > 0 && <Legend g={g} items={legendItems} x={W + 22 + mrAxis} W={W} bottomY={H + mb} onItem={ev ? clickDs : undefined} />}

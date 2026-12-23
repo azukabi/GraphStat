@@ -285,6 +285,8 @@ export interface Graph {
   fitBands?: 'none' | 'confidence' | 'prediction' | 'both';
   /** XY graphs (0.29): shade the area between two data sets' lines. */
   fillBetween?: { a: Id; b: Id; color?: string; opacity?: number };
+  /** An inset panel on an XY graph (0.30): the same data over a small range, drawn in a corner. */
+  inset?: { show: boolean; xMin: number; xMax: number; yMin: number; yMax: number; x: number; y: number; w: number; h: number; frame?: boolean; mark?: boolean };
   /** XY graphs (0.27): a smoothed trend line through each data set, with a confidence band. */
   smooth?: { on: boolean; span: number; band: boolean; level: number };
   /** Where the legend goes: at the right of the plot (default) or centred below the graph (0.19). */
@@ -440,6 +442,8 @@ export interface StarOptions {
   decimals?: number | null;
   /** Effect size written after the stars or P value (0.22): Cohen's d, or the difference between means. */
   effect?: 'none' | 'd' | 'diff';
+  /** Brackets dragged by hand (0.30), by "dataSetA|dataSetB": px away from where they were placed. */
+  moved?: Record<string, { dx: number; dy: number }>;
 }
 
 /** One thing placed on a layout page, in px (96 per inch) from the page's top left. */

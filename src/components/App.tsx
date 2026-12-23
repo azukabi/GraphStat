@@ -4,7 +4,7 @@ import { DatesDialog } from './dialogs/Stage27';
 import { SheetsDialog } from './dialogs/Stage27b';
 import { ProjectCheckDialog } from './dialogs/Stage27c';
 import { AnnotationsDialog, BigFileDialog, WriteupDialog } from './dialogs/Stage29';
-import { ReanalyseDialog } from './dialogs/Stage30';
+import { ReanalyseDialog, SmallMultiplesDialog } from './dialogs/Stage30';
 import { CaptionDialog } from './dialogs/Stage28b';
 import { StartTemplateDialog } from './dialogs/Stage28c';
 import { WorkflowDialog } from './dialogs/Stage28d';
@@ -174,6 +174,8 @@ function DialogHost() {
       return <BigFileDialog />;
     case 'reanalyse':
       return <ReanalyseDialog />;
+    case 'smallMultiples':
+      return <SmallMultiplesDialog />;
     case 'startTemplate':
       return <StartTemplateDialog />;
     case 'workflow':

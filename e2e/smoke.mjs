@@ -3495,6 +3495,56 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.30: an inset panel on an XY graph', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="xyThree"] .gallery-open').click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Three compounds' }).last().click();
+  await win.locator('.graph-wrap svg').first().waitFor();
+  await tb('Format graph').click();
+  await win.getByRole('tab', { name: 'Size and layout' }).click();
+  await win.locator('.inset-on').check();
+  await win.locator('.inset-x1').fill('-8');
+  await win.locator('.inset-x2').fill('-6.5');
+  await win.locator('.inset-y1').fill('0');
+  await win.locator('.inset-y2').fill('60');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.xy-inset').waitFor();
+  await shot('517-inset-panel');
+});
+
+await step('0.30: a bracket dragged where it reads best', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 120000 });
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Wound closure' }).last().click();
+  await win.locator('.graph-page svg').first().waitFor();
+  await sendCmd('change.pairwise');
+  await win.locator('.modal').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  const br = win.locator('.graph-page .sig-bracket').first();
+  await br.waitFor({ timeout: 60000 });
+  const b = await br.boundingBox();
+  await win.mouse.move(b.x + b.width / 2, b.y + 4);
+  await win.mouse.down();
+  await win.mouse.move(b.x + b.width / 2 + 26, b.y - 22, { steps: 6 });
+  await win.mouse.up();
+  await win.locator('.sig-bracket[transform]').first().waitFor();
+  await shot('518-bracket-moved');
+});
+
+await step('0.30: small multiples, one panel per group', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvGrowth"] .gallery-open').click();
+  await sendCmd('graph.smallMultiples');
+  await win.locator('.small-mult').waitFor();
+  await shot('519-small-multiples-dialog');
+  await win.getByRole('button', { name: 'Make the Panels', exact: true }).click();
+  await win.locator('.layout-graph svg').first().waitFor({ timeout: 60000 });
+  await shot('520-small-multiples');
+});
+
 await step('0.30: running the project again on new data', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="twoGroups"] .gallery-analyze').click();

@@ -33,6 +33,7 @@ export type Dialog =
   | { kind: 'writeup' }
   | { kind: 'bigFile' }
   | { kind: 'reanalyse' }
+  | { kind: 'smallMultiples' }
   | { kind: 'startTemplate' }
   | { kind: 'workflow'; tableId?: Id }
   | { kind: 'analyze'; tableId?: Id; pick?: string }

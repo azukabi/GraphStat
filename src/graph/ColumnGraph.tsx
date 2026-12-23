@@ -210,7 +210,8 @@ export function ColumnGraph({ graph, table, events, brackets = [] }: { graph: Gr
     const px = Math.min(...vals.filter((v) => !Y.log || v > 0).map((v) => y(v)));
     return Number.isFinite(px) ? Math.max(0, Math.min(H, px)) : H;
   });
-  const placed: { x1: number; x2: number; yy: number; label: string }[] = [];
+  const placed: { x1: number; x2: number; yy: number; label: string; key: string; dx: number; dy: number }[] = [];
+  const movedAll = st?.moved ?? {};
   const indexOf = new Map(cols.map((c, i) => [c.id, i]));
   const sorted = brackets
     .map((b) => ({ ...b, i: indexOf.get(b.a), j: indexOf.get(b.b) }))
@@ -224,7 +225,9 @@ export function ColumnGraph({ graph, table, events, brackets = [] }: { graph: Gr
     let level = Infinity;
     for (let k = b.lo; k <= b.hi; k++) level = Math.min(level, tops[k]);
     const yy = level - dist - 4;
-    placed.push({ x1: b.lo * cw + cw / 2, x2: b.hi * cw + cw / 2, yy, label: b.label });
+    const key = `${b.a}|${b.b}`;
+    const mv = movedAll[key] ?? { dx: 0, dy: 0 };
+    placed.push({ x1: b.lo * cw + cw / 2, x2: b.hi * cw + cw / 2, yy, label: b.label, key, dx: mv.dx, dy: mv.dy });
     for (let k = b.lo; k <= b.hi; k++) tops[k] = yy - levelH + 4;
   }
   // ----- group letters (0.26): a, b, ab above each column, from brackets that start and end on one data set -----
@@ -451,7 +454,7 @@ export function ColumnGraph({ graph, table, events, brackets = [] }: { graph: Gr
     </text>
   ));
   const bracketMarks = placed.map((b, k) => (
-    <g key={`br${k}`} className="sig-bracket">
+    <g key={`br${k}`} className="sig-bracket" data-br={b.key} transform={b.dx || b.dy ? `translate(${b.dx},${b.dy})` : undefined}>
       <path
         d={style === 'line' ? `M${b.x1 + 4},${b.yy}H${b.x2 - 4}` : style === 'lineTicks' ? `M${b.x1 + 4},${b.yy + 3}V${b.yy - 3}M${b.x1 + 4},${b.yy}H${b.x2 - 4}M${b.x2 - 4},${b.yy + 3}V${b.yy - 3}` : `M${b.x1 + 4},${b.yy + 6}V${b.yy}H${b.x2 - 4}V${b.yy + 6}`}
         fill="none"

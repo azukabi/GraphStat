@@ -385,6 +385,7 @@ export function runCommand(cmd: string) {
   if (cmd === 'file.bigFile') return openDialog({ kind: 'bigFile' });
   if (cmd === 'file.writeup') return openDialog({ kind: 'writeup' });
   if (cmd === 'file.reanalyse') return openDialog({ kind: 'reanalyse' });
+  if (cmd === 'graph.smallMultiples') return openDialog({ kind: 'smallMultiples' });
   if (cmd === 'graph.annotations') return openDialog({ kind: 'annotations', graphId: graphId ?? undefined });
   if (cmd === 'graph.caption') {
     // The caption is written for the graph or figure page that is open.
