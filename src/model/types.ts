@@ -121,6 +121,8 @@ export type FillPattern = 'none' | 'hatch' | 'backHatch' | 'crossHatch' | 'horiz
 
 export interface PointFormat {
   color?: string;
+  /** A label drawn beside this one point (0.28: written by picking points on the graph). */
+  label?: string;
   symbolShape?: SymbolShape;
   symbolSize?: number;
 }

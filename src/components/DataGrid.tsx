@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { Draft } from 'immer';
 import type { DataTable, Id, Project } from '../model/types';
-import { edit, openDialog, showToast } from '../model/store';
+import { edit, openDialog, showToast, useStore } from '../model/store';
 import { formatDate, looksLikeDates, parseDate, type DateOrder } from '../model/dates';
 import { formatCell, isExcluded, makeDataSet, parseNumber, subTitles, tableSubCount, trimRowCount } from '../model/table';
 import { formatFor } from '../graph/defaults';
@@ -27,6 +27,9 @@ interface ColDef {
 
 export function DataGrid({ table }: { table: DataTable }) {
   const nSub = tableSubCount(table);
+  // Rows lit up after points were picked on a graph (0.28).
+  const picked = useStore((s) => s.picked);
+  const pickedRows = useMemo(() => new Set(picked && picked.tableId === table.id ? picked.rows : []), [picked, table.id]);
   const xy = table.kind === 'xy' || table.kind === 'survival';
   const xErr = xy && Array.isArray(table.xErr);
   const FIRST = xy ? (xErr ? 3 : 2) : 1; // grid column of the first data set
@@ -735,7 +738,7 @@ export function DataGrid({ table }: { table: DataTable }) {
           {rv.getVirtualItems().map((vr) => {
             const r = vr.index;
             return (
-              <div key={r} className={`grid-row ${r >= table.rowCount ? 'empty' : ''}`} style={{ top: headerH + vr.start, height: ROW_H, width: totalW }}>
+              <div key={r} className={`grid-row ${r >= table.rowCount ? 'empty' : ''}${pickedRows.has(r) ? ' picked' : ''}`} style={{ top: headerH + vr.start, height: ROW_H, width: totalW }}>
                 <div className="g-num" style={{ width: NUM_W }}>
                   {r + 1}
                 </div>

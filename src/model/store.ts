@@ -102,6 +102,8 @@ interface State {
   rulers: boolean;
   /** Colour-blind check: graphs drawn as seen with this colour vision (not saved). */
   cvd: 'none' | 'deutan' | 'protan' | 'tritan' | 'gray';
+  /** Rows lit up in a data table, after picking points on a graph (0.28; not saved). */
+  picked: { tableId: Id; rows: number[] } | null;
 }
 
 export function emptyProject(): Project {
@@ -124,7 +126,13 @@ export const useStore = create<State>(() => ({
   snap: typeof localStorage !== 'undefined' && localStorage.getItem('gs.snap') === '1',
   rulers: typeof localStorage !== 'undefined' && localStorage.getItem('gs.rulers') === '1',
   cvd: 'none',
+  picked: null,
 }));
+
+/** Light up these rows of a data table, or clear the lighting with null. */
+export function setPicked(picked: { tableId: Id; rows: number[] } | null) {
+  set({ picked });
+}
 
 export function setTool(tool: DrawTool) {
   set({ tool });

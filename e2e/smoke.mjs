@@ -3194,6 +3194,37 @@ await step('0.28: survival with a changing covariate, a landmark and a marker ov
   await win.locator('.res-table').getByText('Area under the curve at each time', { exact: false }).first().waitFor({ timeout: 120000 });
   await shot('448-time-dependent-roc');
 });
+await step('0.28: drawing a box around points on a graph finds their rows', async () => {
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'XY' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Dose-response, in triplicate').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Dose-response' }).first().click();
+  await win.locator('.graph-wrap svg').first().waitFor();
+  // Shift and drag a box around every drawn point.
+  const box = await win.locator('.graph-wrap').first().boundingBox();
+  await win.keyboard.down('Shift');
+  await win.mouse.move(box.x + 2, box.y + 2);
+  await win.mouse.down();
+  await win.mouse.move(box.x + box.width - 2, box.y + box.height - 2, { steps: 8 });
+  await win.mouse.up();
+  await win.keyboard.up('Shift');
+  await win.locator('.pick-menu').waitFor();
+  await shot('449-points-picked');
+  await win.locator('.pick-label').click();
+  await win.locator('.graph-wrap .point-label').first().waitFor();
+  const labelled = await win.locator('.graph-wrap .point-label').count();
+  if (labelled < 2) throw new Error(`the picked points should be labelled: ${labelled}`);
+  await shot('450-points-labelled');
+  // The same rows are lit up in the data table.
+  await win.locator('.nav-section').first().locator('.nav-item', { hasText: 'Dose-response' }).first().click();
+  await win.locator('.grid-wrap').waitFor();
+  const lit = await win.locator('.grid-row.picked').count();
+  if (!lit) throw new Error('the rows the points came from should be lit up in the table');
+  await shot('451-rows-lit-up');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

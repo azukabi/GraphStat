@@ -28,6 +28,8 @@ interface Pt {
   lo?: number;
   hi?: number;
   row?: number;
+  /** Which replicate column the point came from, where every replicate is drawn. */
+  sub?: number;
 }
 
 /** Points of one data set: every replicate, or the mean with an error range. */
@@ -58,16 +60,20 @@ export function xyPoints(graph: Graph, table: DataTable, dsId: string): Pt[] {
       continue;
     }
     const ys: number[] = [];
+    const subs: number[] = [];
     ds.sub.forEach((col, s) => {
       const v = col[r];
-      if (v !== null && v !== undefined && Number.isFinite(v) && !isExcluded(ds, s, r)) ys.push(v);
+      if (v !== null && v !== undefined && Number.isFinite(v) && !isExcluded(ds, s, r)) {
+        ys.push(v);
+        subs.push(s);
+      }
     });
     if (!ys.length) {
       out.push({ x, y: NaN, row: r });
       continue;
     }
     if (graph.xyPoints === 'each' || ys.length === 1) {
-      for (const y of ys) out.push({ x, y, row: r });
+      ys.forEach((y, k) => out.push({ x, y, row: r, sub: subs[k] }));
       continue;
     }
     const n = ys.length;
@@ -276,15 +282,16 @@ export function XYGraph({ graph, table, events, fits = [] }: { graph: Graph; tab
       const paint = symbolPaint(f);
       pts.forEach((p, k) => {
         const pf = pointFormat(g, s.id, p.row, f);
-        parts.push(<path key={`p${k}`} className="gs-point" d={symbolPath(pf.symbolShape, px(p.x), py(p.y), pf.symbolSize)} {...(pf === f ? paint : symbolPaint(pf))} onContextMenu={ev && p.row !== undefined ? ctxPt(s.id, p.row) : undefined} />);
+        parts.push(<path key={`p${k}`} className="gs-point" data-ds={s.id} data-row={p.row} data-sub={p.sub} d={symbolPath(pf.symbolShape, px(p.x), py(p.y), pf.symbolSize)} {...(pf === f ? paint : symbolPaint(pf))} onContextMenu={ev && p.row !== undefined ? ctxPt(s.id, p.row) : undefined} />);
       });
     }
     pts.forEach((p) => allPts.push({ x: px(p.x), y: py(p.y), r: f.symbolSize / 2 + 1 }));
-    if (f.labelPoints)
-      pts.forEach((p) => {
-        const t = p.row !== undefined ? table.rowTitles[p.row] : null;
-        if (t) labelReqs.push({ x: px(p.x), y: py(p.y), text: String(t), r: f.symbolSize / 2 + 1 });
-      });
+    pts.forEach((p) => {
+      // A label on every point of the set, or one written on a single point that was picked out.
+      const own = p.row !== undefined ? g.pointFormats?.[`${s.id}:${p.row}`]?.label : undefined;
+      const t = own ?? (f.labelPoints && p.row !== undefined ? table.rowTitles[p.row] : null);
+      if (t) labelReqs.push({ x: px(p.x), y: py(p.y), text: String(t), r: f.symbolSize / 2 + 1 });
+    });
     // A smoothed trend line (0.27): local linear regression through this set's points, with a band.
     if (g.smooth?.on && pts.length >= 4) {
       const sm = loess(pts.map((p) => p.x), pts.map((p) => p.y), g.smooth.span ?? 0.6, 60, g.smooth.level ?? 0.95).filter((q) => okX(q.x) && okY(q.y));
@@ -319,7 +326,7 @@ export function XYGraph({ graph, table, events, fits = [] }: { graph: Graph; tab
         {placeLabels(labelReqs, { width: W, height: H }, { points: allPts, max: 200 }).map((l, i) => (
           <g key={i}>
             {l.leader && <line x1={l.leader.x1} y1={l.leader.y1} x2={l.leader.x2} y2={l.leader.y2} stroke="#9aa4b2" strokeWidth={0.7} />}
-            <text x={l.x} y={l.y} fontSize={10} fill="#333" textAnchor={l.anchor}>
+            <text className="point-label" x={l.x} y={l.y} fontSize={10} fill="#333" textAnchor={l.anchor}>
               {l.text}
             </text>
           </g>

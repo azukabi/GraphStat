@@ -386,7 +386,15 @@ export function ColumnGraph({ graph, table, events, brackets = [] }: { graph: Gr
         let pf = r === undefined ? f : pointFormat(g, c.id, r, f);
         // Nested graphs: each subject gets its own symbol, so the subjects can be told apart.
         if ((type === 'nestedScatter' || type === 'nestedMeans') && c.subj && r !== undefined && pf === f) pf = { ...f, symbolShape: SUBJECT_SHAPES[c.subj[r] % SUBJECT_SHAPES.length] };
-        parts.push(<path key={`p${k}`} className="gs-point" d={symbolPath(pf.symbolShape, ptx + dx[k], py, pf.symbolSize)} {...(pf === f ? paint : symbolPaint(pf))} fillOpacity={0.9} onContextMenu={ev && r !== undefined ? ctxPt(c.id, r) : undefined} />);
+        parts.push(<path key={`p${k}`} className="gs-point" data-ds={c.id} data-row={r} d={symbolPath(pf.symbolShape, ptx + dx[k], py, pf.symbolSize)} {...(pf === f ? paint : symbolPaint(pf))} fillOpacity={0.9} onContextMenu={ev && r !== undefined ? ctxPt(c.id, r) : undefined} />);
+        // A label written on one point that was picked out on the graph (0.28).
+        const own = r === undefined ? undefined : g.pointFormats?.[`${c.id}:${r}`]?.label;
+        if (own)
+          parts.push(
+            <text key={`pl${k}`} className="point-label" x={ptx + dx[k] + pf.symbolSize * 0.8} y={py - pf.symbolSize * 0.6} fontSize={11} fill="#222" stroke="#fff" strokeWidth={3} paintOrder="stroke">
+              {own}
+            </text>,
+          );
       });
     }
     if (er && showErrOf(f)) parts.push(<ErrorBar key="err" k="err" x={bx} yc={yc} ylo={y(Math.max(er[0], Y.log ? d0 : -Infinity))} yhi={y(er[1])} f={f} />);

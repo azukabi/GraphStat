@@ -3,7 +3,7 @@ import { useMemo, useEffect, useRef, useState } from 'react';
 import { reimport } from '../file/links';
 import { graphTable } from '../model/table';
 import { SCHEMES, allSchemes, recentSchemeIds, userSchemes, type Scheme } from '../graph/schemes';
-import { edit, openDialog, selectDrawing, setActive, sheetKind, sheetName, useStore, showToast } from '../model/store';
+import { edit, openDialog, selectDrawing, setActive, setPicked, sheetKind, sheetName, useStore, showToast } from '../model/store';
 import type { DataTable, Graph, Id, Project, SheetKind } from '../model/types';
 import { formatResult } from '../model/format';
 import { summarizeBatch } from '../stats/batch';
@@ -18,6 +18,7 @@ import { Volcano, type VolcanoPoint } from '../graph/Volcano';
 import { ActualPredictedChart, BiplotChart, BlandAltmanChart, CorrMatrixChart, RocChart, ScreeChart, SpecChart, type SpecChartData } from '../graph/ResultCharts';
 import { graphCurves } from '../graph/fits';
 import { graphBrackets } from '../graph/stars';
+import { describePoints, excludePoints, labelPoints, pointsInBox, unlabelPoints, type PointRef } from '../graph/pointSelect';
 import { Y_FORMAT_LABELS } from '../model/table';
 import { DataGrid } from './DataGrid';
 import { addTableToGraph, exportResultsXlsx, graphResultTable, runCommand } from '../actions';
@@ -529,6 +530,10 @@ export function GraphSheet({ id }: { id: Id }) {
   const [graphSel, setGraphSel] = useState(false);
   const [labelEdit, setLabelEdit] = useState<LabelEditState | null>(null);
   const [dropping, setDropping] = useState(false);
+  // Drawing a box around points (0.28): the box while it is dragged, then what fell inside it.
+  const [band, setBand] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  const [pick, setPick] = useState<{ refs: PointRef[]; left: number; top: number } | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const rulers = useStore((s) => s.rulers);
   const tool = useStore((s) => s.tool);
   const project = useStore((s) => s.project);
@@ -541,7 +546,7 @@ export function GraphSheet({ id }: { id: Id }) {
         <h2>{graph.name}</h2>
         <span className="muted">from {table.name}</span>
         <span style={{ flex: 1 }} />
-        <span className="muted small">{table.kind === 'survival' ? 'Click a curve to select it' : table.kind !== 'column' ? 'Click a data set to select it' : 'Click a column to select it'}, double-click to format it. Click a title, axis label or legend to type over it.</span>
+        <span className="muted small">{table.kind === 'survival' ? 'Click a curve to select it' : table.kind !== 'column' ? 'Click a data set to select it' : 'Click a column to select it'}, double-click to format it. Click a title, axis label or legend to type over it. Hold Shift and drag a box around points to find their rows.</span>
       </div>
       <div className="graph-canvas" onClick={() => {
         setSelected(null);
@@ -553,7 +558,42 @@ export function GraphSheet({ id }: { id: Id }) {
       }}>
         <div className="graph-page">
           <div
+            ref={wrapRef}
             className={`graph-wrap${dropping ? ' drop-target' : ''}`}
+            onMouseDown={(e) => {
+              // Shift and drag draws a box around points, to find their rows, label them or leave them out.
+              if (!e.shiftKey || e.button !== 0) return;
+              const wrap = e.currentTarget.getBoundingClientRect();
+              e.preventDefault();
+              e.stopPropagation();
+              setPick(null);
+              const x0 = e.clientX - wrap.left;
+              const y0 = e.clientY - wrap.top;
+              setBand({ x0, y0, x1: x0, y1: y0 });
+              const move = (m: MouseEvent) => setBand({ x0, y0, x1: m.clientX - wrap.left, y1: m.clientY - wrap.top });
+              const up = (m: MouseEvent) => {
+                window.removeEventListener('mousemove', move);
+                window.removeEventListener('mouseup', up);
+                setBand(null);
+                const box = {
+                  left: Math.min(e.clientX, m.clientX),
+                  right: Math.max(e.clientX, m.clientX),
+                  top: Math.min(e.clientY, m.clientY),
+                  bottom: Math.max(e.clientY, m.clientY),
+                };
+                const el = wrapRef.current;
+                if (!el) return;
+                const refs = pointsInBox(el, box);
+                if (!refs.length) {
+                  showToast('No points in the box. Hold Shift and drag around the points you mean.');
+                  return;
+                }
+                setPicked({ tableId: table.id, rows: [...new Set(refs.map((r) => r.row))] });
+                setPick({ refs, left: box.right - wrap.left + 6, top: box.top - wrap.top });
+              };
+              window.addEventListener('mousemove', move);
+              window.addEventListener('mouseup', up);
+            }}
             onDragOver={(e) => {
               if (!e.dataTransfer.types.includes('application/x-gs-table')) return;
               e.preventDefault();
@@ -622,6 +662,58 @@ export function GraphSheet({ id }: { id: Id }) {
           {rulers && <Rulers graph={graph} />}
           {graphSel && tool === 'select' && <GraphResizer graph={graph} />}
           {labelEdit && <LabelEditor graphId={id} state={labelEdit} onClose={() => setLabelEdit(null)} />}
+          {band && (
+            <div
+              className="pick-band"
+              style={{ left: Math.min(band.x0, band.x1), top: Math.min(band.y0, band.y1), width: Math.abs(band.x1 - band.x0), height: Math.abs(band.y1 - band.y0) }}
+            />
+          )}
+          {pick && (
+            <div className="pick-menu" style={{ left: pick.left, top: pick.top }} onClick={(e) => e.stopPropagation()}>
+              <div className="pick-head">{describePoints(pick.refs, table.rowTitles)}</div>
+              <button
+                className="mi pick-show"
+                onClick={() => {
+                  setPicked({ tableId: table.id, rows: [...new Set(pick.refs.map((r) => r.row))] });
+                  setActive(table.id);
+                  setPick(null);
+                }}
+              >
+                Show these rows in the table
+              </button>
+              <button
+                className="mi pick-label"
+                onClick={() => {
+                  labelPoints(id, table.id, pick.refs);
+                  setPick(null);
+                }}
+              >
+                Label them on the graph
+              </button>
+              <button
+                className="mi pick-unlabel"
+                onClick={() => {
+                  unlabelPoints(id, pick.refs);
+                  setPick(null);
+                }}
+              >
+                Take the labels off
+              </button>
+              <button
+                className="mi pick-exclude"
+                onClick={() => {
+                  excludePoints(table.id, pick.refs);
+                  showToast('Excluded: the values stay in the table and are left out of the analyses and graphs.');
+                  setPick(null);
+                }}
+              >
+                Leave them out of the analyses
+              </button>
+              <button className="mi pick-cancel" onClick={() => (setPick(null), setPicked(null))}>
+                Cancel
+              </button>
+            </div>
+          )}
           </div>
         </div>
       </div>
