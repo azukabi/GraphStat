@@ -138,6 +138,7 @@ ANALYSES = {
     "forecast": "timeseries.run_forecast",
     "modelcheck": "modelcheck.run_modelcheck",
     "survey": "survey.run_survey",
+    "penalized": "penalized.run_penalized",
 }
 
 VERSION = "0.29.0"

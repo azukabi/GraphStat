@@ -95,6 +95,48 @@ function GageForm(p: Stage11Props) {
   );
 }
 
+function PenalizedForm(p: Stage11Props) {
+  const { params, set, names } = p;
+  const out = str(params.outcome, names[0] ?? '');
+  return (
+    <div className="form penalized-form">
+      <p className="muted">
+        Every predictor is put on the same footing, then a penalty pulls the coefficients towards zero. The lasso
+        pushes the ones that earn nothing all the way to zero, so what is left is the shortlist.
+      </p>
+      <VarPick label="Column to predict" value={out} names={names} onChange={(v) => set({ outcome: v, predictors: undefined })} />
+      <Field label="Penalty">
+        <Select
+          className="pen-alpha"
+          value={str(params.alpha, '1')}
+          onChange={(v) => set({ alpha: Number(v) })}
+          options={[
+            ['1', 'Lasso: drop the predictors that earn nothing'],
+            ['0.5', 'Elastic net: halfway, good when predictors move together'],
+            ['0.25', 'Elastic net, mostly ridge'],
+            ['0', 'Ridge: shrink them all, drop none'],
+          ]}
+        />
+      </Field>
+      <Field label="Strength chosen by">
+        <Select
+          className="pen-choose"
+          value={str(params.choose, 'oneSe')}
+          onChange={(v) => set({ choose: v })}
+          options={[
+            ['oneSe', 'The simplest fit within one standard error (fewer predictors)'],
+            ['min', 'The smallest cross-validated error (best fit)'],
+          ]}
+        />
+      </Field>
+      <Field label="Folds">
+        <NumberInput className="pen-folds" value={num(params.folds, 10)} onChange={(v) => set({ folds: Math.max(3, Math.round(v ?? 10)) })} min={3} max={20} step={1} />
+      </Field>
+      <Predictors {...p} exclude={[out]} />
+    </div>
+  );
+}
+
 function ModelCheckForm(p: Stage11Props) {
   const { params, set, names } = p;
   const out = str(params.outcome, names[0] ?? '');
@@ -244,6 +286,7 @@ export const STAGE29_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   bioeq: BioeqForm,
   validation: ValidationForm,
   gagerr: GageForm,
+  penalized: PenalizedForm,
   modelcheck: ModelCheckForm,
   acf: AcfForm,
   decompose: DecomposeForm,

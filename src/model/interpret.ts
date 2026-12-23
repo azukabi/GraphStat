@@ -316,6 +316,21 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (values.weakest) out.push(`${values.weakest} agrees least with the rest; see its item-rest correlation and what alpha would be without it.`);
       break;
     }
+    case 'penalized': {
+      const kept = n(values.kept);
+      const offered = n(values.offered);
+      const names = Array.isArray(values.keptNames) ? (values.keptNames as string[]) : [];
+      if (kept !== null && offered !== null)
+        out.push(
+          kept === 0
+            ? `The penalty held every one of the ${offered} predictors at zero: none of them earns its place.`
+            : `${kept} of the ${offered} predictors were kept${names.length ? `: ${names.slice(0, 8).join(', ')}${names.length > 8 ? ' and others' : ''}` : ''}.`,
+        );
+      const ex = n(values.explained);
+      if (ex !== null) out.push(`The fit explains ${(ex * 100).toFixed(1)}% of what there is to explain, at a penalty of ${(n(values.lambda) ?? 0).toPrecision(3)}.`);
+      out.push('The coefficients are pulled towards zero on purpose, so they are smaller than an ordinary fit would give; read them as a ranking rather than as unbiased effects.');
+      break;
+    }
     case 'modelcheck': {
       const auc = n(values.auc);
       const acc = n(values.accuracy);

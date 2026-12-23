@@ -123,6 +123,12 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'survey':
       s.push("Internal consistency of the item set was summarised by Cronbach's alpha and by McDonald's omega from a single-factor model fitted to the covariance matrix. For each item the corrected item-rest correlation, the alpha of the remaining items, the factor loading and the difference in mean score between the top and bottom 27% of respondents are reported, together with the percentage giving each response.");
       break;
+    case 'penalized': {
+      const a = typeof p.alpha === 'number' ? p.alpha : 1;
+      const kind = a >= 0.999 ? 'Lasso (L1)' : a <= 0.001 ? 'Ridge (L2)' : `Elastic net (alpha = ${a})`;
+      s.push(`${kind} penalised regression was fitted by coordinate descent on standardised predictors over a path of penalty strengths. The strength was chosen by ${typeof p.folds === 'number' ? p.folds : 10}-fold cross-validation, taking ${p.choose === 'min' ? 'the smallest cross-validated error' : 'the simplest fit whose error lay within one standard error of the smallest'}. Coefficients are reported on the scale of the original columns and are shrunk towards zero by the penalty.`);
+      break;
+    }
     case 'modelcheck':
       s.push(`Predictive performance was estimated by ${typeof p.folds === 'number' ? p.folds : 5}-fold cross-validation${typeof p.repeats === 'number' && p.repeats > 1 ? `, repeated ${p.repeats} times` : ''}: the model was refitted on each training split and used to predict the held-out rows. For a binary outcome, discrimination is reported as the area under the ROC curve with a confusion matrix at a cut-off of ${typeof p.cutoff === 'number' ? p.cutoff : 0.5}, and calibration by grouping the predicted probabilities and comparing them with the observed frequencies; for a measured outcome, held-out R squared, RMSE and MAE are reported.`);
       break;

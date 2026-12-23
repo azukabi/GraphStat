@@ -71,7 +71,7 @@ export type AnalysisType = 'descriptive' | 'ttest.unpaired' | 'ttest' | 'onesamp
   | 'interim' | 'pilotn' | 'ni' | 'nicurve' | 'shelflife'
   // 0.29
   | 'bioeq' | 'validation' | 'gagerr'
-  | 'acf' | 'decompose' | 'changepoint' | 'forecast' | 'modelcheck' | 'survey'
+  | 'acf' | 'decompose' | 'changepoint' | 'forecast' | 'modelcheck' | 'survey' | 'penalized'
   | 'blot' | 'protein' | 'viability' | 'kinetics' | 'timecourse' | 'particles' | 'emmeans'
   // 0.26
   | 'combo' | 'clonogenic' | 'scratch'

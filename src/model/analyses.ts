@@ -883,6 +883,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: {},
   },
   {
+    type: 'penalized', label: 'Choose predictors with a penalty (lasso, ridge, elastic net)', group: 'Many variables',
+    description: 'With many columns and few rows, ordinary regression fits the noise. A penalty holds the coefficients back, and the lasso holds the useless ones at zero, so the fit also says which columns matter. The strength is chosen by cross-validation.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { alpha: 1, folds: 10, choose: 'oneSe', seed: 1, steps: 40 },
+  },
+  {
     type: 'modelcheck', label: 'Check a model on data it has not seen', group: 'Many variables',
     description: 'Cross-validation: fit on most of the rows, predict the rest, and repeat until every row has been predicted by a model that never saw it. Accuracy, a confusion matrix, a ROC curve and whether the chances it gives are honest.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1085,6 +1091,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Bioequivalence of ${table.name}`;
     case 'survey':
       return `Questionnaire: ${table.name}`;
+    case 'penalized':
+      return `Chosen predictors in ${table.name}`;
     case 'modelcheck':
       return `Model check of ${table.name}`;
     case 'acf':
@@ -1379,6 +1387,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Groups that were not randomised (propensity score)', type: 'propensity' },
       { label: 'Stability and shelf life', type: 'shelflife' },
       { label: 'Bioequivalence (crossover or parallel)', type: 'bioeq' },
+      { label: 'Choose predictors with a penalty (lasso, ridge, elastic net)', type: 'penalized' },
       { label: 'Check a model on data it has not seen', type: 'modelcheck' },
       { label: 'Method validation: linearity, recovery and precision', type: 'validation' },
       { label: 'Gage R&R: is the measuring good enough?', type: 'gagerr' },

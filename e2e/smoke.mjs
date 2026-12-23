@@ -3495,6 +3495,28 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.30: choosing predictors with a penalty', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvWide"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.penalized-form').waitFor();
+  await shot('493-penalty-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Predictors kept', { exact: false }).first().waitFor({ timeout: 120000 });
+  const kept = await win.locator('.res-table tr').filter({ hasText: /^Predictors kept/ }).first().locator('td, th').allTextContents();
+  const n = Number((kept[1] ?? '').trim());
+  if (!(n >= 1 && n <= 8)) throw new Error(`the lasso should keep a few of the twelve: ${kept.join(' | ')}`);
+  await shot('494-penalty-chosen');
+  await win.locator('.tab', { hasText: 'Coefficients' }).click();
+  await win.locator('.res-table').getByText('Organic matter', { exact: false }).first().waitFor();
+  await shot('495-penalty-coefficients');
+  await win.locator('.tab', { hasText: 'The path' }).click();
+  await win.locator('.spec-chart').waitFor();
+  await shot('496-penalty-path');
+  await win.locator('.tab', { hasText: 'Choosing the strength' }).click();
+  await win.locator('.spec-chart').waitFor();
+  await shot('497-penalty-cross-validation');
+});
 await step('0.29: a large text file read in chunks', async () => {
   // A file of a quarter of a million rows, written here so nothing large is kept in the repository.
   const big = path.join(os.tmpdir(), `gs-big-${process.pid}.csv`);
