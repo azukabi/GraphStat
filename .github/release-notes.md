@@ -1,7 +1,8 @@
-## What's new in 0.28
+## What's new in 0.29
 
-- **Lab work**: pharmacokinetics (NCA), detection and quantitation limits, Levey-Jennings control charts, dissolution f2, and stability with the shelf life where the confidence bound meets the limit.
-- **Study design and observational data**: interim analysis boundaries, sample size from a pilot, non-inferiority for proportions and for curves, and propensity score matching or weighting with a balance table.
-- **Survival**: covariates that change over time, landmark analysis, and time-dependent ROC.
-- **Graphs and files**: contour and surface plots, stacked areas, a box drawn round points to find, label or exclude their rows, figure captions written from the graph, and plate reader files read one row per well.
-- **Workflow**: project templates, recording a whole workflow and running it again on new data, and a faster pass on very large tables.
+- **Study and method work**: bioequivalence of two formulations (crossover or parallel, 90% CI of the ratio of geometric means), method validation with linearity, recovery, precision and an uncertainty budget, and Gage R&R.
+- **Readings in order**: autocorrelation with a Ljung-Box test, trend and season pulled apart, change points found, and a short forecast with its interval.
+- **Checking a model**: cross-validation on rows the model never saw, a confusion matrix, a ROC curve, whether the chances it gives are honest, and predictions for rows with no answer yet.
+- **Questionnaires**: item-rest correlations, alpha without each question, loadings, discrimination, McDonald's omega, and a diverging chart of the scale.
+- **Graphs and writing up**: one legend for a whole figure page, a saved annotations library, shading between two data sets, and a draft write-up of the project as text or Word.
+- **Large files**: a text file of millions of rows read a line at a time, with a row filter or a sample.

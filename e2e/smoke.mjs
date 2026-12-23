@@ -3556,7 +3556,7 @@ await step('0.29: a draft write-up of the project', async () => {
 await step('0.29: one legend for a page, saved annotations and a shaded gap', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="xyThree"] .gallery-open').click();
-  await win.locator('.nav-section').nth(2).locator('.nav-item').first().click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Three compounds' }).last().click();
   await win.locator('.graph-wrap svg').first().waitFor();
   // Shade the gap between two of the curves.
   await tb('Format graph').click();
@@ -3589,9 +3589,7 @@ await step('0.29: one legend for a page, saved annotations and a shaded gap', as
   await sendCmd('insert.layout');
   await win.locator('.layout-page').waitFor();
   await win.locator('.layout-paper').selectOption('col2');
-  const addable = await win.locator('.layout-add option').allTextContents();
-  await win.locator('.layout-add').selectOption({ label: addable[1] });
-  if (addable[2]) await win.locator('.layout-add').selectOption({ label: addable[2] });
+  await win.locator('.layout-add').selectOption({ label: 'Three compounds' });
   await win.waitForFunction(() => document.querySelectorAll('.layout-item.graph').length >= 1, null, { timeout: 10000 });
   await win.locator('.layout-shared-legend input').check();
   await win.locator('.layout-shared .shared-legend').waitFor();
