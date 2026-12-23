@@ -145,7 +145,7 @@ ANALYSES = {
     "rates": "rates.run_rates",
 }
 
-VERSION = "0.29.0"
+VERSION = "0.30.0"
 
 
 def run(analysis_type, data, params):
