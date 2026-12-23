@@ -10,7 +10,7 @@ import { GRAPH_CATALOG, applyGraphType, familyOf, formatFor, tabOfType } from '.
 import { effectiveColumnType } from '../../graph/ColumnGraph';
 import { HEAT_MAPS } from '../../graph/heat';
 import { ColorPick, FillPatternSelect, P, PatternSelect, Section, Sel, ShapePick, ThickSelect } from './controls';
-import { BubbleChoice, ForestChoice, PlotChoice, SuperChoice } from './ChangeGraphType';
+import { BubbleChoice, ForestChoice, PlotChoice, SuperChoice, SurfaceChoice } from './ChangeGraphType';
 import { OF_PIE_DEFAULTS, PIE_DEFAULTS, sliceColor } from '../../graph/PartsGraph';
 
 export type FormatGraphTab = 'appearance' | 'sets' | 'settings' | 'annotations';
@@ -69,6 +69,7 @@ function Appearance({ draft, setDraft, table, dsId, setDsId }: { draft: Graph; s
   if (draft.type === 'bubble') return <BubbleChoice draft={draft} setDraft={setDraft} table={table} />;
   if (draft.type === 'forest') return <ForestChoice draft={draft} setDraft={setDraft} table={table} />;
   if (draft.type === 'superplot') return <SuperChoice draft={draft} setDraft={setDraft} table={table} />;
+  if (draft.type === 'contour' || draft.type === 'surface') return <SurfaceChoice draft={draft} setDraft={setDraft} table={table} />;
   if (family === 'parts') return <PartsAppearance draft={draft} setDraft={setDraft} table={table} />;
   if (family === 'survival') return <SurvivalAppearance draft={draft} setDraft={setDraft} table={table} dsId={dsId} setDsId={setDsId} />;
 

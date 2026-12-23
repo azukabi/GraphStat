@@ -101,6 +101,8 @@ export type ColumnGraphType =
   | 'superplot'
   // 0.27
   | 'dumbbell' | 'lollipop' | 'flow'
+  // 0.28
+  | 'contour' | 'surface' | 'stackedArea'
   // XY family
   | 'xy' | 'xyLine' | 'xyLineOnly' | 'xySpikes' | 'xyArea'
   // survival family
@@ -337,6 +339,20 @@ export interface Graph {
   /** SuperPlot (0.25): column indexes of the condition, experiment and value, and options. */
   superplot?: { condition: number; experiment: number; value: number; link: boolean; test: boolean };
   forest?: { label: number | null; est: number; lo: number; hi: number; log?: boolean; ref?: number };
+  /** Contour and surface plots (0.28): which columns hold the two positions and the value, and how the plot is drawn. */
+  surface?: {
+    x?: number;
+    y?: number;
+    value?: number;
+    map?: string;
+    levels?: number;
+    filled?: boolean;
+    labels?: boolean;
+    rotate?: number;
+    tilt?: number;
+    height?: number;
+    mesh?: boolean;
+  };
   /** 5 for graphs made by version 0.5 or later. */
   schema?: number;
 }

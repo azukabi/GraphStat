@@ -346,6 +346,7 @@ export const GRAPH_CATALOG: Record<GraphFamily, { label: string; tabs: GraphTab[
           { id: 'xyLineOnly', label: 'Connecting line only', rawOnly: false },
           { id: 'xySpikes', label: 'Spikes', rawOnly: false },
           { id: 'xyArea', label: 'Area fill', rawOnly: false },
+          { id: 'stackedArea', label: 'Stacked area (each data set piled on the one before)', rawOnly: false },
           { id: 'xyBand', label: 'Mean with a shaded 95% CI band', rawOnly: true },
           { id: 'xySpaghetti', label: 'Spaghetti: each replicate (subject) as a thin line, the mean in bold', rawOnly: true },
           { id: 'xyMarginal', label: 'Points with histograms along the X and Y axes', rawOnly: false },
@@ -464,12 +465,21 @@ export const SETS_TAB: GraphTab = { id: 'sets', label: 'Sets', plot: 'none', typ
 export const RADAR_TAB: GraphTab = { id: 'radar', label: 'Radar', plot: 'none', types: [{ id: 'radar', label: 'Radar chart (each row a shape, each column a spoke)', rawOnly: true }] };
 export const SUPER_TAB: GraphTab = { id: 'superplot', label: 'SuperPlot', plot: 'none', types: [{ id: 'superplot', label: 'SuperPlot (cells coloured by experiment, experiment means on top)', rawOnly: true }] };
 export const FLOW_TAB: GraphTab = { id: 'flow', label: 'Flow', plot: 'none', types: [{ id: 'flow', label: 'Flow between groups (a ribbon for every move from one column to the next)', rawOnly: true }] };
+export const SURFACE_TAB: GraphTab = {
+  id: 'surface',
+  label: 'Contour and surface',
+  plot: 'none',
+  types: [
+    { id: 'contour', label: 'Contour plot (two positions and a value, drawn as bands and lines)', rawOnly: true },
+    { id: 'surface', label: 'Surface plot (the same field, turned and tilted)', rawOnly: true },
+  ],
+};
 export const MATRIX_TAB: GraphTab = { id: 'matrix', label: 'Scatterplot matrix', plot: 'none', types: [{ id: 'scatterMatrix', label: 'Scatterplot matrix', rawOnly: true }] };
 
 /** The Change Graph Type tabs for a table. */
 export function catalogFor(table: DataTable): { label: string; tabs: GraphTab[] } {
   const cat = GRAPH_CATALOG[familyOf(table)];
-  return table.kind === 'multivar' ? { label: 'Multiple variables', tabs: [...cat.tabs, BUBBLE_TAB, MATRIX_TAB, PANELS_TAB, HEAT_TAB, FOREST_TAB, SETS_TAB, RADAR_TAB, SUPER_TAB, FLOW_TAB] } : cat;
+  return table.kind === 'multivar' ? { label: 'Multiple variables', tabs: [...cat.tabs, BUBBLE_TAB, MATRIX_TAB, PANELS_TAB, HEAT_TAB, FOREST_TAB, SETS_TAB, RADAR_TAB, SUPER_TAB, FLOW_TAB, SURFACE_TAB] } : cat;
 }
 
 export function tabOfType(family: GraphFamily, type: Graph['type']): GraphTab {
@@ -479,6 +489,7 @@ export function tabOfType(family: GraphFamily, type: Graph['type']): GraphTab {
   if (type === 'forest') return FOREST_TAB;
   if (type === 'superplot') return SUPER_TAB;
   if (type === 'flow') return FLOW_TAB;
+  if (type === 'contour' || type === 'surface') return SURFACE_TAB;
   if (type === 'venn' || type === 'upset') return SETS_TAB;
   if (type === 'radar') return family === 'grouped' ? RADAR_GROUPED_TAB : RADAR_TAB;
   if (type === 'heatmap' && family !== 'grouped' && family !== 'contingency') return HEAT_TAB;
@@ -498,6 +509,9 @@ export function typeLabel(type: Graph['type']): string {
   if (type === 'venn') return 'Venn diagram';
   if (type === 'upset') return 'UpSet plot';
   if (type === 'flow') return 'Flow between groups';
+  if (type === 'contour') return 'Contour plot';
+  if (type === 'surface') return 'Surface plot';
+  if (type === 'stackedArea') return 'Stacked area';
   if (type === 'radar') return 'Radar chart';
   for (const f of Object.values(GRAPH_CATALOG)) for (const t of f.tabs) for (const x of t.types) if (x.id === type) return x.label;
   return type;

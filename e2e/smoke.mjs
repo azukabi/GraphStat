@@ -3344,6 +3344,33 @@ await step('0.28: reading a plate reader file', async () => {
   if (!cellTexts.some((t) => t.trim() === 'A1')) throw new Error(`the first row should be well A1: ${cellTexts.join(' | ')}`);
   await shot('461-plate-rows');
 });
+await step('0.28: contour, surface and stacked area', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvSurface"] .gallery-open').click();
+  await win.locator('.nav-item', { hasText: 'Response surface' }).first().waitFor();
+  await win.locator('.nav-item', { hasText: 'Response surface' }).last().click();
+  await win.locator('.contour-graph').waitFor({ timeout: 60000 });
+  const bands = await win.locator('.contour-graph .contour-line').count();
+  if (bands < 3) throw new Error(`the contour plot should draw several lines: ${bands}`);
+  await shot('462-contour');
+  // The same field, turned and tilted.
+  await sendCmd('change.graphType');
+  await win.locator('.modal').getByText('Contour and surface').click();
+  await win.locator('.modal .cgt-icon[aria-label^="Surface plot"]').click();
+  await win.locator('.modal').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.surface-graph').waitFor({ timeout: 60000 });
+  const facets = await win.locator('.surface-graph .surface-facet').count();
+  if (facets < 20) throw new Error(`the surface should be made of facets: ${facets}`);
+  await shot('463-surface');
+  // A stacked area graph on an XY table.
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="xyShare"] .gallery-open').click();
+  await win.locator('.nav-item', { hasText: 'Monthly sales' }).last().click();
+  await win.locator('.stacked-area-graph').waitFor({ timeout: 60000 });
+  const areas = await win.locator('.stacked-area-graph .area-band').count();
+  if (areas !== 3) throw new Error(`three products, three bands: ${areas}`);
+  await shot('464-stacked-area');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

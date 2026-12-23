@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { forestSpec } from '../../graph/ForestGraph';
 import { superSpec } from '../../graph/SuperPlot';
+import { surfaceSpec } from '../../graph/SurfaceGraph';
 import { graphTable } from '../../model/table';
 import { Modal } from '../Modal';
 import { closeDialog, edit, showToast, useStore } from '../../model/store';
@@ -161,6 +162,80 @@ export function SuperChoice({ draft, setDraft, table }: { draft: Graph; setDraft
   );
 }
 
+export function SurfaceChoice({ draft, setDraft, table }: { draft: Graph; setDraft: (g: Graph) => void; table: DataTable }) {
+  const s = surfaceSpec(draft, table);
+  const set = (patch: Partial<NonNullable<Graph['surface']>>) => setDraft({ ...draft, surface: { ...draft.surface, ...patch } });
+  const pick = (label: string, cls: string, value: number, onChange: (v: number) => void) => (
+    <label className="bubble-pick">
+      {label}{' '}
+      <select className={`inp ${cls}`} value={value} onChange={(e) => onChange(Number(e.target.value))}>
+        {table.dataSets.map((d, i) => (
+          <option key={d.id} value={i}>
+            {d.title}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  return (
+    <div className="bubble-choice surface-choice">
+      {pick('Across:', 'surface-x', s.x, (v) => set({ x: v }))}
+      {pick('Up the page:', 'surface-y', s.y, (v) => set({ y: v }))}
+      {pick('Value:', 'surface-value', s.value, (v) => set({ value: v }))}
+      <label className="bubble-pick">
+        Colours{' '}
+        <select className="inp surface-map" value={s.map} onChange={(e) => set({ map: e.target.value })}>
+          {HEAT_MAPS.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {draft.type === 'contour' && (
+        <>
+          <label className="bubble-pick">
+            Lines about{' '}
+            <input
+              type="number"
+              className="inp small surface-levels"
+              min={2}
+              max={20}
+              value={s.levels}
+              onChange={(e) => set({ levels: Math.max(2, Math.min(20, Number(e.target.value) || 8)) })}
+            />
+          </label>
+          <label className="bubble-pick">
+            <input type="checkbox" className="surface-filled" checked={s.filled} onChange={(e) => set({ filled: e.target.checked })} /> Fill between the lines
+          </label>
+          <label className="bubble-pick">
+            <input type="checkbox" className="surface-labels" checked={s.labels} onChange={(e) => set({ labels: e.target.checked })} /> Write the value on the lines
+          </label>
+        </>
+      )}
+      {draft.type === 'surface' && (
+        <>
+          <label className="bubble-pick">
+            Turned{' '}
+            <input type="range" className="surface-rotate" min={-90} max={90} value={s.rotate} onChange={(e) => set({ rotate: Number(e.target.value) })} /> {s.rotate}°
+          </label>
+          <label className="bubble-pick">
+            Tilted{' '}
+            <input type="range" className="surface-tilt" min={10} max={85} value={s.tilt} onChange={(e) => set({ tilt: Number(e.target.value) })} /> {s.tilt}°
+          </label>
+          <label className="bubble-pick">
+            Height{' '}
+            <input type="range" className="surface-height" min={0.2} max={2.5} step={0.1} value={s.height} onChange={(e) => set({ height: Number(e.target.value) })} /> ×{s.height}
+          </label>
+          <label className="bubble-pick">
+            <input type="checkbox" className="surface-mesh" checked={s.mesh} onChange={(e) => set({ mesh: e.target.checked })} /> Draw the edges of the facets
+          </label>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function BubbleChoice({ draft, setDraft, table }: { draft: Graph; setDraft: (g: Graph) => void; table: DataTable }) {
   const b = bubbleSpec(draft, table);
   const set = (patch: Partial<NonNullable<Graph['bubble']>>) => setDraft({ ...draft, bubble: { ...b, ...patch } });
@@ -287,6 +362,7 @@ export function ChangeGraphTypeDialog({ graphId }: { graphId: Id }) {
           {draft.type === 'bubble' && <BubbleChoice draft={draft} setDraft={setDraft} table={table} />}
           {draft.type === 'forest' && <ForestChoice draft={draft} setDraft={setDraft} table={table} />}
           {draft.type === 'superplot' && <SuperChoice draft={draft} setDraft={setDraft} table={table} />}
+          {(draft.type === 'contour' || draft.type === 'surface') && <SurfaceChoice draft={draft} setDraft={setDraft} table={table} />}
           {tabOfType(family, draft.type).plot !== 'none' && (
             <div className="cgt-plot">
               <span className="bold">Plot:</span>

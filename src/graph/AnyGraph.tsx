@@ -17,6 +17,7 @@ import { RidgeGraph } from './RidgeGraph';
 import { RadarGraph, SlopeGraph } from './SlopeRadar';
 import { DumbbellGraph, LollipopGraph } from './DumbbellGraph';
 import { FlowGraph } from './FlowGraph';
+import { ContourGraph, StackedArea, SurfacePlot } from './SurfaceGraph';
 
 /** Draws a graph with the renderer that fits its table. */
 export function AnyGraph({ graph, table, events, brackets, fits }: { graph: Graph; table: DataTable; events?: GraphEvents; brackets?: Bracket[]; fits?: FitCurve[] }) {
@@ -26,6 +27,9 @@ export function AnyGraph({ graph, table, events, brackets, fits }: { graph: Grap
   if (graph.type === 'venn' && table.kind === 'multivar') return <VennGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'upset' && table.kind === 'multivar') return <UpSetGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'ridgeline' && (table.kind === 'column' || table.kind === 'multivar') && table.yFormat === 'raw') return <RidgeGraph graph={graph} table={table} events={events} />;
+  if (graph.type === 'contour' && table.kind === 'multivar') return <ContourGraph graph={graph} table={table} events={events} />;
+  if (graph.type === 'surface' && table.kind === 'multivar') return <SurfacePlot graph={graph} table={table} events={events} />;
+  if (graph.type === 'stackedArea' && table.kind === 'xy') return <StackedArea graph={graph} table={table} events={events} />;
   if (graph.type === 'flow' && table.kind === 'multivar') return <FlowGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'dumbbell' && (table.kind === 'column' || table.kind === 'multivar')) return <DumbbellGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'lollipop' && (table.kind === 'column' || table.kind === 'multivar')) return <LollipopGraph graph={graph} table={table} events={events} />;

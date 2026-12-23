@@ -368,6 +368,33 @@ export function GraphTypeIcon({ type }: { type: Graph['type'] }) {
           <line x1={8} x2={8} y1={2} y2={34} stroke="#1b1b3a" />
         </svg>
       );
+    case 'contour':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          <rect x={6} y={4} width={36} height={28} fill="#0057ff" fillOpacity={0.12} />
+          <ellipse cx={24} cy={18} rx={16} ry={12} fill="#0057ff" fillOpacity={0.18} />
+          <ellipse cx={24} cy={18} rx={10.5} ry={8} fill="#0057ff" fillOpacity={0.3} />
+          <ellipse cx={24} cy={18} rx={5} ry={4} fill="#ff1e56" fillOpacity={0.6} />
+          <rect x={6} y={4} width={36} height={28} fill="none" stroke="#1b1b3a" />
+        </svg>
+      );
+    case 'surface':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          <path d="M6,24 L18,16 L30,22 L42,12 L42,24 L30,32 L18,28 L6,30 Z" fill="#0057ff" fillOpacity={0.3} stroke="#1b1b3a" strokeWidth={0.8} />
+          <path d="M6,24 L18,16 L30,22 L42,12" fill="none" stroke="#ff1e56" strokeWidth={1.6} />
+          <path d="M18,16 L18,28 M30,22 L30,32" stroke="#1b1b3a" strokeWidth={0.6} />
+        </svg>
+      );
+    case 'stackedArea':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          <path d="M8,32 L8,26 L20,22 L32,24 L42,18 L42,32 Z" fill="#0057ff" fillOpacity={0.5} />
+          <path d="M8,26 L20,22 L32,24 L42,18 L42,10 L32,14 L20,10 L8,16 Z" fill="#ff1e56" fillOpacity={0.4} />
+          <line x1={8} x2={8} y1={4} y2={32} stroke="#1b1b3a" />
+          <line x1={8} x2={44} y1={32} y2={32} stroke="#1b1b3a" />
+        </svg>
+      );
     case 'flow':
       return (
         <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
