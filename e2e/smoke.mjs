@@ -3137,6 +3137,31 @@ await step('0.28: pharmacokinetics, detection limits, control charts and profile
   await shot('440-control-chart-flags');
   await runSample('mvRelease', 'Similarity factor', '441-profile-similarity');
 });
+await step('0.28: groups that were not randomised (propensity score)', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvProgramme"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.ps-method').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Pairs matched', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('442-propensity-matching');
+  // The balance tab must show that matching closed the gaps the two groups started with.
+  await win.locator('.res-tabs .tab', { hasText: 'Balance' }).first().click();
+  const badCells = await win.locator('.res-table tr', { hasText: 'Count' }).first().locator('td, th').allTextContents();
+  const counts = badCells.slice(1).map((c) => Number(c.trim())).filter((v) => Number.isFinite(v));
+  if (counts.length < 2 || !(counts[0] > counts[1])) throw new Error(`matching should leave fewer variables out of balance: ${badCells.join(' | ')}`);
+  await shot('443-propensity-balance');
+  await win.locator('.res-tabs .tab', { hasText: 'Effect' }).first().click();
+  await win.locator('.res-table').getByText('Difference', { exact: false }).first().waitFor();
+  await shot('444-propensity-effect');
+  // Weighting instead of matching: the same table, a different way to balance it.
+  await win.getByRole('button', { name: 'Parameters…' }).click();
+  await win.locator('.ps-method').selectOption('weight');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-tabs .tab', { hasText: 'Propensity score' }).first().click();
+  await win.locator('.res-table').getByText('Effective sample size', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('445-propensity-weighting');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

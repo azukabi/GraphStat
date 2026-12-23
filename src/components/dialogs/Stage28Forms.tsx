@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { Field, NumberInput } from '../Modal';
 import type { AnalysisType } from '../../model/types';
-import type { Stage11Props } from './Stage11Forms';
+import { Check, VarPick, type Stage11Props } from './Stage11Forms';
 import { Select } from './Stage24Forms';
 import { RoleColumns } from './Stage25Forms';
 
@@ -122,9 +122,94 @@ function F2Form(p: Stage11Props) {
   );
 }
 
+function PropensityForm(p: Stage11Props) {
+  const { params, set, names, levels } = p;
+  const treatment = str(params.treatment, names[0] ?? '');
+  const outcome = params.outcome === undefined ? (names.find((n) => n !== treatment) ?? '') : str(params.outcome, '');
+  const method = str(params.method, 'match');
+  const exclude = [treatment, outcome];
+  const all = names.filter((n) => !exclude.includes(n));
+  const chosen = (params.covariates as string[] | undefined) ?? all;
+  const tLevels = levels[treatment] ?? [];
+  return (
+    <>
+      <p className="muted">
+        The two groups were not randomised, so they differ in more than the treatment. The chance of being
+        treated is modelled from the background variables, and rows are then matched or weighted so that the
+        groups look alike in them.
+      </p>
+      <VarPick label="Group (treated or not)" value={treatment} names={names} onChange={(v) => set({ treatment: v, covariates: undefined, treatedLevel: undefined })} />
+      {tLevels.length === 2 && (
+        <Field label="Which value is the treated group">
+          <Select className="ps-treated" value={str(params.treatedLevel, tLevels[1])} onChange={(v) => set({ treatedLevel: v })} options={tLevels.map((l) => [l, l])} />
+        </Field>
+      )}
+      <Field label="Outcome (leave blank for balance only)">
+        <Select className="ps-outcome" value={outcome} onChange={(v) => set({ outcome: v, covariates: undefined })} options={[['', 'None'], ...names.map((n) => [n, n] as [string, string])]} />
+      </Field>
+      <div className="side-head">Background variables the groups should be alike in</div>
+      {all.map((n) => (
+        <div key={n} className="pred-row">
+          <Check checked={chosen.includes(n)} onChange={(v) => set({ covariates: all.filter((x) => (x === n ? v : chosen.includes(x))) })}>
+            {n}
+          </Check>
+        </div>
+      ))}
+      <div className="side-head">Settings</div>
+      <Field label="How to balance">
+        <Select
+          className="ps-method"
+          value={method}
+          onChange={(v) => set({ method: v })}
+          options={[
+            ['match', 'Match each treated row with a similar control'],
+            ['weight', 'Keep every row and weight it'],
+          ]}
+        />
+      </Field>
+      {method === 'match' ? (
+        <>
+          <Field label="Caliper (in SDs of the logit score)">
+            <NumberInput className="ps-caliper" value={num(params.caliper, 0.2)} onChange={(v) => set({ caliper: v })} />
+          </Field>
+          <Field label="Controls per treated row">
+            <NumberInput className="ps-ratio" value={num(params.ratio, 1)} onChange={(v) => set({ ratio: Math.max(1, Math.round(v ?? 1)) })} />
+          </Field>
+          <Check checked={params.replace === true} onChange={(v) => set({ replace: v })}>
+            A control may be used more than once
+          </Check>
+        </>
+      ) : (
+        <>
+          <Field label="Weights">
+            <Select
+              className="ps-estimand"
+              value={str(params.estimand, 'att')}
+              onChange={(v) => set({ estimand: v })}
+              options={[
+                ['att', 'Towards the treated group (what the treatment did for those who had it)'],
+                ['ate', 'Towards everyone in the table'],
+                ['overlap', 'Towards the rows where both groups are possible'],
+              ]}
+            />
+          </Field>
+          <Field label="Trim scores to this distance from 0 and 1">
+            <NumberInput className="ps-trim" value={num(params.trim, 0.01)} onChange={(v) => set({ trim: v })} />
+          </Field>
+        </>
+      )}
+      <p className="muted small">
+        A standardised difference under 0.1 is usually taken as balanced. Balance can only be achieved in the
+        variables you measured: anything you did not measure can still explain the difference.
+      </p>
+    </>
+  );
+}
+
 export const STAGE28_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   pk: PkForm,
   lod: LodForm,
   qc: QcForm,
   f2: F2Form,
+  propensity: PropensityForm,
 };

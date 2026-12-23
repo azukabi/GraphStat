@@ -120,6 +120,7 @@ ANALYSES = {
     "lod": "labwork.run_lod",
     "qc": "labwork.run_qc",
     "f2": "labwork.run_f2",
+    "propensity": "causal.run_propensity",
 }
 
 VERSION = "0.27.0"

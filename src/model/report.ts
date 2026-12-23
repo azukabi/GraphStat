@@ -117,6 +117,11 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'partialcorr':
       s.push(`${p.method === 'spearman' ? 'Spearman' : 'Pearson'} partial correlation was computed from the residuals of both variables on the control variables, with a t test and a Fisher z confidence interval.`);
       break;
+    case 'propensity':
+      s.push(
+        `The chance of being in the treated group was modelled by logistic regression on the background variables. Rows were then ${p.method === 'weight' ? `weighted by the propensity score (${p.estimand === 'ate' ? 'inverse probability of treatment, averaged over everyone' : p.estimand === 'overlap' ? 'overlap weights' : 'weights towards the treated group'})` : `matched one to one on the logit of the score by nearest neighbour, within a caliper of ${typeof p.caliper === 'number' ? p.caliper : 0.2} standard deviations${p.replace ? ', controls reusable' : ' and without replacement'}`}. Balance was judged by the standardised difference of each variable before and after, taking 0.1 as the limit, and the outcome was compared in the balanced sample with a robust standard error.`,
+      );
+      break;
     case 'mmrm':
       s.push(`Readings were analysed with a mixed model for repeated measures: a mean for every group and visit, with the readings of each subject correlated through ${p.covariance === 'cs' ? 'a compound symmetry' : p.covariance === 'ar1' ? 'a first-order autoregressive' : 'an unstructured'} covariance matrix fitted by restricted maximum likelihood. Subjects with missing visits contributed the visits they had and no value was imputed; groups were compared at each visit with t tests on the model means.`);
       break;

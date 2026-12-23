@@ -293,6 +293,27 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (r !== null && r0 !== null) out.push(`The correlation is ${r0.toFixed(3)} on its own and ${r.toFixed(3)} after taking out the control variables.${Math.abs(r) < Math.abs(r0) - 0.1 ? ' Part of the link between the two runs through the variables you controlled for.' : ''}`);
       break;
     }
+    case 'propensity': {
+      const bad0 = Number(values.badBefore ?? 0);
+      const bad1 = Number(values.badAfter ?? 0);
+      const matched = values.method === 'match';
+      out.push(
+        `The two groups started out different in ${bad0} of the background variable${bad0 === 1 ? '' : 's'} you gave. After ${matched ? 'matching' : 'weighting'}, ${bad1 === 0 ? 'none is still out of balance' : `${bad1} ${bad1 === 1 ? 'is' : 'are'} still out of balance`}.`,
+      );
+      if (matched && Number(values.unmatched ?? 0) > 0) {
+        out.push(`${values.unmatched} treated row${Number(values.unmatched) === 1 ? '' : 's'} had no comparable control and had to be dropped, so the answer is about the treated rows that could be matched.`);
+      }
+      const eff = values.effect as { diff?: number | null; lo?: number | null; hi?: number | null; p?: number | null } | undefined;
+      if (eff && typeof eff.diff === 'number') {
+        out.push(
+          `In the balanced sample the ${values.treated} group is ${Math.abs(eff.diff).toPrecision(3)} ${eff.diff >= 0 ? 'above' : 'below'} ${values.control}` +
+            (typeof eff.lo === 'number' && typeof eff.hi === 'number' ? ` (95% CI ${eff.lo.toPrecision(3)} to ${eff.hi.toPrecision(3)})` : '') +
+            `${typeof eff.p === 'number' ? `, P = ${eff.p < 0.0001 ? '< 0.0001' : eff.p.toPrecision(3)}` : ''}.`,
+        );
+      }
+      out.push('Balance can only be reached in the variables you measured. A difference that is really caused by something you did not record is still there afterwards, so this is not the same as a randomised trial.');
+      break;
+    }
     case 'mmrm': {
       const miss = Number(values.missing ?? 0);
       const comps = (values.comparisons as { group: string; time: string; diff: number | null; p: number | null }[] | undefined) ?? [];

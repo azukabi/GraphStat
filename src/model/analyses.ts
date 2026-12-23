@@ -637,6 +637,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { covariance: 'unstructured' },
   },
   {
+    type: 'propensity', label: 'Groups that were not randomised (propensity score)', group: 'Many variables',
+    description: 'Match or weight the rows so that two groups that were not randomised look alike in the background variables, with the balance before and after and the difference in the balanced sample.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { method: 'match', caliper: 0.2, ratio: 1, estimand: 'att', trim: 0.01 },
+  },
+  {
     type: 'bmd', label: 'Benchmark dose and no-effect dose', group: 'Many variables',
     description: 'The dose that shifts the response by a set amount, with its lower confidence limit, beside the highest dose you tested that does not differ from the control.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -965,6 +971,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Partial correlation of ${table.name}`;
     case 'modelcomp':
       return `Model comparison of ${table.name}`;
+    case 'propensity':
+      return `Matched groups of ${table.name}`;
     case 'mmrm':
       return `Repeated visits of ${table.name}`;
     case 'bmd':
@@ -1231,6 +1239,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Mixed-effects logistic or Poisson regression', type: 'glmm' },
       { label: 'Partial correlation', type: 'partialcorr' },
       { label: 'Repeated visits with missing readings (MMRM)', type: 'mmrm' },
+      { label: 'Groups that were not randomised (propensity score)', type: 'propensity' },
       { label: 'Benchmark dose and no-effect dose', type: 'bmd' },
       { label: 'Batch (plate or day) correction', type: 'batchfix' },
       { label: 'Decision tree you can read', type: 'tree' },
