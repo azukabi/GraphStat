@@ -3273,6 +3273,40 @@ await step('0.28: starting from a template', async () => {
   if (!sheets.some((t) => /Nonlinear|curve/i.test(t))) throw new Error(`the template should set up the curve fit: ${sheets.join(', ')}`);
   await shot('455-template-started');
 });
+await step('0.28: interim looks, sample size from a pilot, and margins', async () => {
+  // Interim boundaries: no data needed, so any table will do.
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Column' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Two groups: enzyme activity').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('Interim looks: when a study may stop');
+  await win.locator('.ia-spending').waitFor();
+  await win.locator('.ia-z').fill('1.1, 3.4');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Z boundary', { exact: false }).first().waitFor({ timeout: 120000 });
+  const verdict = await win.locator('.res-table tr', { hasText: 'Verdict' }).first().textContent();
+  if (!/look 2/i.test(verdict ?? '')) throw new Error(`the second look should cross its boundary: ${verdict}`);
+  await shot('456-interim-looks');
+
+  // Sample size from the same pilot data.
+  await win.locator('.nav-section').first().locator('.nav-item', { hasText: 'Enzyme activity' }).first().click();
+  await analyze('Sample size from a pilot');
+  await win.locator('.pn-power').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Per group, on the pilot as it stands', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('457-sample-size-from-pilot');
+
+  // Non-inferiority of two proportions, from the gallery sample.
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="ctNonInf"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.ni-margin').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Margin', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('458-non-inferiority');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

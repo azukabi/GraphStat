@@ -293,6 +293,30 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (r !== null && r0 !== null) out.push(`The correlation is ${r0.toFixed(3)} on its own and ${r.toFixed(3)} after taking out the control variables.${Math.abs(r) < Math.abs(r0) - 0.1 ? ' Part of the link between the two runs through the variables you controlled for.' : ''}`);
       break;
     }
+    case 'interim': {
+      const b = (values.boundaries as (number | null)[] | undefined) ?? [];
+      if (b.length) out.push(`With ${b.length} looks, the first needs Z of ${b[0]?.toFixed(2)} and the last ${b[b.length - 1]?.toFixed(2)}; a single test would need 1.96.`);
+      out.push(values.stopAt ? `Look ${values.stopAt} crosses its boundary, so the study may stop there.` : 'No look given crosses its boundary, so the study carries on.');
+      out.push('A study stopped early at the first crossing tends to overstate the effect, so the estimate from such a study should be read with that in mind.');
+      break;
+    }
+    case 'pilotn': {
+      const d = n(values.d);
+      if (d !== null) out.push(`The pilot gives a standardised effect of ${d.toFixed(2)}.`);
+      out.push(`Per group, the full study needs about ${values.n} on the pilot's own numbers, ${values.nSafe} once the uncertainty of the pilot's spread is allowed for, and ${values.nShrunk} if the real effect is four fifths of the pilot's.`);
+      out.push('A pilot is too small to pin down either the effect or the spread, so the larger numbers are the safer plan.');
+      break;
+    }
+    case 'ni':
+    case 'nicurve': {
+      const lo = n(values.lo);
+      const hi = n(values.hi);
+      const est = n(values.estimate ?? values.diff);
+      if (est !== null && lo !== null && hi !== null) out.push(`The estimate is ${est.toPrecision(3)} (${lo.toPrecision(3)} to ${hi.toPrecision(3)}), against a margin of ${values.margin}.`);
+      if (typeof values.verdict === 'string') out.push(values.verdict);
+      out.push('A margin decides what counts as close enough, so it has to be set before the study from what would be an acceptable loss.');
+      break;
+    }
     case 'tvcox': {
       const terms = (values.terms as string[] | undefined) ?? [];
       const hrs = (values.hr as (number | null)[] | undefined) ?? [];

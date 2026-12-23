@@ -775,6 +775,16 @@ export const CONTINGENCY_SAMPLES: { id: string; label: string; description: stri
       ]),
   },
   {
+    id: 'ctNonInf',
+    label: 'A new treatment against the usual one',
+    description: 'Invented results of two treatments, with roughly the same cure rate. Try Non-inferiority or equivalence (proportions).',
+    build: () =>
+      makeContingencyTable('New against usual', ['New treatment', 'Usual treatment'], [
+        { title: 'Cured', counts: [172, 168] },
+        { title: 'Not cured', counts: [28, 32] },
+      ]),
+  },
+  {
     id: 'ctPaired',
     label: 'Paired: the same 80 students before and after a course',
     description: 'Whether each student passed a skills check before the course (rows) and after it (columns). Try McNemar\'s test.',

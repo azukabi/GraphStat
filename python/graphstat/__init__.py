@@ -124,6 +124,10 @@ ANALYSES = {
     "tvcox": "survextra.run_tvcox",
     "landmark": "survextra.run_landmark",
     "tdroc": "survextra.run_tdroc",
+    "interim": "trials.run_interim",
+    "pilotn": "trials.run_pilot",
+    "ni": "trials.run_ni",
+    "nicurve": "trials.run_nicurve",
 }
 
 VERSION = "0.27.0"

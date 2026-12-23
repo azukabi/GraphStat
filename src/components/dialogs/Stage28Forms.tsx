@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { Field, NumberInput } from '../Modal';
 import type { AnalysisType } from '../../model/types';
-import { Check, VarPick, type Stage11Props } from './Stage11Forms';
+import { CI, Check, VarPick, type Stage11Props } from './Stage11Forms';
 import { Select } from './Stage24Forms';
 import { RoleColumns } from './Stage25Forms';
 
@@ -311,6 +311,145 @@ function TdRocForm(p: Stage11Props) {
   );
 }
 
+function numList(v: unknown): number[] {
+  return Array.isArray(v) ? (v as unknown[]).map(Number).filter((x) => Number.isFinite(x)) : [];
+}
+
+function InterimForm(p: Stage11Props) {
+  const { params, set } = p;
+  const info = numList(params.info);
+  const zs = numList(params.z);
+  return (
+    <>
+      <p className="muted">
+        Looking at the results more than once makes a false positive more likely, so each look needs a stricter
+        limit. These boundaries keep the chance over the whole study at the rate you choose.
+      </p>
+      <Field label="Number of looks (the last one is the end of the study)">
+        <NumberInput className="ia-looks" value={num(params.looks, 4)} onChange={(v) => set({ looks: Math.max(1, Math.round(v ?? 4)), info: undefined })} />
+      </Field>
+      <Field label="False-positive rate over the whole study">
+        <NumberInput className="ia-alpha" value={num(params.alpha, 0.05)} onChange={(v) => set({ alpha: v ?? 0.05 })} />
+      </Field>
+      <Field label="How the budget is spent">
+        <Select
+          className="ia-spending"
+          value={str(params.spending, 'obf')}
+          onChange={(v) => set({ spending: v })}
+          options={[
+            ['obf', "O'Brien-Fleming-like: hard to stop early, almost the usual limit at the end"],
+            ['pocock', 'Pocock-like: the same limit at every look'],
+            ['linear', 'Evenly, in step with the information'],
+            ['power3', 'Mostly at the end'],
+          ]}
+        />
+      </Field>
+      <Field label="Information at each look, as fractions (blank for equal steps)">
+        <input
+          className="inp ia-info"
+          value={info.join(', ')}
+          onChange={(e) => {
+            const v = e.target.value.split(',').map((x) => Number(x.trim())).filter((x) => Number.isFinite(x) && x > 0);
+            set({ info: v.length ? v : undefined });
+          }}
+        />
+      </Field>
+      <Field label="The Z values you have so far (optional), separated by commas">
+        <input
+          className="inp ia-z"
+          value={zs.join(', ')}
+          onChange={(e) => {
+            const v = e.target.value.split(',').map((x) => Number(x.trim())).filter((x) => Number.isFinite(x));
+            set({ z: v.length ? v : undefined });
+          }}
+        />
+      </Field>
+    </>
+  );
+}
+
+function PilotForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        Two columns of pilot data. The pilot's own spread is uncertain, so the plan is also worked out from the
+        upper limit of that spread, which is the safer number to take to the full study.
+      </p>
+      <Field label="Power wanted in the full study">
+        <NumberInput className="pn-power" value={num(params.power, 0.8)} onChange={(v) => set({ power: v ?? 0.8 })} />
+      </Field>
+      <Field label="False-positive rate">
+        <NumberInput className="pn-alpha" value={num(params.alpha, 0.05)} onChange={(v) => set({ alpha: v ?? 0.05 })} />
+      </Field>
+      <Field label="Difference worth finding (blank to use the pilot's own difference)">
+        <NumberInput className="pn-diff" allowEmpty placeholder="the pilot's difference" value={typeof params.difference === 'number' ? params.difference : null} onChange={(v) => set({ difference: v ?? undefined })} />
+      </Field>
+      <Field label="Confidence used for the upper limit of the SD">
+        <NumberInput className="pn-sdconf" value={num(params.sdConfidence, 0.8)} onChange={(v) => set({ sdConfidence: v ?? 0.8 })} />
+      </Field>
+    </>
+  );
+}
+
+function NiForm(p: Stage11Props) {
+  const { params, set } = p;
+  const measure = str(params.measure, 'difference');
+  const goal = str(params.goal, 'noninferiority');
+  return (
+    <>
+      <p className="muted">
+        Two columns of counts: how many had the outcome and how many did not. The margin is the loss you are
+        willing to accept, and it must be chosen before the study, not after seeing the numbers.
+      </p>
+      <Field label="What is compared">
+        <Select className="ni-measure" value={measure} onChange={(v) => set({ measure: v, margin: v === 'difference' ? -0.1 : 0.8 })}
+          options={[['difference', 'The difference between the proportions'], ['ratio', 'The ratio of the proportions']]} />
+      </Field>
+      <Field label="Question">
+        <Select className="ni-goal" value={goal} onChange={(v) => set({ goal: v })}
+          options={[['noninferiority', 'Non-inferiority: no worse by more than the margin'], ['equivalence', 'Equivalence: no different either way by more than the margin']]} />
+      </Field>
+      <Field label="Margin">
+        <NumberInput className="ni-margin" value={num(params.margin, measure === 'difference' ? -0.1 : 0.8)} onChange={(v) => set({ margin: v ?? 0 })} />
+      </Field>
+      <Field label="Confidence level">
+        <Select className="ni-ci" value={String(num(params.ciLevel, 0.95))} onChange={(v) => set({ ciLevel: Number(v) })} options={CI} />
+      </Field>
+      <Check checked={params.higherIsBetter !== false} onChange={(v) => set({ higherIsBetter: v })}>
+        A higher proportion is the better outcome
+      </Check>
+    </>
+  );
+}
+
+function NiCurveForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">Both curves are fitted, and one parameter of each is compared against a margin.</p>
+      <Field label="Parameter compared">
+        <Select
+          className="nc-param"
+          value={str(params.parameter, 'LogEC50')}
+          onChange={(v) => set({ parameter: v })}
+          options={[['LogEC50', 'LogEC50'], ['Top', 'Top'], ['Bottom', 'Bottom'], ['HillSlope', 'Hill slope']]}
+        />
+      </Field>
+      <Field label="Margin (in the units of that parameter)">
+        <NumberInput className="nc-margin" value={num(params.margin, 0.5)} onChange={(v) => set({ margin: v ?? 0.5 })} />
+      </Field>
+      <Field label="Question">
+        <Select className="nc-goal" value={str(params.goal, 'equivalence')} onChange={(v) => set({ goal: v })}
+          options={[['equivalence', 'Equivalence: alike within the margin either way'], ['noninferiority', 'Non-inferiority: not worse by more than the margin']]} />
+      </Field>
+      <Field label="Confidence level">
+        <Select className="nc-ci" value={String(num(params.ciLevel, 0.95))} onChange={(v) => set({ ciLevel: Number(v) })} options={CI} />
+      </Field>
+    </>
+  );
+}
+
 export const STAGE28_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   pk: PkForm,
   lod: LodForm,
@@ -320,4 +459,8 @@ export const STAGE28_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   tvcox: TvCoxForm,
   landmark: LandmarkForm,
   tdroc: TdRocForm,
+  interim: InterimForm,
+  pilotn: PilotForm,
+  ni: NiForm,
+  nicurve: NiCurveForm,
 };

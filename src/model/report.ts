@@ -117,6 +117,18 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'partialcorr':
       s.push(`${p.method === 'spearman' ? 'Spearman' : 'Pearson'} partial correlation was computed from the residuals of both variables on the control variables, with a t test and a Fisher z confidence interval.`);
       break;
+    case 'interim':
+      s.push(`Group sequential boundaries were computed by the Lan-DeMets alpha spending approach with ${p.spending === 'pocock' ? 'a Pocock-like' : p.spending === 'linear' ? 'a linear' : p.spending === 'power3' ? 'a late (t cubed)' : "an O'Brien-Fleming-like"} spending function and an overall two-sided false-positive rate of ${typeof p.alpha === 'number' ? p.alpha : 0.05}; the boundary at each look was found by numerical integration of the joint distribution of the sequential statistics.`);
+      break;
+    case 'pilotn':
+      s.push(`The sample size for the full study was computed from the pilot by the noncentral t distribution, for ${typeof p.power === 'number' ? (p.power * 100).toFixed(0) : '80'}% power at a two-sided alpha of ${typeof p.alpha === 'number' ? p.alpha : 0.05}. Because a pilot estimates the standard deviation imprecisely, the calculation was repeated on the upper confidence limit of the pilot's standard deviation and on four fifths of the pilot's effect.`);
+      break;
+    case 'ni':
+      s.push(`${p.goal === 'equivalence' ? 'Equivalence' : 'Non-inferiority'} of the two proportions was judged by the score (Farrington-Manning) confidence interval for the ${p.measure === 'ratio' ? 'ratio' : 'difference'}, against a margin of ${p.margin} set in advance.`);
+      break;
+    case 'nicurve':
+      s.push(`Both curves were fitted separately and ${typeof p.parameter === 'string' ? p.parameter : 'the chosen parameter'} was compared between them; ${p.goal === 'noninferiority' ? 'non-inferiority' : 'equivalence'} was judged by whether the confidence interval of the difference lay inside a margin of ${p.margin} set in advance.`);
+      break;
     case 'tvcox':
       s.push('A Cox proportional hazards model was fitted to follow-up written as periods (start, stop, event), so that a covariate changing during follow-up contributes only from the time of the change. The partial likelihood was maximised by Newton-Raphson with Breslow\'s handling of tied event times, and hazard ratios are reported with Wald confidence intervals.');
       break;

@@ -853,6 +853,30 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { test: 'ttest', simulations: 1000, alpha: 0.05, seed: 12345 },
   },
   {
+    type: 'interim', label: 'Interim looks: when a study may stop', group: 'Study planning',
+    description: 'How far from zero the result has to be at each interim look for the study to stop early, so that the overall false-positive rate is still the one you chose.',
+    minSets: 0, maxSets: 999, rawOnly: false, tables: ['column', 'xy', 'grouped', 'contingency', 'survival', 'parts', 'nested', 'multivar'],
+    defaults: { looks: 4, alpha: 0.05, spending: 'obf' },
+  },
+  {
+    type: 'pilotn', label: 'Sample size from a pilot', group: 'Study planning',
+    description: 'What the pilot suggests the full study needs, with the uncertainty of the pilot\'s own spread allowed for.',
+    minSets: 2, maxSets: 2, rawOnly: true, tables: ['column'],
+    defaults: { power: 0.8, alpha: 0.05, sdConfidence: 0.8 },
+  },
+  {
+    type: 'ni', label: 'Non-inferiority or equivalence (proportions)', group: 'Counts and proportions',
+    description: 'Not whether two proportions differ, but whether the difference is small enough not to matter: the score interval against a margin you set beforehand.',
+    minSets: 2, maxSets: 2, rawOnly: false, tables: ['contingency'],
+    defaults: { measure: 'difference', margin: -0.1, goal: 'noninferiority', ciLevel: 0.95, higherIsBetter: true },
+  },
+  {
+    type: 'nicurve', label: 'Two curves within a margin', group: 'Curves and relationships (XY)',
+    description: 'Fit both curves, take one parameter of each, and judge the difference against a margin: equivalence or non-inferiority for dose-response work.',
+    minSets: 2, maxSets: 2, rawOnly: false, tables: ['xy'],
+    defaults: { model: 'logAgonist4', parameter: 'LogEC50', margin: 0.5, goal: 'equivalence', ciLevel: 0.95 },
+  },
+  {
     type: 'sim2x2', label: 'Simulate 2x2 contingency table', group: 'Simulate data',
     description: 'Random counts for two groups with the chance of the outcome you choose.',
     minSets: 0, maxSets: 999, rawOnly: false, tables: ['column', 'xy', 'grouped', 'contingency', 'survival', 'parts', 'nested', 'multivar'],
@@ -995,6 +1019,14 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Landmark analysis of ${table.name}`;
     case 'tdroc':
       return `Marker over time of ${table.name}`;
+    case 'interim':
+      return 'Interim looks';
+    case 'pilotn':
+      return `Sample size from ${table.name}`;
+    case 'ni':
+      return `Non-inferiority of ${table.name}`;
+    case 'nicurve':
+      return `Curves within a margin of ${table.name}`;
     case 'propensity':
       return `Matched groups of ${table.name}`;
     case 'mmrm':
@@ -1176,6 +1208,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
     kind: 'xy',
     items: [
       { label: 'Curve fitting (nonlinear regression)', type: 'nonlin' },
+      { label: 'Two curves within a margin', type: 'nicurve' },
       { label: 'Linear regression', type: 'linreg' },
       { label: 'Robust linear regression', type: 'robustReg' },
       { label: 'Schild analysis (antagonist pA2)', type: 'schild' },
@@ -1226,7 +1259,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
   {
     label: 'Counts and proportions',
     kind: 'contingency',
-    items: [{ label: "Chi-square or Fisher's exact test", type: 'contingency' }, { label: "Cohen's kappa (agreement)", type: 'kappa' }, { label: 'Statistics for each row', type: 'rowStats' }, { label: 'Percent of total', type: 'fraction' }],
+    items: [{ label: "Chi-square or Fisher's exact test", type: 'contingency' }, { label: 'Non-inferiority or equivalence (proportions)', type: 'ni' }, { label: "Cohen's kappa (agreement)", type: 'kappa' }, { label: 'Statistics for each row', type: 'rowStats' }, { label: 'Percent of total', type: 'fraction' }],
   },
   {
     label: 'Time to event',
@@ -1310,6 +1343,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
     ],
   },
   { label: 'Curves from equations', items: [{ label: 'Plot a function', type: 'function' }] },
+  { label: 'Study planning', items: [{ label: 'Interim looks: when a study may stop', type: 'interim' }, { label: 'Sample size from a pilot', type: 'pilotn' }] },
   { label: 'Simulate data', items: [{ label: 'Simulate XY data', type: 'simXY' }, { label: 'Simulate column data', type: 'simColumn' }, { label: 'Simulate 2x2 contingency table', type: 'sim2x2' }, { label: 'Monte Carlo analysis', type: 'montecarlo' }] },
   {
     label: 'Lab assays',
