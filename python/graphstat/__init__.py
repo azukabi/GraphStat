@@ -8,6 +8,8 @@ import importlib
 ANALYSES = {
     "blot": "assays.run_blot",
     "protein": "assays.run_protein",
+    "viability": "assays.run_viability",
+    "kinetics": "assays.run_kinetics",
     "descriptive": "descriptive.run",
     "ttest.unpaired": "ttest.run_unpaired",
     "ttest": "ttest.run_ttests",

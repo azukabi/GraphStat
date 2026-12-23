@@ -1056,6 +1056,29 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvViability',
+    label: 'Cell viability: three compounds, nine doses',
+    description: 'An invented cell viability assay: blanks, untreated controls and three compounds at nine doses in triplicate. Try Cell viability and IC50.',
+    build: () =>
+      makeMultivarTable('Cell viability', [
+        { title: "Type", values: ["Blank", "Blank", "Blank", "Control", "Control", "Control", "Control", "Control", "Control", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample"] },
+        { title: "Compound", values: [null, null, null, null, null, null, null, null, null, "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 1", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 2", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3", "Compound 3"] },
+        { title: "Concentration", values: [null, null, null, null, null, null, null, null, null, 0.01, 0.01, 0.01, 0.03, 0.03, 0.03, 0.1, 0.1, 0.1, 0.3, 0.3, 0.3, 1, 1, 1, 3, 3, 3, 10, 10, 10, 30, 30, 30, 100, 100, 100, 0.01, 0.01, 0.01, 0.03, 0.03, 0.03, 0.1, 0.1, 0.1, 0.3, 0.3, 0.3, 1, 1, 1, 3, 3, 3, 10, 10, 10, 30, 30, 30, 100, 100, 100, 0.01, 0.01, 0.01, 0.03, 0.03, 0.03, 0.1, 0.1, 0.1, 0.3, 0.3, 0.3, 1, 1, 1, 3, 3, 3, 10, 10, 10, 30, 30, 30, 100, 100, 100] },
+        { title: "Reading", values: [0.053, 0.057, 0.06, 1.299, 1.325, 1.298, 1.308, 1.346, 1.338, 1.315, 1.371, 1.279, 1.189, 1.271, 1.223, 1.105, 1.109, 1.111, 0.815, 0.802, 0.813, 0.36, 0.422, 0.423, 0.173, 0.166, 0.231, 0.068, 0.191, 0.071, 0.053, 0.099, 0.089, 0.078, 0.085, 0.034, 1.277, 1.315, 1.314, 1.289, 1.233, 1.296, 1.227, 1.305, 1.284, 1.196, 1.146, 1.18, 0.977, 1.024, 1.02, 0.747, 0.692, 0.672, 0.374, 0.35, 0.418, 0.176, 0.237, 0.232, 0.142, 0.093, 0.136, 1.302, 1.316, 1.347, 1.386, 1.273, 1.341, 1.232, 1.287, 1.31, 1.263, 1.349, 1.335, 1.263, 1.312, 1.393, 1.2, 1.3, 1.264, 1.004, 0.969, 0.964, 0.537, 0.507, 0.474, 0.113, 0.122, 0.24] },
+      ]),
+  },
+  {
+    id: 'mvKinetics',
+    label: 'Enzyme kinetics with an inhibitor',
+    description: 'Invented reaction rates at eight substrate concentrations without inhibitor and at two inhibitor concentrations. Try Enzyme kinetics.',
+    build: () =>
+      makeMultivarTable('Enzyme kinetics', [
+        { title: "Substrate", values: [0.25, 0.5, 1, 2, 4, 8, 16, 32, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 0.25, 0.5, 1, 2, 4, 8, 16, 32] },
+        { title: "Inhibitor", values: [0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 6, 6, 6, 6] },
+        { title: "Rate", values: [3.06, 5.76, 9.83, 16.46, 21.87, 30.64, 36.25, 37.61, 1.79, 3.31, 6.13, 11.5, 17.71, 23.77, 31.59, 34.54, 0.94, 1.85, 3.59, 6.26, 11.12, 17.32, 23.79, 29.56] },
+      ]),
+  },
+  {
     id: 'mvCochran',
     label: "Three screening tests on 40 people",
     description: "Invented positive or negative results of three tests done on the same 40 people. Try Cochran's Q.",

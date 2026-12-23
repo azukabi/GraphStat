@@ -1076,7 +1076,7 @@ export function addElisa(table: DataTable, params: Record<string, unknown>, opts
  * the group results become a table and graph of their own, with a t test or ANOVA on them.
  * The Y title comes from yTitle, else from the result's values.yTitle.
  */
-export function addAssay(type: AnalysisType, table: DataTable, params: Record<string, unknown>, opts: { groupGraph: boolean; graphName: string; yTitle?: string }) {
+export function addAssay(type: AnalysisType, table: DataTable, params: Record<string, unknown>, opts: { groupGraph: boolean; graphName: string; yTitle?: string; follow?: { type: AnalysisType; params: Record<string, unknown> }; logX?: boolean }) {
   edit(`New table ${table.name}`, (p) => {
     p.tables[table.id] = table;
     p.order.push(table.id);
@@ -1091,8 +1091,8 @@ export function addAssay(type: AnalysisType, table: DataTable, params: Record<st
     queueMicrotask(() => {
       unsub();
       if (r.status !== 'ok') return;
-      const t = r.result?.values?.table as { columns?: { values?: unknown[] }[] } | undefined;
-      const cols = (t?.columns ?? []).filter((c) => (c.values?.length ?? 0) > 0);
+      const t = r.result?.values?.table as { columns?: { values?: unknown[]; reps?: unknown[][] }[] } | undefined;
+      const cols = (t?.columns ?? []).filter((c) => (c.values?.length ?? c.reps?.[0]?.length ?? 0) > 0);
       if (!cols.length) return;
       const before = new Set(Object.keys(useStore.getState().project.tables));
       graphResultTable(aid);
@@ -1113,6 +1113,12 @@ export function addAssay(type: AnalysisType, table: DataTable, params: Record<st
           }
         }
       });
+      if (opts.follow) {
+        const tbl = useStore.getState().project.tables[nt.id];
+        addAnalysis(opts.follow.type, nt.id, tbl.dataSets.map((d) => d.id), opts.follow.params, false);
+        if (g) setActive(g.id);
+        return;
+      }
       const usable = cols.filter((c) => (c.values?.length ?? 0) >= 2).length;
       if (params.compare !== 'none' && usable >= 2 && cols.length >= 2) {
         const tbl = useStore.getState().project.tables[nt.id];

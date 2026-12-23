@@ -2635,6 +2635,28 @@ await step('0.25: Western blot and protein assay assistants', async () => {
   await win.locator('.elisa-chart .elisa-fit').waitFor();
   await shot('384-protein-curve');
 });
+await step('0.25: cell viability (IC50) and enzyme kinetics assistants', async () => {
+  await sendCmd('analyze.assay:viability');
+  await win.locator('.assay-example').click();
+  await win.locator('.assay-preview .muted', { hasText: '90 rows' }).waitFor();
+  await shot('385-viability-assistant');
+  await win.getByRole('button', { name: 'Create', exact: true }).click();
+  await win.locator('.nav-item', { hasText: 'Dose-response: Cell viability' }).first().waitFor({ timeout: 60000 });
+  await win.locator('.graph-page svg path.fit-curve, .graph-page svg .fit-curve, .graph-page svg path').first().waitFor();
+  await win.waitForTimeout(2500);
+  await shot('386-viability-graph');
+  await win.locator('.nav-item', { hasText: /^IC50 of Cell viability/ }).first().click();
+  await win.locator('.curves-chart .curves-fit').first().waitFor({ timeout: 60000 });
+  await shot('387-viability-ic50');
+  await sendCmd('analyze.assay:kinetics');
+  await win.locator('.assay-example').click();
+  await win.locator('.assay-preview .muted', { hasText: '24 rows' }).waitFor();
+  await win.getByRole('button', { name: 'Create', exact: true }).click();
+  await win.locator('.nav-item', { hasText: /^Kinetics of Enzyme kinetics/ }).first().click();
+  await win.getByText('Kind of inhibition, ranked by AICc').first().waitFor({ timeout: 60000 });
+  await win.locator('.curves-chart .curves-fit').first().waitFor();
+  await shot('388-kinetics');
+});
 if (process.env.GS_SAS_FILE) await step('0.24: SAS .sas7bdat import inside the app (GS_SAS_FILE)', async () => {
   const file = path.join(userData, 'sas-check.sas7bdat');
   fs.copyFileSync(process.env.GS_SAS_FILE, file);

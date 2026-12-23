@@ -123,6 +123,12 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'blot':
       s.push(`Band intensities were normalised to the loading control of each lane and expressed as fold change relative to the mean of the control lanes on the same blot; groups were compared ${p.log2 ? 'on log2 fold change ' : ''}by Welch's t test (two groups) or one-way ANOVA with Dunnett's test against the control.`);
       break;
+    case 'viability':
+      s.push(`Viability was expressed as percent of the untreated control after blank subtraction, and a four-parameter logistic curve on log concentration was fitted to each compound by least squares to estimate IC50 with a 95% confidence interval; IC50s were compared with an extra sum-of-squares F test.`);
+      break;
+    case 'kinetics':
+      s.push('Rates were fitted to the Michaelis-Menten equation by nonlinear least squares; with an inhibitor, competitive, non-competitive, uncompetitive and mixed models were fitted to all rates together and compared by AICc.');
+      break;
     case 'protein':
       s.push(`Protein concentrations were read from a ${p.model === '4pl' ? 'four-parameter logistic' : p.model === '5pl' ? 'five-parameter logistic' : p.model === 'loglog' ? 'log-log' : 'straight-line'} standard curve fitted to blank-subtracted standards and corrected for dilution.`);
       break;

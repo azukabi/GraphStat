@@ -303,6 +303,23 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       for (const nt of (values.notes as string[] | undefined) ?? []) out.push(nt);
       break;
     }
+    case 'viability': {
+      const ic = (values.ic50 as Record<string, number | null> | undefined) ?? {};
+      const names = Object.keys(ic);
+      if (names.length) out.push(`IC50: ${names.map((k) => `${k} ${typeof ic[k] === 'number' ? (ic[k] as number).toPrecision(3) : '–'}`).join(', ')}. The IC50 is the concentration halfway between the curve's top and bottom.`);
+      const t = values.test as { p: number | null } | null | undefined;
+      if (t && typeof t.p === 'number') out.push(t.p < 0.05 ? `The IC50s differ (P ${t.p < 0.0001 ? '< 0.0001' : `= ${t.p.toPrecision(2)}`}, extra sum-of-squares F test).` : `The data don't show that the IC50s differ (P = ${t.p.toPrecision(2)}).`);
+      out.push('Check the Note column: an IC50 outside the tested doses is a guess from the curve, not a measurement.');
+      break;
+    }
+    case 'kinetics': {
+      const pr = (values.params as Record<string, number | null> | undefined) ?? {};
+      const best = String(values.best ?? 'mm');
+      if (best === 'mm') out.push(`Vmax ${typeof pr.Vmax === 'number' ? pr.Vmax.toPrecision(3) : '–'} and Km ${typeof pr.Km === 'number' ? pr.Km.toPrecision(3) : '–'}: Km is the substrate concentration that gives half of Vmax.`);
+      else out.push(`${best.charAt(0).toUpperCase() + best.slice(1)} inhibition fits best by AICc (see the Akaike weights for how sure that is). Ki is the inhibitor concentration that halves the enzyme's affinity or capacity.`);
+      out.push('The double-reciprocal plot is only for looking at the pattern; the values come from fitting the rates directly.');
+      break;
+    }
     case 'protein': {
       const samples = (values.samples as { volume: number | null; note: string }[] | undefined) ?? [];
       const bad = samples.filter((x) => x.note).length;

@@ -32,6 +32,17 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'reading', label: 'Reading (absorbance)', def: 'Reading' },
     { key: 'dilution', label: 'Dilution factor', def: 'Dilution', optional: true },
   ],
+  viability: [
+    { key: 'type', label: 'Type (Blank, Control or Sample)', def: 'Type', optional: true },
+    { key: 'compound', label: 'Compound', def: 'Compound', optional: true },
+    { key: 'dose', label: 'Concentration', def: 'Concentration' },
+    { key: 'reading', label: 'Reading', def: 'Reading' },
+  ],
+  kinetics: [
+    { key: 'substrate', label: 'Substrate concentration', def: 'Substrate' },
+    { key: 'rate', label: 'Rate', def: 'Rate' },
+    { key: 'inhibitor', label: 'Inhibitor concentration', def: 'Inhibitor', optional: true },
+  ],
 };
 
 /** The column picked for a role: the saved choice, else a column with the role's usual title. */
@@ -123,6 +134,57 @@ export function ProteinSettings({ params, set }: Pick<Stage11Props, 'params' | '
   );
 }
 
+export function ViabilitySettings({ params, set }: Pick<Stage11Props, 'params' | 'set'>) {
+  return (
+    <>
+      <Field label="Show as">
+        <Select
+          className="via-measure"
+          value={str(params.measure, 'viability')}
+          onChange={(v) => set({ measure: v })}
+          options={[
+            ['viability', 'Viability (% of control)'],
+            ['inhibition', 'Inhibition (100 − viability)'],
+          ]}
+        />
+      </Field>
+      <Field label="Curve plateaus">
+        <Select
+          className="via-constrain"
+          value={str(params.constrain, 'none')}
+          onChange={(v) => set({ constrain: v })}
+          options={[
+            ['none', 'Fit both from the data'],
+            ['top', 'Top fixed at the control level'],
+            ['bottom', 'Bottom fixed at zero effect'],
+            ['both', 'Both fixed'],
+          ]}
+        />
+      </Field>
+      <Field label="Concentration units">
+        <input className="inp via-units" value={str(params.units, 'µM')} onChange={(e) => set({ units: e.target.value })} />
+      </Field>
+      <p className="muted small">Wells with Type "Control" (or concentration 0) are 100%; Blank wells are subtracted first.</p>
+    </>
+  );
+}
+
+export function KineticsSettings({ params, set }: Pick<Stage11Props, 'params' | 'set'>) {
+  return (
+    <>
+      <Field label="Substrate units">
+        <input className="inp kin-su" value={str(params.substrateUnits, 'mM')} onChange={(e) => set({ substrateUnits: e.target.value })} />
+      </Field>
+      <Field label="Rate units">
+        <input className="inp kin-ru" value={str(params.rateUnits, 'µmol/min')} onChange={(e) => set({ rateUnits: e.target.value })} />
+      </Field>
+      <Field label="Inhibitor units">
+        <input className="inp kin-iu" value={str(params.inhibitorUnits, 'µM')} onChange={(e) => set({ inhibitorUnits: e.target.value })} />
+      </Field>
+    </>
+  );
+}
+
 function groupsOf(p: Stage11Props, type: AnalysisType, key: string): string[] {
   const role = ASSAY_ROLES[type]?.find((r) => r.key === key);
   const col = role ? roleColumn(role, p.params, p.names) : '';
@@ -152,7 +214,29 @@ function ProteinForm(p: Stage11Props) {
   );
 }
 
+function ViabilityForm(p: Stage11Props) {
+  return (
+    <>
+      <RoleColumns type="viability" {...p} />
+      <div className="side-head">Settings</div>
+      <ViabilitySettings params={p.params} set={p.set} />
+    </>
+  );
+}
+
+function KineticsForm(p: Stage11Props) {
+  return (
+    <>
+      <RoleColumns type="kinetics" {...p} />
+      <div className="side-head">Settings</div>
+      <KineticsSettings params={p.params} set={p.set} />
+    </>
+  );
+}
+
 export const STAGE25_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   blot: BlotForm,
   protein: ProteinForm,
+  viability: ViabilityForm,
+  kinetics: KineticsForm,
 };

@@ -10,7 +10,7 @@ import { analysisDef } from '../../model/analyses';
 import { findSample } from '../../model/gallery';
 import { makeMultivarTable } from '../../model/table';
 import type { AnalysisType, DataTable } from '../../model/types';
-import { ASSAY_ROLES, BlotSettings, ProteinSettings, roleColumn, type Role } from './Stage25Forms';
+import { ASSAY_ROLES, BlotSettings, KineticsSettings, ProteinSettings, ViabilitySettings, roleColumn, type Role } from './Stage25Forms';
 import { Select } from './Stage24Forms';
 
 interface AssaySpec {
@@ -18,6 +18,9 @@ interface AssaySpec {
   intro: string;
   sample: string;
   graphName: string;
+  /** The analysis run on the group graph's table, instead of a t test or ANOVA. */
+  follow?: { type: AnalysisType; params: Record<string, unknown> };
+  logX?: boolean;
   defaults: Record<string, unknown>;
   /** Roles whose values stay words even when they look like numbers (blot "1", sample "12"). */
   textRoles: string[];
@@ -39,6 +42,23 @@ export const ASSAYS: Partial<Record<AnalysisType, AssaySpec>> = {
     graphName: '',
     defaults: { model: 'linear', units: 'µg/mL', targetUg: 20, laneVolume: 20, ciLevel: 0.95 },
     textRoles: ['type', 'sample'],
+  },
+  viability: {
+    title: 'Cell Viability Assistant (IC50)',
+    intro: 'Paste one row per well: Type (Blank, Control or Sample), the compound, its concentration and the reading. Controls without a compound count for every compound.',
+    sample: 'mvViability',
+    graphName: 'Dose-response',
+    follow: { type: 'nonlin', params: { model: 'logInhibitor4', ciLevel: 0.95, ciMethod: 'profile', fixed: {}, interpolate: false } },
+    defaults: { measure: 'viability', constrain: 'none', units: 'µM' },
+    textRoles: ['type', 'compound'],
+  },
+  kinetics: {
+    title: 'Enzyme Kinetics Assistant',
+    intro: 'Paste one row per rate: the substrate concentration, the rate, and the inhibitor concentration when there is one (0 for none).',
+    sample: 'mvKinetics',
+    graphName: '',
+    defaults: { substrateUnits: 'mM', rateUnits: 'µmol/min', inhibitorUnits: 'µM' },
+    textRoles: [],
   },
 };
 
@@ -205,7 +225,7 @@ export function AssayDialog({ type }: { type: AnalysisType }) {
     const textCols = spec.textRoles.map((k) => roleColumn(roles.find((r) => r.key === k)!, params, names)).filter(Boolean);
     const table = buildAssayTable(name.trim() || 'Assay', cols, textCols);
     const columns = Object.fromEntries(roles.map((r) => [r.key, roleColumn(r, params, names)]));
-    addAssay(type, table, { ...params, columns }, { groupGraph: groupGraph && !!spec.graphName, graphName: spec.graphName });
+    addAssay(type, table, { ...params, columns }, { groupGraph: groupGraph && !!spec.graphName, graphName: spec.graphName, follow: spec.follow, logX: spec.logX });
     closeDialog();
   };
 
@@ -295,12 +315,14 @@ export function AssayDialog({ type }: { type: AnalysisType }) {
             <div className="side-head">Settings</div>
             {type === 'blot' && <BlotSettings params={params} set={set} groups={groups} />}
             {type === 'protein' && <ProteinSettings params={params} set={set} />}
+            {type === 'viability' && <ViabilitySettings params={params} set={set} />}
+            {type === 'kinetics' && <KineticsSettings params={params} set={set} />}
             <Field label="Table name">
               <input className="inp assay-name" value={name} onChange={(e) => setName(e.target.value)} />
             </Field>
             {spec.graphName && (
               <label className="check-row">
-                <input type="checkbox" checked={groupGraph} onChange={(e) => setGroupGraph(e.target.checked)} /> Also make a graph of the groups, with a test
+                <input type="checkbox" checked={groupGraph} onChange={(e) => setGroupGraph(e.target.checked)} /> {spec.follow ? 'Also make a graph with the fitted curves' : 'Also make a graph of the groups, with a test'}
               </label>
             )}
           </div>

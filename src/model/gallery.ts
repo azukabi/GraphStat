@@ -24,7 +24,7 @@ export const SAMPLE_ANALYSIS: Record<string, AnalysisType> = {
   mvMeta: 'meta', mvCompeting: 'cmprisk', mvRepeated: 'lmm', mvDiagnostic: 'rocCompare', mvPlants: 'mlr', mvQpcr: 'qpcr',
   mvVisits: 'rmcorr', mvLeaves: 'manova', mvOrdinal: 'ordinal', mvZeros: 'zeroinfl', mvMediation: 'mediation', mvSurvey: 'factor', mvElisa: 'elisa',
   mvCochran: 'cochranq', mvStrata: 'mh', mvDiary: 'glmm', mvChildren: 'partialcorr', mvFish: 'modelcomp',
-  mvBlot: 'blot', mvProtein: 'protein',
+  mvBlot: 'blot', mvProtein: 'protein', mvViability: 'viability', mvKinetics: 'kinetics',
 };
 
 type S = { id: string; label: string; description: string; build: () => DataTable };

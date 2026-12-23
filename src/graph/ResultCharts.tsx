@@ -3,6 +3,7 @@ import { scaleLinear, type ScaleLinear } from 'd3-scale';
 import { tickLabel } from '../model/format';
 import { heatColor } from './heat';
 import { ElisaCurveChart, type ElisaCurveSpec } from './ElisaChart';
+import { CurvesChart, type CurvesSpec } from './CurvesChart';
 
 const W = 360;
 const H = 300;
@@ -272,7 +273,8 @@ export type SpecChartData =
   | { kind: 'residuals'; sets: { title: string; x: number[]; r: (number | null)[] }[] }
   | { kind: 'ciDiff'; label: string; rows: { label: string; diff: number; lo: number; hi: number }[]; margins?: (number | null)[] }
   | EstimationSpec
-  | ElisaCurveSpec;
+  | ElisaCurveSpec
+  | CurvesSpec;
 
 /** Forest plot. With log false the axis is linear (0.19, meta-analysis); weight sizes the square, pooled rows draw a diamond. */
 export type ForestSpec = { kind: 'forest'; label: string; ref: number; log: boolean; rows: { label: string; est: number | null; lo: number | null; hi: number | null; weight?: number | null; pooled?: boolean }[] };
@@ -375,6 +377,7 @@ export function SpecChart({ spec, xTitle }: { spec: SpecChartData; xTitle: strin
     );
   }
   if (spec.kind === 'elisaCurve') return <ElisaCurveChart spec={spec} />;
+  if (spec.kind === 'fitCurves') return <CurvesChart spec={spec} />;
   if (spec.kind === 'scree') return <ScreeChart eigenvalues={spec.eigenvalues} selected={spec.selected} xTitle={spec.xLabel} />;
   if (spec.kind === 'dendrogram') return <Dendrogram spec={spec} />;
   if (spec.kind === 'clusterHeat') return <ClusterHeat spec={spec} />;

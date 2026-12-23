@@ -529,6 +529,18 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { model: 'linear', units: 'µg/mL', targetUg: 20, laneVolume: 20, ciLevel: 0.95 },
   },
   {
+    type: 'viability', label: 'Cell viability and IC50', group: 'Many variables',
+    description: 'Viability as percent of the untreated control after subtracting the blank, a dose-response curve and IC50 for each compound, and a test of whether the IC50s differ.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { measure: 'viability', constrain: 'none', units: 'µM' },
+  },
+  {
+    type: 'kinetics', label: 'Enzyme kinetics (Michaelis-Menten, inhibition)', group: 'Many variables',
+    description: 'Fit Vmax and Km. With an inhibitor column, fit competitive, non-competitive, uncompetitive and mixed inhibition together and rank them by AICc.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { substrateUnits: 'mM', rateUnits: 'µmol/min', inhibitorUnits: 'µM' },
+  },
+  {
     type: 'cochranq', label: "Cochran's Q (several yes/no answers)", group: 'Many variables',
     description: 'Three or more yes/no answers from the same subjects: is the proportion of yes the same in each? With pairwise McNemar tests.',
     minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -829,6 +841,10 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Band ratios of ${table.name}`;
     case 'protein':
       return `Protein assay of ${table.name}`;
+    case 'viability':
+      return `IC50 of ${table.name}`;
+    case 'kinetics':
+      return `Kinetics of ${table.name}`;
     case 'cochranq':
       return `Cochran's Q of ${table.name}`;
     case 'mh':
@@ -1133,6 +1149,8 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Standard curve assay (ELISA)', type: 'elisa' },
       { label: 'Western blot band ratios', type: 'blot' },
       { label: 'Protein assay (Bradford or BCA)', type: 'protein' },
+      { label: 'Cell viability and IC50', type: 'viability' },
+      { label: 'Enzyme kinetics (Michaelis-Menten, inhibition)', type: 'kinetics' },
       { label: 'qPCR relative expression (ΔΔCt)', type: 'qpcr' },
     ],
   },

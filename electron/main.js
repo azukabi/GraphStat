@@ -344,6 +344,8 @@ async function buildMenu() {
             item('ELISA (Standard Curve)…', 'analyze.elisa'),
             item('Western Blot (Band Ratios)…', 'analyze.assay:blot'),
             item('Protein Assay (Bradford or BCA)…', 'analyze.assay:protein'),
+            item('Cell Viability (IC50)…', 'analyze.assay:viability'),
+            item('Enzyme Kinetics…', 'analyze.assay:kinetics'),
           ],
         },
         {

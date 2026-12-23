@@ -70,3 +70,47 @@ def test_protein_linear_and_volume():
     assert s["conc"] == pytest.approx(1600, rel=1e-6)
     assert s["volume"] == pytest.approx(20 / 1.6, rel=1e-6)
     assert s["buffer"] == pytest.approx(20 - 12.5, rel=1e-6)
+
+
+def _logistic(x, b, t, lic, h):
+    return b + (t - b) / (1 + 10 ** ((x - lic) * h))
+
+
+def test_viability_ic50_recovers_truth():
+    rng = np.random.default_rng(1)
+    rows = {"Type": [], "Compound": [], "Concentration": [], "Reading": []}
+    for _ in range(3):
+        rows["Type"].append("Blank"); rows["Compound"].append(None); rows["Concentration"].append(None); rows["Reading"].append(0.1)
+        rows["Type"].append("Control"); rows["Compound"].append(None); rows["Concentration"].append(None); rows["Reading"].append(1.1)
+    for name, lic in (("Drug A", 0.0), ("Drug B", 1.0)):
+        for d in (0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100):
+            for _ in range(3):
+                pct = _logistic(math.log10(d), 0, 100, lic, 1.0) + rng.normal(0, 1.5)
+                rows["Type"].append("Sample"); rows["Compound"].append(name); rows["Concentration"].append(d); rows["Reading"].append(0.1 + pct / 100)
+    r = run("viability", mv(rows), {})
+    ic = r["values"]["ic50"]
+    assert ic["Drug A"] == pytest.approx(1.0, rel=0.15)
+    assert ic["Drug B"] == pytest.approx(10.0, rel=0.15)
+    assert r["values"]["test"]["p"] < 0.001
+    assert r["values"]["table"]["kind"] == "xy"
+
+
+def test_kinetics_competitive_wins():
+    rng = np.random.default_rng(3)
+    S, V, I = [], [], []
+    for i_ in (0, 5, 15):
+        for s in (0.5, 1, 2, 4, 8, 16, 32):
+            v = 100 * s / (4 * (1 + i_ / 5) + s)
+            S.append(s); I.append(i_); V.append(v * (1 + rng.normal(0, 0.02)))
+    r = run("kinetics", mv({"Substrate": S, "Rate": V, "Inhibitor": I}), {})
+    assert r["values"]["best"] in ("competitive", "mixed")
+    p = r["values"]["params"]
+    assert p["Km"] == pytest.approx(4, rel=0.15)
+    assert p["Vmax"] == pytest.approx(100, rel=0.1)
+
+
+def test_kinetics_plain_mm():
+    S = [0.5, 1, 2, 4, 8, 16]
+    V = [100 * s / (2 + s) for s in S]
+    r = run("kinetics", mv({"Substrate": S, "Rate": V}), {})
+    assert r["values"]["params"]["Km"] == pytest.approx(2, rel=1e-4)
