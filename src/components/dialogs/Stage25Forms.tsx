@@ -18,6 +18,12 @@ export interface Role {
 }
 
 export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
+  bioeq: [
+    { key: 'subject', label: 'Subject', def: 'Subject', optional: true },
+    { key: 'period', label: 'Period', def: 'Period', optional: true },
+    { key: 'treatment', label: 'Formulation', def: 'Treatment' },
+    { key: 'value', label: 'Measurement (AUC or Cmax)', def: 'Value' },
+  ],
   shelflife: [
     { key: 'batch', label: 'Batch', def: 'Batch', optional: true },
     { key: 'time', label: 'Time since release', def: 'Time' },

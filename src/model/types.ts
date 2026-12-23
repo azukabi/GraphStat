@@ -69,6 +69,8 @@ export type AnalysisType = 'descriptive' | 'ttest.unpaired' | 'ttest' | 'onesamp
   | 'pk' | 'lod' | 'qc' | 'f2'
   | 'propensity' | 'tvcox' | 'landmark' | 'tdroc'
   | 'interim' | 'pilotn' | 'ni' | 'nicurve' | 'shelflife'
+  // 0.29
+  | 'bioeq'
   | 'blot' | 'protein' | 'viability' | 'kinetics' | 'timecourse' | 'particles' | 'emmeans'
   // 0.26
   | 'combo' | 'clonogenic' | 'scratch'

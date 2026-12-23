@@ -293,6 +293,21 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (r !== null && r0 !== null) out.push(`The correlation is ${r0.toFixed(3)} on its own and ${r.toFixed(3)} after taking out the control variables.${Math.abs(r) < Math.abs(r0) - 0.1 ? ' Part of the link between the two runs through the variables you controlled for.' : ''}`);
       break;
     }
+    case 'bioeq': {
+      const ratio = n(values.ratio);
+      const lo = n(values.lo);
+      const hi = n(values.hi);
+      const cv = n(values.cv);
+      if (ratio !== null && lo !== null && hi !== null) {
+        out.push(`${values.test} gives ${ratio.toFixed(1)}% of ${values.reference}, with 90% confidence between ${lo.toFixed(1)}% and ${hi.toFixed(1)}%.`);
+        out.push(values.equivalent
+          ? 'That interval lies inside the accepted limits, so the two count as equivalent.'
+          : 'That interval goes outside the accepted limits, so the two do not count as equivalent on this data.');
+      }
+      if (cv !== null) out.push(`The ${values.design === 'parallel' ? 'CV' : 'within-subject CV'} is ${cv.toFixed(1)}%, which is what the size of the next study turns on.`);
+      out.push('The interval, not the ratio on its own, is what decides: a ratio near 100% with a wide interval is not a pass.');
+      break;
+    }
     case 'shelflife': {
       const life = n(values.shelfLife);
       const batches = (values.batches as { name: string; life: number | null }[] | undefined) ?? [];

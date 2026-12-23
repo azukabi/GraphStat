@@ -3417,6 +3417,24 @@ await step('0.28: record a workflow and run it on new data', async () => {
   if (after < before + 3) throw new Error(`the replay should add sheets: ${before} then ${after}`);
   await shot('466-workflow-replayed');
 });
+await step('0.29: bioequivalence of two formulations', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvBioeq"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.be-design').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Ratio of geometric means', { exact: false }).first().waitFor({ timeout: 120000 });
+  const cells = await win.locator('.res-table tr').filter({ hasText: /^Ratio of geometric means/ }).first().locator('td, th').allTextContents();
+  const ratio = Number((cells[1] ?? '').trim());
+  // The sample was made with a true ratio of 97%, so it should land close to that.
+  if (!(ratio > 88 && ratio < 108)) throw new Error(`the ratio should be near 97%: ${cells.join(' | ')}`);
+  const verdict = await win.locator('.res-table tr').filter({ hasText: /^Equivalent\?/ }).first().textContent();
+  if (!/Yes/.test(verdict ?? '')) throw new Error(`this sample should pass: ${verdict}`);
+  await shot('467-bioequivalence');
+  await win.locator('.tab', { hasText: 'The model' }).click();
+  await win.locator('.res-table').getByText('Sequence', { exact: false }).first().waitFor();
+  await shot('468-bioequivalence-model');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

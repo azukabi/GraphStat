@@ -129,6 +129,7 @@ ANALYSES = {
     "ni": "trials.run_ni",
     "nicurve": "trials.run_nicurve",
     "shelflife": "stability.run_shelflife",
+    "bioeq": "bioeq.run_bioeq",
 }
 
 VERSION = "0.28.0"

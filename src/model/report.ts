@@ -117,6 +117,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'partialcorr':
       s.push(`${p.method === 'spearman' ? 'Spearman' : 'Pearson'} partial correlation was computed from the residuals of both variables on the control variables, with a t test and a Fisher z confidence interval.`);
       break;
+    case 'bioeq':
+      s.push(`Bioequivalence was assessed on log-transformed data. ${p.design === 'parallel' ? 'The two groups were compared by a t test on the log scale.' : 'A linear model with subject, period and formulation as fixed effects was fitted to the log-transformed measurements.'} The ratio of geometric means (test over reference) is given with its ${typeof p.alpha === 'number' ? (100 - 2 * p.alpha * 100).toFixed(0) : '90'}% confidence interval, judged against acceptance limits of ${typeof p.lower === 'number' ? p.lower : 80}% to ${typeof p.upper === 'number' ? p.upper : 125}%. The within-subject coefficient of variation was derived from the residual mean square, and the sample size for a future study was computed from it.`);
+      break;
     case 'shelflife':
       s.push(`Stability data were analysed by linear regression of the measurement on time. Batches were tested for poolability by comparing slopes and then intercepts at the ${typeof p.poolAlpha === 'number' ? p.poolAlpha : 0.25} level, and pooled only where neither differed. The shelf life was taken as the time at which the one-sided ${typeof p.confidence === 'number' ? (p.confidence * 100).toFixed(0) : '95'}% confidence bound of the fitted line reaches the specification limit of ${p.limit}${p.upperLimit ? ' from below' : ''}; where the batches could not be pooled, the shortest batch was taken.`);
       break;

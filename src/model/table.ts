@@ -1432,6 +1432,18 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvBioeq',
+    label: 'Two formulations in a crossover',
+    description: 'Invented AUC values from 24 subjects who took a test and a reference formulation, one in each period, in one order or the other. Try Bioequivalence.',
+    build: () =>
+      makeMultivarTable('Crossover study', [
+        { title: 'Subject', values: ['S01', 'S01', 'S02', 'S02', 'S03', 'S03', 'S04', 'S04', 'S05', 'S05', 'S06', 'S06', 'S07', 'S07', 'S08', 'S08', 'S09', 'S09', 'S10', 'S10', 'S11', 'S11', 'S12', 'S12', 'S13', 'S13', 'S14', 'S14', 'S15', 'S15', 'S16', 'S16', 'S17', 'S17', 'S18', 'S18', 'S19', 'S19', 'S20', 'S20', 'S21', 'S21', 'S22', 'S22', 'S23', 'S23', 'S24', 'S24'] },
+        { title: 'Period', values: [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2] },
+        { title: 'Treatment', values: ['Reference', 'Test', 'Test', 'Reference', 'Reference', 'Test', 'Test', 'Reference', 'Reference', 'Test', 'Test', 'Reference', 'Reference', 'Test', 'Test', 'Reference', 'Reference', 'Test', 'Test', 'Reference', 'Reference', 'Test', 'Test', 'Reference', 'Reference', 'Test', 'Test', 'Reference', 'Reference', 'Test', 'Test', 'Reference', 'Reference', 'Test', 'Test', 'Reference', 'Reference', 'Test', 'Test', 'Reference', 'Reference', 'Test', 'Test', 'Reference', 'Reference', 'Test', 'Test', 'Reference'] },
+        { title: 'AUC (ng.h/mL)', values: [1732.6, 934.4, 1147.9, 939.0, 819.6, 963.4, 1055.5, 1263.1, 2451.3, 1554.5, 698.1, 602.0, 708.4, 456.5, 1278.1, 1029.9, 1802.9, 1486.2, 1781.4, 1615.8, 1716.4, 1333.7, 749.4, 773.1, 1105.3, 763.9, 1606.5, 1982.3, 869.0, 1087.3, 958.6, 888.6, 882.0, 895.0, 1776.3, 1381.0, 1349.5, 2130.9, 830.6, 971.9, 1036.0, 951.7, 1079.0, 947.9, 1209.3, 977.9, 1022.2, 716.2] },
+      ]),
+  },
+  {
     id: 'mvStability',
     label: 'Three batches tested over three years',
     description: 'Invented stability readings of three batches at eight time points, drifting slowly down. Try Stability and shelf life with a limit of 95.',

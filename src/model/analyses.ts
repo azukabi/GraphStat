@@ -859,6 +859,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { limit: 95, upperLimit: false, confidence: 0.95, poolAlpha: 0.25 },
   },
   {
+    type: 'bioeq', label: 'Bioequivalence (crossover or parallel)', group: 'Study planning',
+    description: 'The ratio of two formulations on the log scale, with the 90% confidence interval that the decision rests on, the within-subject CV and the number of subjects a study would need.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { design: 'crossover', alpha: 0.05, lower: 80, upper: 125, power: 0.8, equalVar: true },
+  },
+  {
     type: 'interim', label: 'Interim looks: when a study may stop', group: 'Study planning',
     description: 'How far from zero the result has to be at each interim look for the study to stop early, so that the overall false-positive rate is still the one you chose.',
     minSets: 0, maxSets: 999, rawOnly: false, tables: ['column', 'xy', 'grouped', 'contingency', 'survival', 'parts', 'nested', 'multivar'],
@@ -1027,6 +1033,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Marker over time of ${table.name}`;
     case 'shelflife':
       return `Shelf life of ${table.name}`;
+    case 'bioeq':
+      return `Bioequivalence of ${table.name}`;
     case 'interim':
       return 'Interim looks';
     case 'pilotn':
@@ -1306,6 +1314,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Repeated visits with missing readings (MMRM)', type: 'mmrm' },
       { label: 'Groups that were not randomised (propensity score)', type: 'propensity' },
       { label: 'Stability and shelf life', type: 'shelflife' },
+      { label: 'Bioequivalence (crossover or parallel)', type: 'bioeq' },
       { label: 'Cox model with a covariate that changes (time-varying)', type: 'tvcox' },
       { label: 'Landmark survival analysis', type: 'landmark' },
       { label: 'Time-dependent ROC (a marker against survival)', type: 'tdroc' },
