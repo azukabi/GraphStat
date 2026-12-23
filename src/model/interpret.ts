@@ -301,6 +301,39 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (comps.length) out.push(hits.length ? `The groups differ at ${hits.map((c) => `${c.time} (${c.group})`).join(', ')}.` : 'No visit shows a clear difference between the groups.');
       break;
     }
+    case 'tree': {
+      const task = String(values.task ?? 'class');
+      const imp = (values.importance as { name: string; share: number | null }[] | undefined) ?? [];
+      const top = imp.filter((i) => (i.share ?? 0) >= 5).slice(0, 3).map((i) => i.name);
+      if (task === 'class') {
+        const cv = n(values.cvAccuracy);
+        const fit = n(values.accuracy);
+        if (fit !== null) out.push(`The tree puts ${fit.toFixed(1)}% of the rows it learned from in the right group${cv !== null ? `, and ${cv.toFixed(1)}% of rows it had not seen` : ''}. The second figure is the honest one: a deep tree can learn the rows it was given almost perfectly and still do poorly on new ones.`);
+      } else {
+        const r2 = n(values.r2);
+        const cv = n(values.cvR2);
+        if (r2 !== null) out.push(`The tree explains ${(r2 * 100).toFixed(1)}% of the spread in the rows it learned from${cv !== null ? `, and ${(cv * 100).toFixed(1)}% of rows it had not seen` : ''}.`);
+      }
+      if (top.length) out.push(`It leaned mostly on ${top.join(', ')}. A tree reads as rules, so follow the branches from the top to see what it does with a row.`);
+      const preds = (values.predictions as unknown[] | undefined) ?? [];
+      if (preds.length) out.push(`${preds.length} row${preds.length === 1 ? ' has' : 's have'} no value yet, and the tree's guess for ${preds.length === 1 ? 'it is' : 'them is'} in the last tab.`);
+      break;
+    }
+    case 'forest': {
+      const task = String(values.task ?? 'class');
+      const imp = (values.importance as { name: string; share: number | null }[] | undefined) ?? [];
+      const top = imp.slice(0, 3).map((i) => i.name);
+      if (task === 'class') {
+        const oob = n(values.oobAccuracy);
+        const base = n(values.baseline);
+        if (oob !== null) out.push(`Scored only on rows each tree had not seen, the forest is right ${oob.toFixed(1)}% of the time${base !== null ? `, against ${base.toFixed(1)}% for always naming the commonest group` : ''}.`);
+      } else {
+        const r2 = n(values.oobR2);
+        if (r2 !== null) out.push(`Scored only on rows each tree had not seen, the forest explains ${(r2 * 100).toFixed(1)}% of the spread.`);
+      }
+      if (top.length) out.push(`${top.join(', ')} carried the most weight. A forest usually predicts better than one tree, but it cannot be read as a set of rules, so use the single tree when you need to explain the decision.`);
+      break;
+    }
     case 'bmd': {
       const bmd = n(values.bmd);
       const bmdl = n(values.bmdl);

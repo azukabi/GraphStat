@@ -5,6 +5,7 @@ import { heatColor } from './heat';
 import { ElisaCurveChart, type ElisaCurveSpec } from './ElisaChart';
 import { CurvesChart, type CurvesSpec } from './CurvesChart';
 import { MatrixHeat, type MatrixHeatSpec } from './MatrixHeat';
+import { BarsChart, TreeChart, type BarsSpec, type TreeSpec } from './TreeChart';
 
 const W = 360;
 const H = 300;
@@ -276,7 +277,9 @@ export type SpecChartData =
   | EstimationSpec
   | ElisaCurveSpec
   | CurvesSpec
-  | MatrixHeatSpec;
+  | MatrixHeatSpec
+  | TreeSpec
+  | BarsSpec;
 
 /** Forest plot. With log false the axis is linear (0.19, meta-analysis); weight sizes the square, pooled rows draw a diamond. */
 export type ForestSpec = { kind: 'forest'; label: string; ref: number; log: boolean; rows: { label: string; est: number | null; lo: number | null; hi: number | null; weight?: number | null; pooled?: boolean }[] };
@@ -381,6 +384,8 @@ export function SpecChart({ spec, xTitle }: { spec: SpecChartData; xTitle: strin
   if (spec.kind === 'elisaCurve') return <ElisaCurveChart spec={spec} />;
   if (spec.kind === 'fitCurves') return <CurvesChart spec={spec} />;
   if (spec.kind === 'matrixHeat') return <MatrixHeat spec={spec} />;
+  if (spec.kind === 'tree') return <TreeChart spec={spec} />;
+  if (spec.kind === 'bars') return <BarsChart spec={spec} />;
   if (spec.kind === 'scree') return <ScreeChart eigenvalues={spec.eigenvalues} selected={spec.selected} xTitle={spec.xLabel} />;
   if (spec.kind === 'dendrogram') return <Dendrogram spec={spec} />;
   if (spec.kind === 'clusterHeat') return <ClusterHeat spec={spec} />;

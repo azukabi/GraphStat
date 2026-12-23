@@ -2968,6 +2968,40 @@ await step('0.27: dates on the X axis, and days between two dates', async () => 
   await win.locator('.grid-head', { hasText: 'Days from Enrolled to Last visit' }).waitFor();
   await shot('422-duration-column');
 });
+await step('0.27: a decision tree and a random forest', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvPredict"] .gallery-open').click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('Decision tree you can read');
+  await win.locator('.modal .tree-form').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 120000 });
+  await win.locator('.tree-chart').first().waitFor({ timeout: 20000 });
+  await shot('423-decision-tree');
+  await win.locator('.res-tabs .tab', { hasText: 'How well it does' }).first().click();
+  const acc = await win.locator('.res-table tr', { hasText: 'rows held back' }).first().textContent();
+  const pct = Number((acc ?? '').match(/(\d+(\.\d+)?)/g)?.pop());
+  if (!(pct > 70)) throw new Error(`cross-validated accuracy should beat 70%, got: ${acc}`);
+  await win.locator('.res-tabs .tab', { hasText: 'Which columns matter' }).first().click();
+  await win.locator('.bars-chart').first().waitFor();
+  await shot('424-tree-importance');
+  await win.locator('.res-tabs .tab', { hasText: 'no value yet' }).first().click();
+  await win.locator('.res-table').getByText('Row 148', { exact: false }).first().waitFor();
+  await shot('425-tree-predictions');
+  // A forest on a measurement: scored on the rows each tree never saw.
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvYieldRuns"] .gallery-open').click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('Random forest (many trees)');
+  await win.locator('.modal .forest-form').waitFor();
+  await win.locator('.modal .forest-trees').fill('80');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('out of bag', { exact: false }).first().waitFor({ timeout: 180000 });
+  const r2row = await win.locator('.res-table tr', { hasText: 'R\u00b2 on rows each tree had not seen' }).first().textContent();
+  const r2 = Number((r2row ?? '').match(/(\d+(\.\d+)?)/g)?.pop());
+  if (!(r2 > 0.5)) throw new Error(`the forest should explain more than half the spread, got: ${r2row}`);
+  await shot('426-random-forest');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

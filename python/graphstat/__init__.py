@@ -114,6 +114,8 @@ ANALYSES = {
     "mmrm": "stage26.run_mmrm",
     "bmd": "stage26.run_bmd",
     "batchfix": "stage26.run_batch",
+    "tree": "trees.run_tree",
+    "forest": "trees.run_forest",
 }
 
 VERSION = "0.26.0"

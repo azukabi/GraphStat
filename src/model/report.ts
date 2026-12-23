@@ -123,6 +123,12 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'bmd':
       s.push(`The benchmark dose was taken from ${p.kind === 'quantal' ? 'a log-logistic model with a background rate fitted by maximum likelihood, with the lower confidence limit from the profile likelihood' : 'an exponential dose-response model fitted by least squares, with confidence limits by the delta method'}, at a benchmark response of ${typeof p.bmr === 'number' ? p.bmr : 0.1}. The highest dose without a clear effect was found by comparing each dose with the control (${p.kind === 'quantal' ? "Fisher's exact test" : "Dunnett's test"}).`);
       break;
+    case 'tree':
+      s.push(`A classification and regression tree was grown by recursive binary splitting, choosing at each step the split that most reduced ${p.task === 'regress' ? 'the within-node variance' : 'the Gini impurity'}, to a maximum depth of ${typeof p.depth === 'number' ? p.depth : 3} with at least ${typeof p.minLeaf === 'number' ? p.minLeaf : 5} rows in a leaf${typeof p.folds === 'number' && p.folds >= 2 ? `; performance on unseen rows was estimated by ${p.folds}-fold cross-validation` : ''}.`);
+      break;
+    case 'forest':
+      s.push(`A random forest of ${typeof p.trees === 'number' ? p.trees : 200} trees was grown, each on a bootstrap sample of the rows with a random subset of the columns considered at every split. Accuracy was measured on the out-of-bag rows, and the importance of each column is its share of the total reduction in impurity.`);
+      break;
     case 'batchfix':
       s.push(`Batch effects were assessed by fitting the readings on the group and the batch together, and are reported as the share of the total sum of squares. Readings were corrected by ${p.method === 'control' ? 'dividing each one by the mean control reading of its own batch' : `shifting each batch to a common mean${p.log ? ' on a log scale' : ''}`}, and the groups were compared before and after the correction.`);
       break;

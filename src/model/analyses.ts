@@ -625,6 +625,18 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { method: 'mean' },
   },
   {
+    type: 'tree', label: 'Decision tree you can read', group: 'Many variables',
+    description: 'Splits the rows by one column at a time into a tree of yes/no questions, shows the rules, how often it is right on rows held back, and which columns it leaned on.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { task: 'auto', depth: 3, minLeaf: 5, folds: 5, seed: 1 },
+  },
+  {
+    type: 'forest', label: 'Random forest (many trees)', group: 'Many variables',
+    description: 'Hundreds of trees, each grown on a fresh draw of the rows. Rows left out of a tree score it, so the accuracy needs no held-back set, and every column gets an importance.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { task: 'auto', trees: 200, mtry: 0, minLeaf: 1, seed: 1 },
+  },
+  {
     type: 'parsurv', label: 'Parametric survival (Weibull and others)', group: 'Time to event',
     description: 'Smooth survival curves of a chosen shape (Weibull, exponential, log-normal, log-logistic): median survival, time ratios and which shape fits best.',
     minSets: 1, maxSets: 999, rawOnly: true, tables: ['survival'],
@@ -927,6 +939,10 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Benchmark dose of ${table.name}`;
     case 'batchfix':
       return `Batch correction of ${table.name}`;
+    case 'tree':
+      return `Decision tree of ${table.name}`;
+    case 'forest':
+      return `Random forest of ${table.name}`;
     case 'parsurv':
       return `Parametric survival of ${table.name}`;
     case 'lda':
@@ -1185,6 +1201,8 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Repeated visits with missing readings (MMRM)', type: 'mmrm' },
       { label: 'Benchmark dose and no-effect dose', type: 'bmd' },
       { label: 'Batch (plate or day) correction', type: 'batchfix' },
+      { label: 'Decision tree you can read', type: 'tree' },
+      { label: 'Random forest (many trees)', type: 'forest' },
       { label: 'Adjusted means and contrasts', type: 'emmeans' },
       { label: "Cochran's Q (several yes/no answers)", type: 'cochranq' },
       { label: 'Mantel-Haenszel (stratified 2×2 tables)', type: 'mh' },
