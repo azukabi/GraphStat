@@ -821,6 +821,43 @@ def _lack_of_fit(s, fit):
     return {"sdRep": math.sqrt(ss_pure / df_pure), "sdLof": math.sqrt(max(0, ss_lof) / df_lof), "F": Fv, "p": p}
 
 
+def _curve_bands(model, fit, xs, level):
+    """Confidence and prediction bands along the curve, by the delta method.
+
+    The gradient of the curve with respect to the free parameters gives the standard error of the
+    fitted Y at each X; the prediction band adds the scatter of a single point.
+    """
+    cov = fit.get("cov")
+    F = fit.get("F")
+    if cov is None or F is None or not len(xs):
+        return None
+    x = np.asarray(xs, float)
+    p = fit["p"]
+    try:
+        base = model.f(x, p)
+        grad = []
+        for n in F.free:
+            h = 1e-6 * max(1.0, abs(p[n]))
+            with np.errstate(all="ignore"):
+                grad.append((model.f(x, {**p, n: p[n] + h}) - base) / h)
+        G = np.column_stack(grad)
+        var = np.einsum("ij,jk,ik->i", G, np.asarray(cov, float), G)
+    except Exception:
+        return None
+    if not np.all(np.isfinite(var)):
+        return None
+    tc = float(stats.t.ppf(0.5 + level / 2, max(fit["df"], 1)))
+    se = np.sqrt(np.clip(var, 0, None))
+    sy = fit.get("sy") or 0.0
+    sp = np.sqrt(np.clip(var, 0, None) + sy ** 2)
+    return {
+        "lo": [float(v) for v in base - tc * se],
+        "hi": [float(v) for v in base + tc * se],
+        "plo": [float(v) for v in base - tc * sp],
+        "phi": [float(v) for v in base + tc * sp],
+    }
+
+
 def _curve_points(model, p, s, n=240):
     x = s.x
     if len(x) == 0:
@@ -1148,7 +1185,11 @@ def run(data, params):
         values["fits"].append({"params": f["p"], "derived": derived, "ci": {k: list(v) for k, v in {**c, **d}.items()},
                                "se": f["se"], "ss": f["ss"], "df": f["df"], "r2": f["r2"], "sy": f["sy"], "lackOfFit": l})
         xs, ys = _curve_points(model, f["p"], s)
-        values["curves"].append({"kind": "points", "x": xs, "y": ys})
+        curve = {"kind": "points", "x": xs, "y": ys}
+        bands = _curve_bands(model, f, xs, level)
+        if bands:
+            curve.update(bands)
+        values["curves"].append(curve)
     if interpolate:
         irows, unknowns = [], []
         for s, f in zip(ser, fits):
@@ -1180,6 +1221,11 @@ def run(data, params):
     cmp_params = [n for n in (params.get("compareParams") or []) if n in model.params]
     if cmp_params and len(ser) > 1 and not glob:
         tabs.append(_compare_params_tab(model, ser, fits, params, level, cmp_params))
+        which = params.get("comparePairs", "none")
+        if which in ("first", "all"):
+            pt = _compare_pairs_tab(model, ser, fits, params, level, cmp_params, which)
+            if pt:
+                tabs.append(pt)
     comp_key = params.get("compareWith")
     if comp_key and comp_key != "none":
         tabs.append(_compare_tab(model, get_model(comp_key, params, "compareEquation"), ser, fits, params))
@@ -1236,6 +1282,63 @@ def _compare_params_tab(model, ser, fits, params, level, names):
         for s_, f in sets[1:]:
             rows.append(row(f"{key[3:]} ratio, {s_.title} / {sets[0][0].title}", num(10 ** (f["p"][key] - base)), fmt="sig4"))
     return {"title": "Compare data sets", "columns": ["", ""], "rows": rows}
+
+
+
+def _pair_test(model, pair, params, level, names):
+    """The extra sum-of-squares F test for one pair of data sets: is one value of the chosen
+    parameters enough for both?"""
+    ser2 = [s_ for s_, _ in pair]
+    try:
+        _, _, glob = _global_fit(model, ser2, {**params, "shared": names}, level)
+    except ValueError:
+        return None
+    ss1 = float(sum(f["ss"] for _, f in pair))
+    df1 = int(sum(f["df"] for _, f in pair))
+    ss0, df0 = float(glob["ss"]), int(glob["df"])
+    dfn = df0 - df1
+    if dfn <= 0 or df1 <= 0 or ss1 <= 0:
+        return None
+    Fv = ((ss0 - ss1) / dfn) / (ss1 / df1)
+    pv = float(stats.f.sf(Fv, dfn, df1)) if Fv > 0 else 1.0
+    return {"F": Fv, "dfn": dfn, "dfd": df1, "p": pv}
+
+
+def _compare_pairs_tab(model, ser, fits, params, level, names, mode):
+    """Only the comparisons asked for: every pair, or each data set against the first.
+    The P values are adjusted by Holm's method, because several tests are made."""
+    sets = [(s_, f) for s_, f in zip(ser, fits) if f is not None]
+    if len(sets) < 3:
+        return None
+    pairs = []
+    if mode == "first":
+        pairs = [(0, j) for j in range(1, len(sets))]
+    else:
+        pairs = [(i, j) for i in range(len(sets)) for j in range(i + 1, len(sets))]
+    out = []
+    for i, j in pairs:
+        r = _pair_test(model, [sets[i], sets[j]], params, level, names)
+        out.append((sets[i][0].title, sets[j][0].title, r))
+    got = [(k, o[2]["p"]) for k, o in enumerate(out) if o[2] is not None]
+    adj = {}
+    order = sorted(got, key=lambda t: t[1])
+    m = len(order)
+    run = 0.0
+    for rank, (k, pv) in enumerate(order):
+        val = min(1.0, (m - rank) * pv)
+        run = max(run, val)
+        adj[k] = run
+    rows = [row("Comparing", ", ".join(names), fmt="text"),
+            row("Pairs", "Each data set against the first" if mode == "first" else "Every pair", fmt="text"),
+            row_cells("", ["F (DFn, DFd)", "P value", "P value (Holm)", "Different?"], ["text"] * 4)]
+    for k, (a, b, r) in enumerate(out):
+        if r is None:
+            rows.append(row_cells(f"{b} vs {a}", ["The shared fit failed", "", "", ""], ["text"] * 4))
+            continue
+        pa = adj.get(k)
+        rows.append(row_cells(f"{b} vs {a}", [f"{s4(r['F'])} ({r['dfn']}, {r['dfd']})", num(r["p"]), num(pa), "Yes" if pa is not None and pa < 0.05 else "No"],
+                              ["text", "p", "p", "text"]))
+    return {"title": "Chosen comparisons", "columns": ["", "", "", "", ""], "rows": rows}
 
 
 def _compare_tab(model1, model2, ser, fits1, params):

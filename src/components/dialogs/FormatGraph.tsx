@@ -546,6 +546,21 @@ function SettingsTab({ draft, setDraft, table }: { draft: Graph; setDraft: (g: G
             </label>
           </Section>
           <Section title="Curves">
+            <div className="pg">
+              <P label="Bands around a fitted curve:">
+                <Sel
+                  className="inp sm fit-bands"
+                  value={draft.fitBands ?? 'none'}
+                  onChange={(v) => set({ fitBands: v })}
+                  options={[
+                    { id: 'none' as const, label: 'None' },
+                    { id: 'confidence' as const, label: 'Confidence band (where the curve itself lies)' },
+                    { id: 'prediction' as const, label: 'Prediction band (where a new point would fall)' },
+                    { id: 'both' as const, label: 'Both bands' },
+                  ]}
+                />
+              </P>
+            </div>
             <label className="check-row">
               <input type="checkbox" checked={draft.showFits !== false} onChange={(e) => set({ showFits: e.target.checked })} /> Show fitted curves and lines from regression analyses
             </label>

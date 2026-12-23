@@ -14,6 +14,12 @@ export interface FitCurve {
   dataSetId: string;
   x: number[];
   y: number[];
+  /** Confidence band of the fitted curve (0.27). */
+  lo?: number[];
+  hi?: number[];
+  /** Prediction band: where a new point would fall (0.27). */
+  plo?: number[];
+  phi?: number[];
 }
 
 interface Pt {
@@ -329,7 +335,29 @@ export function XYGraph({ graph, table, events, fits = [] }: { graph: Graph; tab
       const y = c.y[i];
       if (okX(x) && okY(y)) pts.push(`${px(x).toFixed(2)},${py(y).toFixed(2)}`);
     });
-    return <polyline key={`fit${k}`} className="fit-curve" points={pts.join(' ')} fill="none" stroke={f.lineColor ?? f.color} strokeWidth={Math.max(1.5, f.lineWidth)} strokeDasharray={dashArray(f.linePattern, f.lineWidth)} />;
+    // Bands around the fitted curve (0.27): the confidence band of the curve itself, and the wider
+    // prediction band where a new point would fall.
+    const bands: ReactNode[] = [];
+    const want = g.fitBands ?? 'none';
+    const area = (lo: number[] | undefined, hi: number[] | undefined, key: string, opacity: number) => {
+      if (!lo || !hi) return;
+      const up: string[] = [];
+      const dn: string[] = [];
+      c.x.forEach((x, i) => {
+        if (!okX(x) || !okY(hi[i]) || !okY(lo[i])) return;
+        up.push(`${px(x).toFixed(2)},${py(hi[i]).toFixed(2)}`);
+        dn.unshift(`${px(x).toFixed(2)},${py(lo[i]).toFixed(2)}`);
+      });
+      if (up.length > 1) bands.push(<path key={key} className={key} d={`M${up.join('L')}L${dn.join('L')}Z`} fill={f.color} fillOpacity={opacity} stroke="none" />);
+    };
+    if (want === 'prediction' || want === 'both') area(c.plo, c.phi, 'prediction-band', 0.1);
+    if (want === 'confidence' || want === 'both') area(c.lo, c.hi, 'confidence-band', 0.2);
+    return (
+      <g key={`fit${k}`}>
+        {bands}
+        <polyline className="fit-curve" points={pts.join(' ')} fill="none" stroke={f.lineColor ?? f.color} strokeWidth={Math.max(1.5, f.lineWidth)} strokeDasharray={dashArray(f.linePattern, f.lineWidth)} />
+      </g>
+    );
   });
 
   const id = g.identityLine;

@@ -3044,6 +3044,31 @@ await step('0.27: dumbbell, lollipop, flow between groups and a smoothed trend',
   await win.locator('.graph-page .smooth-band').first().waitFor();
   await shot('430-smoothed-trend');
 });
+await step('0.27: bands around a fitted curve, and chosen comparisons', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="xyThree"] .gallery-open').click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('Nonlinear regression');
+  await win.locator('.modal').waitFor();
+  await win.locator('.modal .an-tab, .modal .tab', { hasText: 'Compare' }).first().click();
+  await win.locator('.modal .compare-params').getByText('LogEC50', { exact: true }).click();
+  await win.locator('.modal .compare-pairs').selectOption('all');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 120000 });
+  await win.locator('.res-tabs .tab', { hasText: 'Chosen comparisons' }).first().click();
+  await win.locator('.res-table').getByText('P value (Holm)', { exact: false }).first().waitFor();
+  await shot('431-chosen-comparisons');
+  // The bands of the fitted curve, on the graph.
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Three compounds' }).first().click();
+  await win.locator('.graph-page .fit-curve').first().waitFor();
+  await sendCmd('change.formatGraph');
+  await win.getByRole('tab', { name: 'Size and layout' }).click();
+  await win.locator('.modal .fit-bands').selectOption('both');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.graph-page .confidence-band').first().waitFor();
+  await win.locator('.graph-page .prediction-band').first().waitFor();
+  await shot('432-curve-bands');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

@@ -659,6 +659,24 @@ export const XY_SAMPLES: { id: string; label: string; description: string; build
       ),
   },
   {
+    id: 'xyThree',
+    label: 'Three compounds on one receptor',
+    description: 'Invented dose-response curves of three compounds in duplicate. X is log(molar concentration). Try nonlinear regression, then compare the EC50s pair by pair.',
+    build: () =>
+      makeXYTable(
+        'Three compounds',
+        'raw',
+        2,
+        [-9, -8.5, -8, -7.5, -7, -6.5, -6, -5.5, -5, -4.5, -4],
+        [
+          { title: 'Compound A', values: [[4.0, 8.1, 16.6, 32.3, 65.7, 86.7, 97.5, 99.4, 102.4, 97.6, 104.2], [7.9, 6.0, 16.8, 35.7, 59.7, 87.5, 94.2, 98.1, 98.2, 98.9, 100.1]] },
+          { title: 'Compound B', values: [[4.4, 0.7, 5.0, 6.3, 18.2, 45.1, 76.5, 92.6, 95.9, 97.5, 97.8], [4.5, 6.7, 5.7, 11.2, 22.0, 49.6, 69.6, 86.0, 96.8, 100.8, 98.8]] },
+          { title: 'Compound C', values: [[5.9, 4.2, 11.0, 30.3, 63.0, 86.2, 93.3, 99.0, 98.0, 99.9, 97.3], [4.8, 5.3, 13.9, 30.5, 59.0, 84.8, 94.2, 98.6, 98.6, 101.4, 98.0]] },
+        ],
+        'log [compound] (M)',
+      ),
+  },
+  {
     id: 'xyLogistic',
     label: 'Logistic: pass or fail by hours practised',
     description: 'Hours of practice (X) and whether each learner passed (1) or failed (0). Try Simple logistic regression.',

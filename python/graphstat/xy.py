@@ -254,7 +254,21 @@ def run_linear(data, params):
     values["curves"] = []
     for s, L in zip(ser, fits):
         lo, hi = float(np.min(s.x)), float(np.max(s.x))
-        values["curves"].append({"kind": "points", "x": [lo, hi], "y": [L["a"] + L["m"] * lo, L["a"] + L["m"] * hi]})
+        # The line is drawn along a grid so that its confidence and prediction bands can curve.
+        xs = np.linspace(lo, hi, 80) if hi > lo else np.array([lo, lo + 1])
+        ys = L["a"] + L["m"] * xs
+        curve = {"kind": "points", "x": [float(v) for v in xs], "y": [float(v) for v in ys]}
+        if L["df"] > 0 and L["sxx"] > 0 and math.isfinite(L["sy"]):
+            tc = float(stats.t.ppf(0.5 + level / 2, L["df"]))
+            se = L["sy"] * np.sqrt(1 / L["N"] + (xs - L["xbar"]) ** 2 / L["sxx"])
+            sp = L["sy"] * np.sqrt(1 + 1 / L["N"] + (xs - L["xbar"]) ** 2 / L["sxx"])
+            curve.update({
+                "lo": [float(v) for v in ys - tc * se],
+                "hi": [float(v) for v in ys + tc * se],
+                "plo": [float(v) for v in ys - tc * sp],
+                "phi": [float(v) for v in ys + tc * sp],
+            })
+        values["curves"].append(curve)
 
     if params.get("residuals", True):
         tabs.append(residual_tab(data, [(s.title, s.x, s.y - (L["a"] + L["m"] * s.x)) for s, L in zip(ser, fits)]))

@@ -244,6 +244,11 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
       break;
     case 'nonlin':
       s.push(`Curves were fitted by nonlinear least-squares regression (model: ${String(p.model ?? 'dose-response')}), with ${pct(p.ciLevel)} ${p.ciMethod === 'asymptotic' ? 'asymptotic' : 'profile likelihood'} confidence intervals for the parameters.`);
+      if (Array.isArray(p.shared) && p.shared.length) s.push(`${(p.shared as string[]).join(' and ')} ${p.shared.length === 1 ? 'was' : 'were'} shared across the data sets, so one value was fitted for all of them.`);
+      if (Array.isArray(p.compareParams) && p.compareParams.length) {
+        s.push(`Whether ${(p.compareParams as string[]).join(' and ')} differed between data sets was tested by an extra sum-of-squares F test against a fit that shares ${p.compareParams.length === 1 ? 'it' : 'them'}.`);
+        if (p.comparePairs === 'first' || p.comparePairs === 'all') s.push(`The same test was then made for ${p.comparePairs === 'first' ? 'each data set against the first' : 'every pair of data sets'}, with P values adjusted by Holm's method.`);
+      }
       break;
     case 'contingency':
       if (p.test === 'mcnemar') {

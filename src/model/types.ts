@@ -270,6 +270,8 @@ export interface Graph {
   showN?: boolean;
   /** Dumbbell and lollipop (0.27): the order of the rows. */
   sortRows?: 'table' | 'value' | 'change';
+  /** XY graphs (0.27): shade the confidence and prediction bands of fitted curves. */
+  fitBands?: 'none' | 'confidence' | 'prediction' | 'both';
   /** XY graphs (0.27): a smoothed trend line through each data set, with a confidence band. */
   smooth?: { on: boolean; span: number; band: boolean; level: number };
   /** Where the legend goes: at the right of the plot (default) or centred below the graph (0.19). */

@@ -820,6 +820,17 @@ function NonlinForm({ params, set, names }: FormProps) {
                 })}
               </div>
               {shared.length > 0 && <p className="muted small">Not available while parameters are shared on the Constrain tab.</p>}
+              {((params.compareParams ?? []) as string[]).length > 0 && (
+                <>
+                  <div className="side-head">Which data sets to compare</div>
+                  <p className="muted">With three or more data sets the test above says only whether they are all alike. Pick the comparisons you want and each one is tested on its own, with the P values adjusted by Holm's method.</p>
+                  <select className="inp compare-pairs" value={String(params.comparePairs ?? 'none')} onChange={(e) => set({ comparePairs: e.target.value })}>
+                    <option value="none">Only the overall test</option>
+                    <option value="first">Each data set against the first</option>
+                    <option value="all">Every pair of data sets</option>
+                  </select>
+                </>
+              )}
             </div>
           );
         if (tab === 'ci')
