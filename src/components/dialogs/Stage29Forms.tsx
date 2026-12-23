@@ -95,8 +95,117 @@ function GageForm(p: Stage11Props) {
   );
 }
 
+/** Which column holds the readings, by its place in the table. */
+function SeriesColumn({ params, set, names }: Stage11Props) {
+  if (names.length < 2) return null;
+  return (
+    <Field label="Column of readings">
+      <Select
+        className="ts-column"
+        value={String(num(params.column, 0))}
+        onChange={(v) => set({ column: Number(v) })}
+        options={names.map((n, i) => [String(i), n] as [string, string])}
+      />
+    </Field>
+  );
+}
+
+function AcfForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        The readings are taken in the order of the rows. Each lag asks how much a reading still looks like the
+        one that many steps earlier.
+      </p>
+      <SeriesColumn {...p} />
+      <Field label="Lags to look at (0 chooses for you)">
+        <NumberInput className="ts-lags" value={num(params.lags, 0)} onChange={(v) => set({ lags: v ?? 0 })} />
+      </Field>
+    </>
+  );
+}
+
+function DecomposeForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        The season is how many readings it takes to come round again: 12 for monthly readings over a year, 7
+        for daily readings over a week, 24 for hourly readings over a day.
+      </p>
+      <SeriesColumn {...p} />
+      <Field label="Season length (readings)">
+        <NumberInput className="ts-period" value={num(params.period, 12)} onChange={(v) => set({ period: v ?? 12 })} />
+      </Field>
+      <Field label="How the parts go together">
+        <Select
+          className="ts-kind"
+          value={str(params.kind, 'additive')}
+          onChange={(v) => set({ kind: v })}
+          options={[
+            ['additive', 'Added: the season moves the reading by so much'],
+            ['multiplicative', 'Multiplied: the season moves it by so many per cent'],
+          ]}
+        />
+      </Field>
+    </>
+  );
+}
+
+function ChangePointForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        Each split has to beat what the best of many splits would manage by chance, so a quiet series is left
+        in one piece.
+      </p>
+      <SeriesColumn {...p} />
+      <Field label="Level a split has to beat">
+        <NumberInput className="ts-alpha" value={num(params.alpha, 0.05)} onChange={(v) => set({ alpha: v ?? 0.05 })} />
+      </Field>
+      <Field label="Shortest stretch to allow (readings)">
+        <NumberInput className="ts-min" value={num(params.minSegment, 3)} onChange={(v) => set({ minSegment: Math.max(2, Math.round(v ?? 3)) })} />
+      </Field>
+    </>
+  );
+}
+
+function ForecastForm(p: Stage11Props) {
+  const { params, set } = p;
+  const seasonal = params.seasonal === true;
+  return (
+    <>
+      <p className="muted">
+        The forecast carries the level and the slope forward, and the season too if you ask for one. The
+        interval widens the further ahead it goes.
+      </p>
+      <SeriesColumn {...p} />
+      <Field label="Steps ahead">
+        <NumberInput className="ts-horizon" value={num(params.horizon, 6)} onChange={(v) => set({ horizon: Math.max(1, Math.round(v ?? 6)) })} />
+      </Field>
+      <label className="check-row">
+        <input type="checkbox" className="ts-seasonal" checked={seasonal} onChange={(e) => set({ seasonal: e.target.checked })} /> The series has a season
+      </label>
+      {seasonal && (
+        <Field label="Season length (readings)">
+          <NumberInput className="ts-fperiod" value={num(params.period, 12)} onChange={(v) => set({ period: v ?? 12 })} />
+        </Field>
+      )}
+      <Field label="Confidence of the interval">
+        <NumberInput className="ts-level" value={num(params.level, 0.95)} onChange={(v) => set({ level: v ?? 0.95 })} />
+      </Field>
+    </>
+  );
+}
+
 export const STAGE29_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   bioeq: BioeqForm,
   validation: ValidationForm,
   gagerr: GageForm,
+  acf: AcfForm,
+  decompose: DecomposeForm,
+  changepoint: ChangePointForm,
+  forecast: ForecastForm,
 };

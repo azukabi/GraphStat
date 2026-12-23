@@ -273,6 +273,7 @@ export type SpecChartData =
   | { kind: 'clusterScatter'; x: (number | null)[]; y: (number | null)[]; cluster: number[]; xLabel: string; yLabel: string; names?: string[] }
   | { kind: 'scree'; eigenvalues: number[]; selected: number; xLabel?: string }
   | { kind: 'residuals'; sets: { title: string; x: number[]; r: (number | null)[] }[] }
+  | { kind: 'acf'; label: string; band: number | null; bars: { lag: number; value: number | null }[] }
   | { kind: 'ciDiff'; label: string; rows: { label: string; diff: number; lo: number; hi: number }[]; margins?: (number | null)[] }
   | EstimationSpec
   | ElisaCurveSpec
@@ -332,13 +333,50 @@ export function SpecChart({ spec, xTitle }: { spec: SpecChartData; xTitle: strin
         {spec.curves.map((c, i) => (
           <path
             key={i}
-            d={c.x.map((xv, j) => (fin(xv) && fin(c.y[j]) ? `${j ? 'L' : 'M'}${x(xv)},${y(c.y[j] as number)}` : '')).join('')}
+            // A gap in the curve (a blank at the start or in the middle) lifts the pen: the next
+            // point has to start a new piece, not join to nothing.
+            d={(() => {
+              let pen = false;
+              return c.x
+                .map((xv, j) => {
+                  if (!fin(xv) || !fin(c.y[j])) {
+                    pen = false;
+                    return '';
+                  }
+                  const cmd = pen ? 'L' : 'M';
+                  pen = true;
+                  return `${cmd}${x(xv)},${y(c.y[j] as number)}`;
+                })
+                .join('');
+            })()}
             fill="none"
             stroke={SERIES[i % SERIES.length]}
             strokeWidth={2}
           />
         ))}
         <Legend names={spec.curves.map((c) => c.title)} />
+      </Chart>
+    );
+  }
+  if (spec.kind === 'acf') {
+    // One stem for each lag, with the band inside which a value is no more than chance.
+    const bars = spec.bars.filter((b) => fin(b.value));
+    if (!bars.length) return null;
+    const band = fin(spec.band) ? spec.band : 0;
+    const top = Math.max(1e-9, ...bars.map((b) => Math.abs(b.value as number)), band);
+    const { x, y } = linScales([0.5, bars.length + 0.5], [-top * 1.1, top * 1.1]);
+    return (
+      <Chart className="spec-chart acf-chart" x={x} y={y} xTitle="Lag" yTitle={spec.label}>
+        {band > 0 && (
+          <rect x={x(0.5)} y={y(band)} width={x(bars.length + 0.5) - x(0.5)} height={Math.abs(y(-band) - y(band))} fill="#0057ff" fillOpacity={0.08} />
+        )}
+        <line x1={x(0.5)} x2={x(bars.length + 0.5)} y1={y(0)} y2={y(0)} stroke="#444" />
+        {bars.map((b) => (
+          <g key={b.lag} className="acf-stem">
+            <line x1={x(b.lag)} x2={x(b.lag)} y1={y(0)} y2={y(b.value as number)} stroke={Math.abs(b.value as number) > band ? '#ff1e56' : '#0057ff'} strokeWidth={2} />
+            <circle cx={x(b.lag)} cy={y(b.value as number)} r={2.6} fill={Math.abs(b.value as number) > band ? '#ff1e56' : '#0057ff'} />
+          </g>
+        ))}
       </Chart>
     );
   }

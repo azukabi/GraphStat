@@ -877,6 +877,30 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { interactionAlpha: 0.25 },
   },
   {
+    type: 'acf', label: 'Memory in a series (autocorrelation)', group: 'Readings in order',
+    description: 'How much each reading still looks like the ones before it, lag by lag, with the Ljung-Box test for memory in the series as a whole.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['column', 'xy', 'multivar'],
+    defaults: { column: 0, lags: 0 },
+  },
+  {
+    type: 'decompose', label: 'Trend and season in a series', group: 'Readings in order',
+    description: 'Split a series into the trend it follows, the shape that repeats every season, and what is left over.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['column', 'xy', 'multivar'],
+    defaults: { column: 0, period: 12, kind: 'additive' },
+  },
+  {
+    type: 'changepoint', label: 'Where a series changed', group: 'Readings in order',
+    description: 'Find the points where the series moved to a new level, splitting again inside each stretch while each split is worth more than chance.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['column', 'xy', 'multivar'],
+    defaults: { column: 0, alpha: 0.05, minSegment: 3 },
+  },
+  {
+    type: 'forecast', label: 'Where a series is heading (forecast)', group: 'Readings in order',
+    description: 'Exponential smoothing with a level, a slope and an optional season, carried forward a few steps with an interval that widens as it goes.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['column', 'xy', 'multivar'],
+    defaults: { column: 0, horizon: 6, period: 12, seasonal: false, level: 0.95 },
+  },
+  {
     type: 'interim', label: 'Interim looks: when a study may stop', group: 'Study planning',
     description: 'How far from zero the result has to be at each interim look for the study to stop early, so that the overall false-positive rate is still the one you chose.',
     minSets: 0, maxSets: 999, rawOnly: false, tables: ['column', 'xy', 'grouped', 'contingency', 'survival', 'parts', 'nested', 'multivar'],
@@ -1047,6 +1071,14 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Shelf life of ${table.name}`;
     case 'bioeq':
       return `Bioequivalence of ${table.name}`;
+    case 'acf':
+      return `Memory in ${table.name}`;
+    case 'decompose':
+      return `Trend and season in ${table.name}`;
+    case 'changepoint':
+      return `Changes in ${table.name}`;
+    case 'forecast':
+      return `Forecast of ${table.name}`;
     case 'validation':
       return `Method validation of ${table.name}`;
     case 'gagerr':
@@ -1379,6 +1411,15 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
     ],
   },
   { label: 'Curves from equations', items: [{ label: 'Plot a function', type: 'function' }] },
+  {
+    label: 'Readings in order',
+    items: [
+      { label: 'Memory in a series (autocorrelation)', type: 'acf' },
+      { label: 'Trend and season in a series', type: 'decompose' },
+      { label: 'Where a series changed', type: 'changepoint' },
+      { label: 'Where a series is heading (forecast)', type: 'forecast' },
+    ],
+  },
   { label: 'Study planning', items: [{ label: 'Interim looks: when a study may stop', type: 'interim' }, { label: 'Sample size from a pilot', type: 'pilotn' }] },
   { label: 'Simulate data', items: [{ label: 'Simulate XY data', type: 'simXY' }, { label: 'Simulate column data', type: 'simColumn' }, { label: 'Simulate 2x2 contingency table', type: 'sim2x2' }, { label: 'Monte Carlo analysis', type: 'montecarlo' }] },
   {

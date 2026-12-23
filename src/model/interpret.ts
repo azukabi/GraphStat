@@ -308,6 +308,42 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('The interval, not the ratio on its own, is what decides: a ratio near 100% with a wide interval is not a pass.');
       break;
     }
+    case 'acf': {
+      const first = (values.acf as (number | null)[] | undefined)?.[0];
+      const p0 = n(values.p);
+      const band = n(values.band);
+      if (typeof first === 'number' && band !== null) out.push(`One step apart, readings correlate ${first.toFixed(2)}; anything beyond ±${band.toFixed(2)} is more than chance.`);
+      if (p0 !== null) out.push(p0 < 0.05
+        ? 'The series carries memory, so treating the readings as independent would overstate how much you know.'
+        : 'There is no memory worth speaking of: the readings behave like independent draws.');
+      break;
+    }
+    case 'decompose': {
+      const ts = n(values.trendStrength);
+      const ss = n(values.seasonStrength);
+      if (ts !== null && ss !== null) {
+        out.push(`The trend accounts for ${(ts * 100).toFixed(0)}% of the movement and the season for ${(ss * 100).toFixed(0)}%, on a scale where 100% would be all of it.`);
+        out.push(ss > 0.6 ? `The season of ${values.period} readings is the clearer of the two.` : 'The season is weak here, so the shape that repeats is not worth leaning on.');
+      }
+      break;
+    }
+    case 'changepoint': {
+      const count = n(values.count);
+      const where = (values.changes as (number | null)[] | undefined) ?? [];
+      if (count === 0) out.push('The series stays at one level throughout: no change beat what the best of many splits would manage by chance.');
+      else if (count !== null) out.push(`The series changed level ${count === 1 ? 'once' : `${count} times`}, at ${where.map((w) => (typeof w === 'number' ? String(w) : '?')).join(', ')}.`);
+      break;
+    }
+    case 'forecast': {
+      const f = (values.forecast as (number | null)[] | undefined) ?? [];
+      const lo = (values.lo as (number | null)[] | undefined) ?? [];
+      const hi = (values.hi as (number | null)[] | undefined) ?? [];
+      const mape = n(values.mape);
+      if (typeof f[0] === 'number') out.push(`The next reading is put at ${(f[0] as number).toPrecision(4)}${typeof lo[0] === 'number' && typeof hi[0] === 'number' ? `, between ${(lo[0] as number).toPrecision(4)} and ${(hi[0] as number).toPrecision(4)}` : ''}.`);
+      if (mape !== null && Number.isFinite(mape)) out.push(`On the readings it has already seen, it misses by about ${mape.toFixed(1)}%.`);
+      out.push('The interval covers the usual wobble, not the pattern itself changing, so treat a long forecast with care.');
+      break;
+    }
     case 'validation': {
       const slope = n(values.slope);
       const rec = n(values.recovery);

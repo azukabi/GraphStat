@@ -132,6 +132,10 @@ ANALYSES = {
     "bioeq": "bioeq.run_bioeq",
     "validation": "validation.run_validation",
     "gagerr": "validation.run_gagerr",
+    "acf": "timeseries.run_acf",
+    "decompose": "timeseries.run_decompose",
+    "changepoint": "timeseries.run_changepoint",
+    "forecast": "timeseries.run_forecast",
 }
 
 VERSION = "0.28.0"

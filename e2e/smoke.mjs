@@ -3465,6 +3465,36 @@ await step('0.29: method validation and Gage R&R', async () => {
   if (!(pct > 0 && pct < 30)) throw new Error(`the gauge should be usable: ${share.join(' | ')}`);
   await shot('472-gage-rr');
 });
+await step('0.29: a series in order: memory, season, changes and a forecast', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="xySeries"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.ts-period').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Strength of the season', { exact: false }).first().waitFor({ timeout: 120000 });
+  const strength = await win.locator('.res-table tr').filter({ hasText: /^Strength of the season/ }).first().locator('td, th').allTextContents();
+  if (!(Number((strength[1] ?? '').trim()) > 0.5)) throw new Error(`the sample has a clear season: ${strength.join(' | ')}`);
+  await shot('473-trend-and-season');
+  // The same series: memory, then where it changed, then where it is heading.
+  await analyze('Memory in a series (autocorrelation)');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.acf-chart').waitFor({ timeout: 120000 });
+  const stems = await win.locator('.acf-chart .acf-stem').count();
+  if (stems < 5) throw new Error(`the autocorrelation chart should have a stem for each lag: ${stems}`);
+  await shot('474-autocorrelation');
+  await analyze('Where a series changed');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Changes found', { exact: false }).first().waitFor({ timeout: 120000 });
+  const found = await win.locator('.res-table tr').filter({ hasText: /^Changes found/ }).first().locator('td, th').allTextContents();
+  if (!(Number((found[1] ?? '').trim()) >= 1)) throw new Error(`the sample steps up partway through: ${found.join(' | ')}`);
+  await shot('475-changes');
+  await analyze('Where a series is heading (forecast)');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 120000 });
+  await win.locator('.tab', { hasText: 'How well it fits' }).click();
+  await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
+  await shot('476-forecast');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

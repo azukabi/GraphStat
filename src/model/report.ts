@@ -120,6 +120,18 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'bioeq':
       s.push(`Bioequivalence was assessed on log-transformed data. ${p.design === 'parallel' ? 'The two groups were compared by a t test on the log scale.' : 'A linear model with subject, period and formulation as fixed effects was fitted to the log-transformed measurements.'} The ratio of geometric means (test over reference) is given with its ${typeof p.alpha === 'number' ? (100 - 2 * p.alpha * 100).toFixed(0) : '90'}% confidence interval, judged against acceptance limits of ${typeof p.lower === 'number' ? p.lower : 80}% to ${typeof p.upper === 'number' ? p.upper : 125}%. The within-subject coefficient of variation was derived from the residual mean square, and the sample size for a future study was computed from it.`);
       break;
+    case 'acf':
+      s.push('The autocorrelation and partial autocorrelation functions were computed on the series in order, with approximate ±1.96/√n limits, and serial dependence was tested by the Ljung-Box portmanteau statistic.');
+      break;
+    case 'decompose':
+      s.push(`The series was decomposed into trend, seasonal and remainder components by a centred moving average of length ${typeof p.period === 'number' ? p.period : 12}${p.kind === 'multiplicative' ? ' on the log scale (multiplicative decomposition)' : ' (additive decomposition)'}, with seasonal indices taken as the mean detrended value at each position and centred to sum to zero. Trend and seasonal strength are reported as 1 minus the variance ratio of the remainder.`);
+      break;
+    case 'changepoint':
+      s.push(`Changes in level were located by binary segmentation on the residual sum of squares, each candidate split tested by an F test with a Bonferroni-style correction for the number of positions searched at a level of ${typeof p.alpha === 'number' ? p.alpha : 0.05}, with segments of at least ${typeof p.minSegment === 'number' ? p.minSegment : 3} readings.`);
+      break;
+    case 'forecast':
+      s.push(`The series was forecast by exponential smoothing with a level and a trend${p.seasonal ? ' and an additive season' : ''}, with the smoothing parameters chosen by minimising the one-step-ahead sum of squared errors. Prediction intervals were formed from the residual standard deviation, widening with the square root of the horizon, at a ${typeof p.level === 'number' ? (p.level * 100).toFixed(0) : '95'}% level.`);
+      break;
     case 'validation':
       s.push(`Method performance was assessed by least-squares regression of the measured values on the nominal amounts, with ${typeof p.confidence === 'number' ? (p.confidence * 100).toFixed(0) : '95'}% confidence intervals for slope and intercept and a lack-of-fit test against pure error from the replicates. Recovery was computed at each level. Repeatability and intermediate precision were obtained from a one-way random-effects analysis of variance with run as the random factor, and combined with the bias into a standard uncertainty, expanded with a coverage factor of 2.`);
       break;
