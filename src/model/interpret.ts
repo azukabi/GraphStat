@@ -308,6 +308,17 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('The interval, not the ratio on its own, is what decides: a ratio near 100% with a wide interval is not a pass.');
       break;
     }
+    case 'modelcheck': {
+      const auc = n(values.auc);
+      const acc = n(values.accuracy);
+      const r2 = n(values.r2);
+      if (auc !== null) out.push(`On rows it had not seen, the model separates ${values.positive} from the rest with an area under the ROC curve of ${auc.toFixed(3)}${auc > 0.8 ? ', which is strong' : auc > 0.7 ? ', which is fair' : ', which is weak'}.`);
+      if (acc !== null && auc === null) out.push(`It calls ${acc.toFixed(1)}% of the held-out rows correctly.`);
+      if (r2 !== null) out.push(`It explains ${(r2 * 100).toFixed(1)}% of the spread in rows it had not seen; the typical miss is ${(n(values.rmse) ?? 0).toPrecision(3)}.`);
+      out.push(`These come from ${values.folds}-fold cross-validation${(n(values.repeats) ?? 1) > 1 ? `, repeated ${values.repeats} times` : ''}, so they are not flattered by the model having seen the answers.`);
+      if (n(values.predicted)) out.push(`${values.predicted} row${n(values.predicted) === 1 ? '' : 's'} with no answer yet have been filled in on the last tab.`);
+      break;
+    }
     case 'acf': {
       const first = (values.acf as (number | null)[] | undefined)?.[0];
       const p0 = n(values.p);

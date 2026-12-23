@@ -136,6 +136,7 @@ ANALYSES = {
     "decompose": "timeseries.run_decompose",
     "changepoint": "timeseries.run_changepoint",
     "forecast": "timeseries.run_forecast",
+    "modelcheck": "modelcheck.run_modelcheck",
 }
 
 VERSION = "0.28.0"

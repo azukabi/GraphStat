@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Field, NumberInput } from '../Modal';
 import type { AnalysisType } from '../../model/types';
-import type { Stage11Props } from './Stage11Forms';
+import { Predictors, VarPick, type Stage11Props } from './Stage11Forms';
 import { Select } from './Stage24Forms';
 import { RoleColumns } from './Stage25Forms';
 
@@ -92,6 +92,46 @@ function GageForm(p: Stage11Props) {
       </Field>
       <p className="muted small">Above that level the interaction is folded into the measuring error, which is the usual practice.</p>
     </>
+  );
+}
+
+function ModelCheckForm(p: Stage11Props) {
+  const { params, set, names } = p;
+  const out = str(params.outcome, names[0] ?? '');
+  const model = str(params.model, 'auto');
+  return (
+    <div className="form modelcheck-form">
+      <p className="muted">
+        The rows are split into folds. Each fold in turn is held back, the model is fitted on the rest and
+        asked about the rows it has not seen, so the scores are the ones to expect on new data. Rows whose
+        answer is blank are filled in by a model fitted on all the rest.
+      </p>
+      <VarPick label="Column to predict" value={out} names={names} onChange={(v) => set({ outcome: v, predictors: undefined })} />
+      <Field label="Model">
+        <Select
+          className="mc-model"
+          value={model}
+          onChange={(v) => set({ model: v })}
+          options={[
+            ['auto', 'Pick for me: regression for a measurement, logistic for a yes or no'],
+            ['linear', 'Linear regression (a measurement)'],
+            ['logistic', 'Logistic regression (a yes or no)'],
+            ['tree', 'One decision tree'],
+            ['forest', 'A forest of trees'],
+          ]}
+        />
+      </Field>
+      <Field label="Folds">
+        <NumberInput className="mc-folds" value={num(params.folds, 5)} onChange={(v) => set({ folds: Math.max(2, Math.round(v ?? 5)) })} min={2} max={20} step={1} />
+      </Field>
+      <Field label="Times to repeat the whole thing">
+        <NumberInput className="mc-repeats" value={num(params.repeats, 1)} onChange={(v) => set({ repeats: Math.max(1, Math.round(v ?? 1)) })} min={1} max={20} step={1} />
+      </Field>
+      <Field label="Chance above which it says yes">
+        <NumberInput className="mc-cutoff" value={num(params.cutoff, 0.5)} onChange={(v) => set({ cutoff: v ?? 0.5 })} min={0.01} max={0.99} step={0.05} />
+      </Field>
+      <Predictors {...p} exclude={[out]} />
+    </div>
   );
 }
 
@@ -204,6 +244,7 @@ export const STAGE29_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   bioeq: BioeqForm,
   validation: ValidationForm,
   gagerr: GageForm,
+  modelcheck: ModelCheckForm,
   acf: AcfForm,
   decompose: DecomposeForm,
   changepoint: ChangePointForm,

@@ -877,6 +877,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { interactionAlpha: 0.25 },
   },
   {
+    type: 'modelcheck', label: 'Check a model on data it has not seen', group: 'Many variables',
+    description: 'Cross-validation: fit on most of the rows, predict the rest, and repeat until every row has been predicted by a model that never saw it. Accuracy, a confusion matrix, a ROC curve and whether the chances it gives are honest.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { model: 'auto', folds: 5, repeats: 1, seed: 1, cutoff: 0.5, bins: 10, trees: 200, depth: 4, minLeaf: 5 },
+  },
+  {
     type: 'acf', label: 'Memory in a series (autocorrelation)', group: 'Readings in order',
     description: 'How much each reading still looks like the ones before it, lag by lag, with the Ljung-Box test for memory in the series as a whole.',
     minSets: 1, maxSets: 999, rawOnly: true, tables: ['column', 'xy', 'multivar'],
@@ -1071,6 +1077,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Shelf life of ${table.name}`;
     case 'bioeq':
       return `Bioequivalence of ${table.name}`;
+    case 'modelcheck':
+      return `Model check of ${table.name}`;
     case 'acf':
       return `Memory in ${table.name}`;
     case 'decompose':
@@ -1363,6 +1371,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Groups that were not randomised (propensity score)', type: 'propensity' },
       { label: 'Stability and shelf life', type: 'shelflife' },
       { label: 'Bioequivalence (crossover or parallel)', type: 'bioeq' },
+      { label: 'Check a model on data it has not seen', type: 'modelcheck' },
       { label: 'Method validation: linearity, recovery and precision', type: 'validation' },
       { label: 'Gage R&R: is the measuring good enough?', type: 'gagerr' },
       { label: 'Cox model with a covariate that changes (time-varying)', type: 'tvcox' },

@@ -120,6 +120,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'bioeq':
       s.push(`Bioequivalence was assessed on log-transformed data. ${p.design === 'parallel' ? 'The two groups were compared by a t test on the log scale.' : 'A linear model with subject, period and formulation as fixed effects was fitted to the log-transformed measurements.'} The ratio of geometric means (test over reference) is given with its ${typeof p.alpha === 'number' ? (100 - 2 * p.alpha * 100).toFixed(0) : '90'}% confidence interval, judged against acceptance limits of ${typeof p.lower === 'number' ? p.lower : 80}% to ${typeof p.upper === 'number' ? p.upper : 125}%. The within-subject coefficient of variation was derived from the residual mean square, and the sample size for a future study was computed from it.`);
       break;
+    case 'modelcheck':
+      s.push(`Predictive performance was estimated by ${typeof p.folds === 'number' ? p.folds : 5}-fold cross-validation${typeof p.repeats === 'number' && p.repeats > 1 ? `, repeated ${p.repeats} times` : ''}: the model was refitted on each training split and used to predict the held-out rows. For a binary outcome, discrimination is reported as the area under the ROC curve with a confusion matrix at a cut-off of ${typeof p.cutoff === 'number' ? p.cutoff : 0.5}, and calibration by grouping the predicted probabilities and comparing them with the observed frequencies; for a measured outcome, held-out R squared, RMSE and MAE are reported.`);
+      break;
     case 'acf':
       s.push('The autocorrelation and partial autocorrelation functions were computed on the series in order, with approximate ±1.96/√n limits, and serial dependence was tested by the Ljung-Box portmanteau statistic.');
       break;

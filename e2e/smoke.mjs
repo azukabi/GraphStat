@@ -3495,6 +3495,29 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.29: checking a model on rows it has not seen', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvPredict"] .gallery-open').click();
+  await win.locator('.nav-item', { hasText: 'Improvement' }).first().waitFor();
+  await analyze('Check a model on data it has not seen');
+  await win.locator('.mc-model').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Area under the ROC curve', { exact: false }).first().waitFor({ timeout: 120000 });
+  const auc = await win.locator('.res-table tr').filter({ hasText: /^Area under the ROC curve/ }).first().locator('td, th').allTextContents();
+  const v = Number((auc[1] ?? '').trim());
+  if (!(v > 0.5 && v <= 1)) throw new Error(`the model should do better than chance: ${auc.join(' | ')}`);
+  await shot('477-model-check');
+  await win.locator('.tab', { hasText: 'Confusion matrix' }).click();
+  await win.locator('.res-table').first().waitFor();
+  await shot('478-confusion-matrix');
+  await win.locator('.tab', { hasText: 'Are the chances honest' }).click();
+  await win.locator('.res-table').first().waitFor();
+  await shot('479-calibration');
+  await win.locator('.tab', { hasText: 'Rows with no answer yet' }).click();
+  const filled = await win.locator('.res-table tr').count();
+  if (filled < 3) throw new Error(`the three blank rows should be filled in: ${filled}`);
+  await shot('480-filled-in');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();
