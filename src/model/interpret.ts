@@ -308,6 +308,14 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('The interval, not the ratio on its own, is what decides: a ratio near 100% with a wide interval is not a pass.');
       break;
     }
+    case 'survey': {
+      const a = n(values.alpha);
+      const om = n(values.omega);
+      if (a !== null) out.push(`The ${values.items} questions hang together ${a < 0.6 ? 'poorly' : a < 0.7 ? 'only loosely' : a < 0.8 ? 'acceptably' : a < 0.9 ? 'well' : 'very closely'}: alpha ${a.toFixed(3)}${om !== null ? `, omega ${om.toFixed(3)}` : ''}, from ${values.people} people.`);
+      if (a !== null && a > 0.95) out.push('An alpha above 0.95 often means some questions are near-duplicates, so the scale could be shortened.');
+      if (values.weakest) out.push(`${values.weakest} agrees least with the rest; see its item-rest correlation and what alpha would be without it.`);
+      break;
+    }
     case 'modelcheck': {
       const auc = n(values.auc);
       const acc = n(values.accuracy);

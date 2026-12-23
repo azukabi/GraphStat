@@ -877,6 +877,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { interactionAlpha: 0.25 },
   },
   {
+    type: 'survey', label: 'Questionnaire: how the questions behave', group: 'Agreement and reliability',
+    description: 'One column per question, one row per person. Cronbach\'s alpha and McDonald\'s omega, each question\'s item-rest correlation, loading and discrimination, the share who gave each answer, and a diverging chart of the scale.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: {},
+  },
+  {
     type: 'modelcheck', label: 'Check a model on data it has not seen', group: 'Many variables',
     description: 'Cross-validation: fit on most of the rows, predict the rest, and repeat until every row has been predicted by a model that never saw it. Accuracy, a confusion matrix, a ROC curve and whether the chances it gives are honest.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1077,6 +1083,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Shelf life of ${table.name}`;
     case 'bioeq':
       return `Bioequivalence of ${table.name}`;
+    case 'survey':
+      return `Questionnaire: ${table.name}`;
     case 'modelcheck':
       return `Model check of ${table.name}`;
     case 'acf':
@@ -1397,6 +1405,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: "Fleiss' kappa", type: 'fleiss' },
       { label: 'Intraclass correlation (ICC)', type: 'icc' },
       { label: "Cronbach's alpha", type: 'cronbach' },
+      { label: 'Questionnaire: how the questions behave', type: 'survey' },
       { label: 'Kaplan-Meier survival', type: 'mvSurvival' },
       { label: 'Cox proportional hazards regression', type: 'cox' },
       { label: 'Principal Component Analysis (PCA)', type: 'pca' },

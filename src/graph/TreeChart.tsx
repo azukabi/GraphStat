@@ -165,3 +165,87 @@ export function ControlChart({ spec }: { spec: ControlSpec }) {
     </svg>
   );
 }
+
+export type LikertSpec = { kind: 'likert'; label?: string; levels: string[]; items: { label: string; values: number[] }[] };
+
+const LIKERT_COLORS = ['#d62828', '#f4813f', '#b9b9b9', '#4895ef', '#1b4ed8'];
+
+/** A ramp of the right length: strong disagree on the left, strong agree on the right, grey in the middle. */
+function likertRamp(k: number): string[] {
+  if (k <= 1) return ['#4895ef'];
+  if (k <= 5) return [0, 1, 2, 3, 4].filter((i) => i < 5).slice(0, k).map((i) => LIKERT_COLORS[Math.round((i * 4) / (k - 1))]);
+  const out: string[] = [];
+  for (let i = 0; i < k; i += 1) {
+    const t = i / (k - 1);
+    const warm = t < 0.5;
+    const u = warm ? 1 - t * 2 : (t - 0.5) * 2;
+    const c = warm ? [214, 40, 40] : [27, 78, 216];
+    const g = [185, 185, 185];
+    out.push(`rgb(${c.map((v, j) => Math.round(g[j] + (v - g[j]) * u)).join(',')})`);
+  }
+  return out;
+}
+
+/** Each question is one bar, centred on the middle of the scale: unfavourable answers run left of
+ *  the line, favourable ones right, and a middle level straddles it. */
+export function LikertChart({ spec }: { spec: LikertSpec }) {
+  const items = spec.items.filter((it) => it.values.some((v) => Number.isFinite(v)));
+  if (!items.length) return null;
+  const k = spec.levels.length;
+  const colors = likertRamp(k);
+  const mid = (k - 1) / 2;
+  // How far the longest bar reaches either side of the line.
+  const offsets = items.map((it) => {
+    let left = 0;
+    for (let i = 0; i < k; i += 1) {
+      const v = it.values[i] ?? 0;
+      if (i < mid) left += v;
+      else if (i === mid) left += v / 2;
+    }
+    return left;
+  });
+  const totals = items.map((it) => it.values.reduce((a, b) => a + (b || 0), 0));
+  const leftMax = Math.max(...offsets, 1);
+  const rightMax = Math.max(...items.map((_it, i) => totals[i] - offsets[i]), 1);
+  const span = Math.max(leftMax, rightMax);
+  const half = 230;
+  const labelW = 150;
+  const rowH = 24;
+  const top = 44;
+  const height = top + items.length * rowH + 30;
+  const zero = labelW + half;
+  const px = (pct: number) => (pct / span) * half;
+  const ticks = [-100, -75, -50, -25, 0, 25, 50, 75, 100].filter((t) => Math.abs(t) <= span + 1e-9);
+  return (
+    <svg className="likert-chart" xmlns="http://www.w3.org/2000/svg" width={labelW + half * 2 + 30} height={height} fontFamily="Arial, Helvetica, sans-serif" style={{ background: '#fff' }}>
+      {spec.levels.map((lv, i) => (
+        <g key={`key-${lv}`}>
+          <rect x={labelW + i * 56} y={6} width={10} height={10} fill={colors[i]} />
+          <text x={labelW + i * 56 + 14} y={15} fontSize={10} fill="#333">{lv}</text>
+        </g>
+      ))}
+      {ticks.map((t) => (
+        <g key={`tick-${t}`}>
+          <line x1={zero + px(t)} y1={top - 6} x2={zero + px(t)} y2={top + items.length * rowH} stroke={t === 0 ? '#555' : '#e6e6e6'} strokeWidth={t === 0 ? 1.2 : 1} />
+          <text x={zero + px(t)} y={top + items.length * rowH + 14} fontSize={9} fill="#5a636c" textAnchor="middle">{Math.abs(t)}</text>
+        </g>
+      ))}
+      {items.map((it, r) => {
+        let x = zero - px(offsets[r]);
+        const y = top + r * rowH + 3;
+        return (
+          <g key={it.label}>
+            <text x={labelW - 8} y={y + 12} fontSize={10} fill="#333" textAnchor="end">{it.label}</text>
+            {it.values.map((v, i) => {
+              const w = px(v || 0);
+              const rect = <rect key={`${it.label}-${i}`} x={x} y={y} width={Math.max(0, w)} height={rowH - 8} fill={colors[i]} />;
+              x += w;
+              return rect;
+            })}
+          </g>
+        );
+      })}
+      <text x={labelW} y={height - 4} fontSize={10} fill="#5a636c">{spec.label ?? 'Answers (%)'}</text>
+    </svg>
+  );
+}

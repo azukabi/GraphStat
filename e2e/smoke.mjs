@@ -3495,6 +3495,24 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.29: how a questionnaire behaves', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvSurvey"] .gallery-open').click();
+  await win.locator('.nav-item', { hasText: 'Survey items' }).first().waitFor();
+  await analyze('Questionnaire: how the questions behave');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText("McDonald's omega", { exact: false }).first().waitFor({ timeout: 120000 });
+  const a = await win.locator('.res-table tr').filter({ hasText: /^Cronbach/ }).first().locator('td, th').allTextContents();
+  const alpha = Number((a[1] ?? '').trim());
+  if (!(alpha > 0.5 && alpha <= 1)) throw new Error(`the survey items should hang together: ${a.join(' | ')}`);
+  await shot('481-questionnaire');
+  await win.locator('.tab', { hasText: 'Question by question' }).click();
+  await win.locator('.res-table').first().waitFor();
+  await shot('482-item-analysis');
+  await win.locator('.tab', { hasText: 'Who answered what' }).click();
+  await win.locator('.likert-chart').waitFor();
+  await shot('483-likert-chart');
+});
 await step('0.29: checking a model on rows it has not seen', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvPredict"] .gallery-open').click();

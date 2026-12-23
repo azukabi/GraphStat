@@ -137,6 +137,7 @@ ANALYSES = {
     "changepoint": "timeseries.run_changepoint",
     "forecast": "timeseries.run_forecast",
     "modelcheck": "modelcheck.run_modelcheck",
+    "survey": "survey.run_survey",
 }
 
 VERSION = "0.28.0"
