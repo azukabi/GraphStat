@@ -90,6 +90,12 @@ export function makeGraph(table: DataTable): Graph {
     if (g.plotWidth) g.plotWidth = Math.round(g.plotWidth * pr.graphScale);
   }
   if (pr.colorScheme && pr.colorScheme !== g.colorScheme) applyScheme(g, pr.colorScheme);
+  // Dates on the X column (0.27): the X axis counts days, so its ticks are days, months or years.
+  if (table.xDates) {
+    g.x.dates = true;
+    if (table.dateFormat) g.x.dateFormat = table.dateFormat;
+    g.x.labelAngle = 45;
+  }
   return g;
 }
 

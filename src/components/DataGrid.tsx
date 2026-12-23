@@ -3,6 +3,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import type { Draft } from 'immer';
 import type { DataTable, Id, Project } from '../model/types';
 import { edit, openDialog, showToast } from '../model/store';
+import { formatDate, looksLikeDates, parseDate, type DateOrder } from '../model/dates';
 import { formatCell, isExcluded, makeDataSet, parseNumber, subTitles, tableSubCount, trimRowCount } from '../model/table';
 import { formatFor } from '../graph/defaults';
 import { parsePasted } from '../model/paste';
@@ -64,11 +65,31 @@ export function DataGrid({ table }: { table: DataTable }) {
     c1: Math.max(active.c, anchor.c),
   };
 
+  // Date columns (0.27): the numbers are days since 1970, written and typed as dates.
+  const isDateCol = useCallback(
+    (c: number) => {
+      const col = cols[c];
+      if (!col) return false;
+      if (col.ds === -2) return !!table.xDates;
+      return col.ds >= 0 && !!table.dataSets[col.ds]?.dates;
+    },
+    [cols, table],
+  );
+  const readCell = useCallback(
+    (c: number, text: string): number | null | undefined => {
+      if (!isDateCol(c)) return parseNumber(text);
+      if (text.trim() === '') return parseNumber(text);
+      const v = parseDate(text, table.dateOrder ?? 'dmy');
+      return v === null ? parseNumber(text) : v;
+    },
+    [isDateCol, table.dateOrder],
+  );
+
   const cellText = useCallback(
     (r: number, c: number): string => {
       const col = cols[c];
       if (col.ds === -1) return table.rowTitles[r] ?? '';
-      if (col.ds === -2) return formatCell(table.x?.[r]);
+      if (col.ds === -2) return table.xDates && typeof table.x?.[r] === 'number' ? formatDate(table.x[r]!, table.dateFormat || 'yyyy-MM-dd') : formatCell(table.x?.[r]);
       if (col.ds === -3) return formatCell(table.xErr?.[r]);
       const ds = table.dataSets[col.ds];
       if (ds?.formula && !ds.text?.[r]) {
@@ -76,6 +97,7 @@ export function DataGrid({ table }: { table: DataTable }) {
         const v = ds.sub[col.sub]?.[r];
         return typeof v === 'number' ? String(+v.toPrecision(6)) : '';
       }
+      if (ds?.dates && typeof ds.sub[col.sub]?.[r] === 'number') return formatDate(ds.sub[col.sub][r]!, table.dateFormat || 'yyyy-MM-dd');
       return ds ? ds.text?.[r] ?? formatCell(ds.sub[col.sub]?.[r]) : '';
     },
     [cols, table],
@@ -85,7 +107,29 @@ export function DataGrid({ table }: { table: DataTable }) {
   const writeCells = useCallback(
     (updates: { r: number; c: number; text: string }[], label: string) => {
       const textOk = table.kind === 'multivar';
-      const bad = updates.filter((u) => cols[u.c] && cols[u.c].ds !== -1 && parseNumber(u.text) === undefined && !(textOk && cols[u.c].ds >= 0));
+      // Pasting a column of dates into a plain column turns it into a date column (0.27).
+      const dateify = new Map<number, DateOrder>();
+      if (updates.length > 1) {
+        const byCol = new Map<number, string[]>();
+        for (const u of updates) {
+          const col = cols[u.c];
+          if (!col || col.ds === -1 || col.ds === -3 || isDateCol(u.c)) continue;
+          const list = byCol.get(u.c) ?? [];
+          list.push(u.text);
+          byCol.set(u.c, list);
+        }
+        for (const [c, texts] of byCol) {
+          const look = looksLikeDates(texts);
+          if (look.dates) dateify.set(c, look.order);
+        }
+      }
+      const valueOf = (u: { c: number; text: string }) => {
+        const o = dateify.get(u.c);
+        if (o === undefined) return readCell(u.c, u.text);
+        if (u.text.trim() === '') return null;
+        return parseDate(u.text, o) ?? parseNumber(u.text);
+      };
+      const bad = updates.filter((u) => cols[u.c] && cols[u.c].ds !== -1 && valueOf(u) === undefined && !(textOk && cols[u.c].ds >= 0 && !isDateCol(u.c) && !dateify.has(u.c)));
       if (bad.length) showToast(`${bad.length === 1 ? `"${bad[0].text}" is` : `${bad.length} values are`} not a number and ${bad.length === 1 ? 'was' : 'were'} skipped.`, 'error');
       edit(label, (p: Draft<Project>) => {
         const t = p.tables[table.id];
@@ -99,7 +143,7 @@ export function DataGrid({ table }: { table: DataTable }) {
             continue;
           }
           if (col.ds === -2) {
-            const xv = parseNumber(u.text);
+            const xv = valueOf(u);
             if (xv === undefined) continue;
             if (!t.x) t.x = [];
             while (t.x.length <= u.r) t.x.push(null);
@@ -107,15 +151,15 @@ export function DataGrid({ table }: { table: DataTable }) {
             continue;
           }
           if (col.ds === -3) {
-            const ev = parseNumber(u.text);
+            const ev = valueOf(u);
             if (ev === undefined) continue;
             if (!t.xErr) t.xErr = [];
             while (t.xErr.length <= u.r) t.xErr.push(null);
             t.xErr[u.r] = ev;
             continue;
           }
-          let v = parseNumber(u.text);
-          const isText = v === undefined && textOk;
+          let v = valueOf(u);
+          const isText = v === undefined && textOk && !isDateCol(u.c) && !dateify.has(u.c);
           if (v === undefined && !isText) continue;
           if (isText) v = null;
           if (v === null && !isText && !t.dataSets[col.ds]) continue;
@@ -143,9 +187,18 @@ export function DataGrid({ table }: { table: DataTable }) {
         if (t.rowTitles.length > t.rowCount) t.rowTitles.length = t.rowCount;
         if (t.x && t.x.length > t.rowCount) t.x.length = t.rowCount;
         if (t.xErr && t.xErr.length > t.rowCount) t.xErr.length = t.rowCount;
+        for (const [c, o] of dateify) {
+          const col = cols[c];
+          t.dateOrder = o;
+          if (col.ds === -2) t.xDates = true;
+          else if (col.ds >= 0 && t.dataSets[col.ds]) {
+            t.dataSets[col.ds].dates = true;
+            if (t.dataSets[col.ds].text) t.dataSets[col.ds].text = t.dataSets[col.ds].text!.map(() => null);
+          }
+        }
       });
     },
-    [cols, table.id],
+    [cols, table.id, readCell, isDateCol],
   );
 
   const move = useCallback(

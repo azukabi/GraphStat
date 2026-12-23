@@ -3,6 +3,7 @@
 import { scaleLinear, scaleLog, type ScaleLinear, type ScaleLogarithmic } from 'd3-scale';
 import { useState, type ReactNode } from 'react';
 import { edit } from '../model/store';
+import { dateLabel, dateTicks } from '../model/dates';
 import type { Axis, Graph, LinePattern } from '../model/types';
 import { tickLabel } from '../model/format';
 
@@ -105,6 +106,8 @@ export function makeScale(axis: Axis, values: number[], range: [number, number],
     } else for (let e = Math.ceil(lg(d0) - 1e-9); e <= Math.floor(lg(d1) + 1e-9); e++) ticks.push(Math.pow(base, e));
   } else if (axis.tick && axis.tick > 0 && (d1 - d0) / axis.tick < 400) {
     for (let v = Math.ceil(d0 / axis.tick - 1e-9) * axis.tick; v <= d1 + 1e-9 * Math.abs(d1 || 1); v += axis.tick) ticks.push(+v.toPrecision(12));
+  } else if (axis.dates) {
+    ticks = dateTicks(d0, d1).ticks;
   } else ticks = (s as ScaleLinear<number, number>).ticks(6);
   const minors: number[] = [];
   const m = axis.minorTicks;
@@ -156,6 +159,10 @@ function group(intPart: string, sep: string): string {
 
 /** Tick labels in the number format chosen on the axis tab. Power-of-10 labels come back as "10^3". */
 export function tickFormatter(axis: Axis, ticks: number[], log: boolean): (v: number) => string {
+  if (axis.dates && !log) {
+    const auto = ticks.length > 1 ? dateTicks(ticks[0], ticks[ticks.length - 1], ticks.length - 1).format : 'yyyy-MM-dd';
+    return (v: number) => `${axis.prefix ?? ''}${dateLabel(v, axis.dateFormat, auto)}${axis.suffix ?? ''}`;
+  }
   const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 1;
   const nf = axis.numberFormat ?? 'decimal';
   const sep = axis.thousands === 'comma' ? ',' : axis.thousands === 'space' ? '\u2009' : axis.thousands === 'period' ? '.' : '';

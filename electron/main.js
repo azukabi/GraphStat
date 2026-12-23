@@ -376,6 +376,7 @@ async function buildMenu() {
             item('Check Data…', 'table.checks'),
             item('Add a Formula Column…', 'data.tool:formula'),
             item('Recode or Bin a Column…', 'data.tool:bin'),
+            item('Dates and Durations…', 'data.dates'),
             item('Reshape: Wide and Long…', 'data.tool:reshape'),
             item('Merge Two Tables…', 'data.tool:merge'),
             item('Plate Reader Layout…', 'data.plate'),

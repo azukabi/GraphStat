@@ -15,7 +15,7 @@ export interface GalleryItem {
 /** The analysis each example was written for. Examples meant for a graph have none. */
 export const SAMPLE_ANALYSIS: Record<string, AnalysisType> = {
   twoGroups: 'ttest', threeGroups: 'anova1', fourGroups: 'anova1', doseControl: 'anova1', unequalSpread: 'anova1', rmThree: 'anova1', skewedCounts: 'anova1', panelScores: 'anova1', reaction: 'freq', pstack: 'pstack', summary: 'ttest',
-  xyLine: 'linreg', xyDose: 'nonlin', xySchild: 'schild', xyDecay: 'nonlin', xyResponse: 'auc', xyLogistic: 'logistic',
+  xyDates: 'linreg', xyLine: 'linreg', xyDose: 'nonlin', xySchild: 'schild', xyDecay: 'nonlin', xyResponse: 'auc', xyLogistic: 'logistic',
   grDiet: 'anova2', gr3way: 'anova3', grRM: 'anova2', grGenes: 'multit',
   ctVaccine: 'contingency', ctCase: 'contingency', ctPaired: 'contingency', ctDiag: 'contingency', ctTrend: 'contingency',
   pwDice: 'obsexp', pwBudget: 'fraction', pwBlood: 'fraction', rocMarker: 'roc', baMethods: 'blandAltman',

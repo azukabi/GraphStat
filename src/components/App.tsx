@@ -1,5 +1,6 @@
 import { useEffect, useState, type PointerEvent as RPointerEvent } from 'react';
 import { DataChecksDialog, GraphTemplatesDialog, SearchDialog } from './dialogs/ProjectTools';
+import { DatesDialog } from './dialogs/Stage27';
 import { DataToolsDialog } from './dialogs/DataTools';
 import { openDialog, sheetKind, useStore } from '../model/store';
 import { SheetNotes } from './SheetNotes';
@@ -147,6 +148,8 @@ function DialogHost() {
       return <DataChecksDialog tableId={d.tableId} />;
     case 'dataTools':
       return <DataToolsDialog tool={d.tool} tableId={d.tableId} />;
+    case 'dates':
+      return <DatesDialog tableId={d.tableId} />;
     case 'shortcuts':
       return <ShortcutsDialog />;
     case 'graphStyles':

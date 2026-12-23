@@ -2940,6 +2940,34 @@ await step('0.26: repeated visits with missing readings, benchmark dose, batch c
   await win.locator('.res-table').getByText('Mean corrected', { exact: false }).first().waitFor();
   await shot('415-batch-correction');
 });
+await step('0.27: dates on the X axis, and days between two dates', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="xyDates"] .gallery-open').click();
+  await win.locator('.grid-wrap').waitFor();
+  const cell = await win.locator('.grid-wrap .g-cell').nth(1).textContent();
+  if (!/\d{1,2} \w{3} \d{4}/.test(cell ?? '')) throw new Error(`the X column should show a date, not ${cell}`);
+  await shot('419-date-column');
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Weekly readings' }).first().click();
+  await win.locator('.graph-page svg').first().waitFor();
+  const ticks = await win.locator('.graph-page .x-axis text, .graph-page svg text').allTextContents();
+  if (!ticks.some((t) => /(Jan|Feb|Mar|Apr|May|Jun|Jul) 20\d\d/.test(t.trim()))) throw new Error(`the X axis has no month ticks: ${ticks.slice(0, 12).join(' | ')}`);
+  await shot('420-date-axis');
+  // Two date columns typed as text, read as dates, with the days between them.
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvFollowup"] .gallery-open').click();
+  await win.locator('.grid-wrap').waitFor();
+  await sendCmd('data.dates');
+  await win.locator('.modal .date-col-1').check();
+  await win.locator('.modal .date-col-2').check();
+  await win.locator('.modal .add-duration').check();
+  await win.locator('.modal .duration-from').selectOption('1');
+  await win.locator('.modal .duration-to').selectOption('2');
+  await shot('421-dates-and-durations');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.toast', { hasText: 'Read 48 dates' }).waitFor();
+  await win.locator('.grid-head', { hasText: 'Days from Enrolled to Last visit' }).waitFor();
+  await shot('422-duration-column');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

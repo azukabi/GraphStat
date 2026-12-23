@@ -19,6 +19,8 @@ export interface DataSet {
   formula?: string;
   /** Allowed range (0.24): values outside it are flagged by Check Data and tinted in the grid. */
   range?: { min: number | null; max: number | null };
+  /** Dates (0.27): the numbers are days since 1 January 1970, shown and typed as dates. */
+  dates?: boolean;
 }
 
 export interface DataTable {
@@ -36,6 +38,12 @@ export interface DataTable {
   link?: { path: string; sheet: string; plan: { titlesInFirstRow: boolean; rowTitlesInFirstColumn: boolean; decimalComma: boolean }; updated?: number };
   replicates?: number;
   rowCount: number;
+  /** XY and survival tables (0.27): the X column holds dates. */
+  xDates?: boolean;
+  /** How a typed date is read when the day and the month could be either way round (0.27). */
+  dateOrder?: 'dmy' | 'mdy' | 'ymd';
+  /** How dates in this table are written in the grid (0.27). */
+  dateFormat?: string;
   /** Show live column statistics under the grid (0.17). */
   showStats?: boolean;
   rowTitles: (string | null)[];
@@ -177,6 +185,10 @@ export interface Axis {
   titleItalic?: boolean;
   numberBold?: boolean;
   extraTicks?: ExtraTick[];
+  /** Dates (0.27): the values are days since 1 January 1970; ticks fall on days, months or years. */
+  dates?: boolean;
+  /** How a date tick is written; 'auto' or missing picks the format that suits the spacing. */
+  dateFormat?: string;
   // Added in 0.14: a break in a linear axis. Values from `from` to `to` are left out;
   // the first segment takes `at` percent of the axis length.
   gap?: { from: number; to: number; at: number } | null;

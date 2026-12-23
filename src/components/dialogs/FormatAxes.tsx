@@ -4,6 +4,7 @@ import { closeDialog } from '../../model/store';
 import type { Axis, DataTable, ExtraTick, Graph, Id } from '../../model/types';
 import { defaultAxis, familyOf } from '../../graph/defaults';
 import { makeScale } from '../../graph/axes';
+import { DATE_FORMATS } from '../../model/dates';
 import { ColorPick, P, PatternSelect, Section, Sel, ThickSelect } from './controls';
 import { GraphPreview, useGraphDraft } from './FormatGraph';
 
@@ -245,6 +246,16 @@ function AxisTab({ axis, onChange, numeric, which, values }: { axis: Axis; onCha
           )}
         </div>
       </Section>
+      {numeric && (
+        <Section title="Dates" checked={!!axis.dates} onCheck={(v) => set({ dates: v })}>
+          <p className="muted">The values are days since 1 January 1970, so the ticks fall on days, months or years.</p>
+          <div className="pg">
+            <P label="Written as:">
+              <Sel className="inp sm axis-date-format" value={axis.dateFormat ?? 'auto'} onChange={(v) => set({ dateFormat: v })} options={DATE_FORMATS.map(([id, label]) => ({ id, label }))} />
+            </P>
+          </div>
+        </Section>
+      )}
       {numeric && (
         <Section title="Regularly spaced ticks">
           <div className="pg">

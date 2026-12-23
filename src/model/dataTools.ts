@@ -1,6 +1,7 @@
 // Data tools (0.19): formula columns, recode and bin, wide <-> long reshaping, and merging tables.
 import type { DataSet, DataTable } from './types';
 import { isExcluded, makeMultivarTable, makeTable } from './table';
+import { looksLikeDates, parseDate, type DateOrder } from './dates';
 import { newId } from './ids';
 
 // ---------------------------------------------------------------- formulas
@@ -444,4 +445,56 @@ export function newFormulaSet(table: DataTable, title: string, formula: string):
   const ds: DataSet = { id: newId(), title, sub: [Array(table.rowCount).fill(null)], excluded: [], formula };
   fillFormula({ ...table, dataSets: [...table.dataSets, ds] }, ds);
   return ds;
+}
+
+/**
+ * Read a column as dates (0.27): its text is parsed into days since 1 January 1970, so every
+ * analysis and graph treats it as a number, and the grid writes it back as a date.
+ */
+export function readAsDates(table: DataTable, which: number | 'x'): { order: DateOrder; read: number; failed: number } {
+  const texts: string[] = [];
+  if (which === 'x') for (let r = 0; r < table.rowCount; r++) texts.push(String(table.x?.[r] ?? ''));
+  else {
+    const ds = table.dataSets[which];
+    for (let r = 0; r < table.rowCount; r++) texts.push(ds?.text?.[r] ?? (ds?.sub[0]?.[r] === null || ds?.sub[0]?.[r] === undefined ? '' : String(ds.sub[0][r])));
+  }
+  const { order } = looksLikeDates(texts);
+  let read = 0;
+  let failed = 0;
+  for (const t of texts) {
+    if (t.trim() === '') continue;
+    if (parseDate(t, order) === null) failed++;
+    else read++;
+  }
+  return { order, read, failed };
+}
+
+/** The values a column holds once it is read as dates: nulls where the text is not a date. */
+export function datesOf(table: DataTable, which: number | 'x', order: DateOrder): (number | null)[] {
+  const out: (number | null)[] = [];
+  for (let r = 0; r < table.rowCount; r++) {
+    let text: string;
+    if (which === 'x') text = table.x?.[r] === null || table.x?.[r] === undefined ? '' : String(table.x[r]);
+    else {
+      const ds = table.dataSets[which];
+      const v = ds?.sub[0]?.[r];
+      text = ds?.text?.[r] ?? (v === null || v === undefined ? '' : String(v));
+    }
+    out.push(text.trim() === '' ? null : parseDate(text, order));
+  }
+  return out;
+}
+
+/** Days (or hours, or weeks) from one date column to another, as a new column of numbers. */
+export function durationValues(table: DataTable, from: number, to: number, unit: 'days' | 'hours' | 'weeks'): (number | null)[] {
+  const per = unit === 'hours' ? 24 : unit === 'weeks' ? 1 / 7 : 1;
+  const a = table.dataSets[from];
+  const b = table.dataSets[to];
+  const out: (number | null)[] = [];
+  for (let r = 0; r < table.rowCount; r++) {
+    const x = a?.sub[0]?.[r];
+    const y = b?.sub[0]?.[r];
+    out.push(typeof x === 'number' && typeof y === 'number' ? +((y - x) * per).toFixed(9) : null);
+  }
+  return out;
 }

@@ -3,14 +3,19 @@
 import type { DataTable } from '../model/types';
 import { makeMultivarTable, makeTable } from '../model/table';
 import { cellNumber, gridToColumns, guessPlan, type Grid, type ImportPlan } from './importData';
+import { looksLikeDates, parseDate, type DateOrder } from '../model/dates';
 
-/** Every column with content, numbers as numbers and the rest as text (a multiple variables table). */
-export function gridToVariables(grid: Grid, plan: ImportPlan): { title: string; values: (number | string | null)[] }[] {
+/**
+ * Every column with content, numbers as numbers and the rest as text (a multiple variables table).
+ * A column of dates (0.27) is read as days since 1 January 1970 and marked, so the grid, the
+ * axes and the analyses all see the same number.
+ */
+export function gridToVariables(grid: Grid, plan: ImportPlan): { title: string; values: (number | string | null)[]; dates?: boolean; order?: DateOrder }[] {
   const body = plan.titlesInFirstRow ? grid.slice(1) : grid;
   const head = plan.titlesInFirstRow ? grid[0] ?? [] : [];
   const c0 = plan.rowTitlesInFirstColumn ? 1 : 0;
   const w = Math.max(0, ...grid.map((r) => r.length)) - c0;
-  const out: { title: string; values: (number | string | null)[] }[] = [];
+  const out: { title: string; values: (number | string | null)[]; dates?: boolean; order?: DateOrder }[] = [];
   for (let c = 0; c < w; c++) {
     const values = body.map((r) => {
       const t = (r[c + c0] ?? '').trim();
@@ -18,7 +23,13 @@ export function gridToVariables(grid: Grid, plan: ImportPlan): { title: string; 
       const v = cellNumber(t, plan.decimalComma);
       return typeof v === 'number' ? v : t;
     });
-    if (values.some((v) => v !== null)) out.push({ title: head[c + c0] || `Variable ${c + 1}`, values });
+    if (!values.some((v) => v !== null)) continue;
+    const look = looksLikeDates(values.map((v) => (typeof v === 'string' ? v : null)));
+    if (look.dates) {
+      out.push({ title: head[c + c0] || `Variable ${c + 1}`, values: values.map((v) => (typeof v === 'string' ? parseDate(v, look.order) : null)), dates: true, order: look.order });
+      continue;
+    }
+    out.push({ title: head[c + c0] || `Variable ${c + 1}`, values });
   }
   return out;
 }
@@ -36,6 +47,11 @@ export function tableFromGrid(name: string, grid: Grid, asVars: boolean, plan: I
     const vars = gridToVariables(grid, plan);
     if (!vars.length) return { table: null, skipped: 0 };
     const t = makeMultivarTable(name, vars);
+    vars.forEach((v, i) => {
+      if (!v.dates || !t.dataSets[i]) return;
+      t.dataSets[i].dates = true;
+      t.dateOrder = v.order;
+    });
     t.rowTitles = Array.from({ length: t.rowCount }, (_, r) => (plan.rowTitlesInFirstColumn ? body[r]?.[0] || null : null));
     return { table: t, skipped: 0 };
   }

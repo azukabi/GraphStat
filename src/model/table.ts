@@ -545,6 +545,18 @@ export const XY_SAMPLES: { id: string; label: string; description: string; build
     },
   },
   {
+    id: 'xyDates',
+    label: 'Weekly readings by date',
+    description: 'Invented optical density of two cultures, read once a week for six months. The X column holds dates. Try linear regression, or a date axis.',
+    build: () => {
+      const t = makeXYTable('Weekly readings', 'raw', 1, [20460, 20467, 20474, 20481, 20488, 20495, 20502, 20509, 20516, 20523, 20530, 20537, 20544, 20551, 20558, 20565, 20572, 20579, 20586, 20593, 20600, 20607, 20614, 20621, 20628, 20635], [{ title: 'Culture A', values: [[2.23, 2.28, 2.38, 2.3, 2.36, 2.47, 2.33, 2.84, 2.88, 3.02, 3.04, 3.29, 3.39, 3.02, 3.27, 3.53, 3.77, 3.68, 4.24, 4.21, 4.19, 4.36, 4.53, 4.81, 4.8, 4.76]] }, { title: 'Culture B', values: [[2.24, 1.96, 2.18, 2.47, 2.09, 2.16, 2.4, 2.1, 2.59, 2.37, 2.62, 2.47, 2.94, 2.86, 2.84, 3.15, 3.12, 3.12, 2.96, 3.23, 2.97, 3.21, 3.45, 3.21, 3.55, 3.59]] }], 'Date');
+      t.xDates = true;
+      t.dateFormat = 'd MMM yyyy';
+      t.dateOrder = 'dmy';
+      return t;
+    },
+  },
+  {
     id: 'xyDose',
     label: 'Dose-response, in triplicate',
     description: 'Response to an agonist alone and with an antagonist. X is log(molar concentration). Try nonlinear regression.',
@@ -1282,6 +1294,23 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
         { title: "Batch", values: ["Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3"] },
         { title: "Value", values: [1.005, 1.013, 0.943, 1.093, 1.273, 1.213, 1.178, 1.191, 1.484, 1.536, 1.544, 1.499, 1.471, 1.334, 1.393, 1.285, 1.63, 1.645, 1.637, 1.775, 2.026, 1.913, 2.13, 1.915, 0.737, 0.735, 0.637, 0.774, 0.891, 0.904, 0.829, 0.948, 1.188, 1.133, 1.326, 1.214] },
       ]),
+  },
+
+  {
+    id: 'mvFollowup',
+    label: 'Enrolment and last visit dates',
+    description: 'Invented enrolment and last visit dates of 24 people in two groups. Try Dates and Durations to add the days between them.',
+    build: () => {
+      const t = makeMultivarTable("Follow-up", [
+        { title: "Person", values: ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18", "P19", "P20", "P21", "P22", "P23", "P24"] },
+        { title: "Enrolled", values: ["21/09/2025", "12/09/2025", "12/11/2025", "06/11/2025", "26/09/2025", "25/11/2025", "07/10/2025", "15/11/2025", "22/10/2025", "19/09/2025", "03/12/2025", "18/12/2025", "21/09/2025", "24/10/2025", "12/09/2025", "20/09/2025", "01/11/2025", "10/10/2025", "09/09/2025", "14/12/2025", "02/11/2025", "03/12/2025", "22/09/2025", "24/09/2025"] },
+        { title: "Last visit", values: ["22/03/2026", "12/05/2026", "26/12/2025", "23/03/2026", "23/05/2026", "25/06/2026", "06/12/2025", "23/04/2026", "07/07/2026", "23/01/2026", "11/06/2026", "01/04/2026", "08/02/2026", "14/12/2025", "05/03/2026", "10/04/2026", "11/03/2026", "18/12/2025", "04/03/2026", "09/07/2026", "13/04/2026", "25/05/2026", "09/04/2026", "23/12/2025"] },
+        { title: "Group", values: ["New programme", "Standard care", "New programme", "Standard care", "New programme", "Standard care", "New programme", "Standard care", "New programme", "Standard care", "New programme", "Standard care", "New programme", "Standard care", "New programme", "Standard care", "New programme", "Standard care", "New programme", "Standard care", "New programme", "Standard care", "New programme", "Standard care"] },
+      ]);
+      t.dateOrder = 'dmy';
+      t.dateFormat = 'dd/MM/yyyy';
+      return t;
+    },
   },
 
   {
