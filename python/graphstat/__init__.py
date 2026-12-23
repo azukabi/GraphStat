@@ -142,6 +142,7 @@ ANALYSES = {
     "diagnostic": "diagnostic.run_diagnostic",
     "growth": "growth.run_growth",
     "circular": "circular.run_circular",
+    "rates": "rates.run_rates",
 }
 
 VERSION = "0.29.0"

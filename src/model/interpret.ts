@@ -316,6 +316,21 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (values.weakest) out.push(`${values.weakest} agrees least with the rest; see its item-rest correlation and what alpha would be without it.`);
       break;
     }
+    case 'rates': {
+      const rate = n(values.rate);
+      const per = n(values.per) ?? 1000;
+      if (rate !== null) out.push(`The first group had ${values.cases} cases, a rate of ${rate.toPrecision(3)} per ${per.toLocaleString()} of person-time.`);
+      const rr = n(values.rateRatio);
+      const rp = n(values.rateRatioP);
+      if (rr !== null && rp !== null)
+        out.push(rp < 0.05
+          ? `Its rate is ${rr > 1 ? `${rr.toPrecision(3)} times the` : `${(1 / rr).toPrecision(3)} times lower than the`} reference group's, and that difference is real (P = ${rp < 1e-4 ? '< 0.0001' : rp.toPrecision(3)}).`
+          : `Its rate is ${rr.toPrecision(3)} times the reference group's, which chance could explain (P = ${rp.toPrecision(3)}).`);
+      if (values.standardised) out.push('The standardised tab compares the groups as if they had the same make-up, which is the comparison to quote when the groups differ in age or sex.');
+      const flagged = n(values.flagged);
+      if (flagged !== null) out.push(flagged ? `${flagged} stretch${flagged === 1 ? '' : 'es'} of the record ran higher than the rest would lead you to expect.` : 'No stretch of the record ran higher than chance would explain.');
+      break;
+    }
     case 'circular': {
       const mean = n(values.mean);
       const R = n(values.R);

@@ -3495,6 +3495,23 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.30: rates with the population behind them', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvRates"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.rt-per').waitFor();
+  await win.locator('.rt-per').selectOption('100000');
+  await shot('511-rates-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Riverside', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('512-rates');
+  await win.locator('.tab', { hasText: 'Group against group' }).click();
+  await win.locator('.forest-chart, .spec-chart').first().waitFor();
+  await shot('513-rate-ratio');
+  await win.locator('.tab', { hasText: 'Made fair' }).click();
+  await win.locator('.res-table').getByText('SMR', { exact: false }).first().waitFor();
+  await shot('514-standardised-rates');
+});
 await step('0.30: angles and times of day', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvBearings"] .gallery-analyze').click();

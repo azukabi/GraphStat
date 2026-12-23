@@ -9,6 +9,37 @@ import { RoleColumns } from './Stage25Forms';
 const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d);
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
+function RatesForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        One row for each group, stratum or period: how many cases, and the person-time or population they came from.
+        Fill in the stratum and standard population columns only if the groups differ in make-up.
+      </p>
+      <RoleColumns type="rates" {...p} />
+      <div className="side-head">Settings</div>
+      <Field label="Report rates per">
+        <Select
+          className="rt-per"
+          value={String(num(params.per, 1000))}
+          onChange={(v) => set({ per: Number(v) })}
+          options={[
+            ['1', '1 (a plain rate)'],
+            ['100', '100'],
+            ['1000', '1,000'],
+            ['10000', '10,000'],
+            ['100000', '100,000'],
+          ]}
+        />
+      </Field>
+      <Field label="Compare the others with">
+        <input className="inp sm rt-ref" value={str(params.reference, '')} placeholder="the first group" onChange={(e) => set({ reference: e.target.value || undefined })} />
+      </Field>
+    </>
+  );
+}
+
 function CircularForm(p: Stage11Props) {
   const { params, set } = p;
   return (
@@ -394,6 +425,7 @@ function ForecastForm(p: Stage11Props) {
 }
 
 export const STAGE29_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
+  rates: RatesForm,
   circular: CircularForm,
   growth: GrowthForm,
   diagnostic: DiagnosticForm,

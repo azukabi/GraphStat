@@ -29,6 +29,14 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'run', label: 'Run or day', def: 'Run', optional: true },
     { key: 'measured', label: 'Measured', def: 'Measured' },
   ],
+  rates: [
+    { key: 'count', label: 'Cases or events', def: 'Cases' },
+    { key: 'time', label: 'Person-time or population', def: 'Person-time' },
+    { key: 'group', label: 'Group or place', def: 'Group', optional: true },
+    { key: 'stratum', label: 'Stratum (age band, sex…)', def: 'Stratum', optional: true },
+    { key: 'standard', label: 'Standard population', def: 'Standard population', optional: true },
+    { key: 'period', label: 'Period, in order', def: 'Period', optional: true },
+  ],
   circular: [
     { key: 'angle', label: 'Angle, bearing, time or day', def: 'Angle' },
     { key: 'group', label: 'Group', def: 'Group', optional: true },

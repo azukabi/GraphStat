@@ -123,6 +123,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'survey':
       s.push("Internal consistency of the item set was summarised by Cronbach's alpha and by McDonald's omega from a single-factor model fitted to the covariance matrix. For each item the corrected item-rest correlation, the alpha of the remaining items, the factor loading and the difference in mean score between the top and bottom 27% of respondents are reported, together with the percentage giving each response.");
       break;
+    case 'rates':
+      s.push(`Incidence rates were calculated as cases divided by person-time and are reported per ${typeof p.per === 'number' ? p.per : 1000} with exact (Garwood) ${pct(p.ciLevel)} confidence intervals. Rate ratios were compared with an exact conditional binomial test. Where strata were given, directly standardised rates and standardised morbidity ratios were computed against the stated standard population. Stretches of consecutive periods were scanned against the overall rate with Poisson tail probabilities, adjusted for the number of windows examined.`);
+      break;
     case 'circular':
       s.push(`Directional data were analysed on the circle. The mean direction and mean resultant length were computed from the unit vectors, with a ${pct(p.ciLevel)} confidence interval for the mean direction (Fisher) and the concentration estimated as the von Mises kappa. Departure from a uniform distribution was tested with the Rayleigh test${p.expected ? ', and against the expected direction with the V test' : ''}; groups were compared with the Watson-Williams test.`);
       break;
