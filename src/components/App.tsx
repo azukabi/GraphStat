@@ -5,6 +5,7 @@ import { SheetsDialog } from './dialogs/Stage27b';
 import { ProjectCheckDialog } from './dialogs/Stage27c';
 import { CaptionDialog } from './dialogs/Stage28b';
 import { StartTemplateDialog } from './dialogs/Stage28c';
+import { WorkflowDialog } from './dialogs/Stage28d';
 import { DataToolsDialog } from './dialogs/DataTools';
 import { openDialog, sheetKind, useStore } from '../model/store';
 import { SheetNotes } from './SheetNotes';
@@ -165,6 +166,8 @@ function DialogHost() {
       return <CaptionDialog sheetId={d.sheetId} />;
     case 'startTemplate':
       return <StartTemplateDialog />;
+    case 'workflow':
+      return <WorkflowDialog tableId={d.tableId} />;
     case 'shortcuts':
       return <ShortcutsDialog />;
     case 'graphStyles':

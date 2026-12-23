@@ -192,7 +192,7 @@ async function buildMenu() {
       submenu: [
         item('New Project', 'file.new', 'CmdOrCtrl+N'),
         item('New Project from Template…', 'file.startTemplate'),
-        item('New Project from Template…', 'file.fromTemplate'),
+        item('New Project from a Saved Template…', 'file.fromTemplate'),
         item('Open…', 'file.open', 'CmdOrCtrl+O'),
         {
           label: 'Open Recent',
@@ -389,6 +389,7 @@ async function buildMenu() {
             item('Plate Reader Layout…', 'data.plate'),
             item('Paste with Preview…', 'data.pasteSpecial', 'CmdOrCtrl+Shift+V'),
             item('Cleaning Steps…', 'data.clean'),
+            item('Record and Replay a Workflow…', 'data.workflow'),
           ],
         },
         { type: 'separator' },

@@ -3371,6 +3371,48 @@ await step('0.28: contour, surface and stacked area', async () => {
   if (areas !== 3) throw new Error(`three products, three bands: ${areas}`);
   await shot('464-stacked-area');
 });
+await step('0.28: record a workflow and run it on new data', async () => {
+  await sendCmd('file.new');
+  // A new project opens the New Data Table dialog itself.
+  await win.locator('.kind', { hasText: 'Column' }).first().waitFor();
+  await win.locator('.kind', { hasText: 'Column' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Two groups: enzyme activity').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('t tests');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 90000 });
+  await analyze('Descriptive statistics');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.nav-item', { hasText: 'Descriptive statistics of' }).first().waitFor({ timeout: 90000 });
+  // A second table of the same shape, standing in for next week's run.
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Column' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Two groups: enzyme activity').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  const before = await win.locator('.nav-item').count();
+  await sendCmd('data.workflow');
+  await win.locator('.wf-source').waitFor();
+  await win.locator('.wf-source').selectOption({ index: 0 });
+  await win.locator('.wf-name').fill('Weekly run');
+  await win.locator('.wf-record-go').click();
+  await win.locator('.wf-item').first().waitFor();
+  const what = await win.locator('.wf-item .wf-what').first().textContent();
+  if (!/2 analyses/.test(what ?? '')) throw new Error(`the workflow should hold both analyses: ${what}`);
+  await shot('465-workflow');
+  // Run it on the second table.
+  await win.locator('.wf-target').nth(1).check();
+  await win.locator('.modal').getByRole('button', { name: 'Run it', exact: true }).click();
+  await win.locator('.toast').waitFor();
+  const toast = await win.locator('.toast').first().textContent();
+  if (!/2 analyses and 1 graph/.test(toast ?? '')) throw new Error(`the workflow should have run in full: ${toast}`);
+  const after = await win.locator('.nav-item').count();
+  if (after < before + 3) throw new Error(`the replay should add sheets: ${before} then ${after}`);
+  await shot('466-workflow-replayed');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

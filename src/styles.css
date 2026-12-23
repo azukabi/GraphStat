@@ -794,3 +794,13 @@ legend { font-weight: 600; padding: 0 4px; }
 .tpl-item:hover { border-color: #9fb6b3; }
 .tpl-item.picked { border-color: var(--accent, #0f766e); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15); }
 .tpl-item .tpl-name { font-weight: 600; }
+
+/* 0.28: record and replay a workflow */
+.wf-record { display: flex; gap: 8px; align-items: center; }
+.wf-record .wf-name { flex: 1; }
+.wf-list { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow: auto; }
+.wf-item { border: 1px solid var(--line, #d8dde3); border-radius: 6px; padding: 7px 9px; position: relative; }
+.wf-item.picked { border-color: var(--accent, #0f7b6c); background: #f3fbf9; }
+.wf-item .wf-steps { margin: 4px 0 0 18px; }
+.wf-item .wf-delete { position: absolute; top: 6px; right: 6px; }
+.wf-targets { display: flex; flex-direction: column; gap: 2px; max-height: 150px; overflow: auto; }
