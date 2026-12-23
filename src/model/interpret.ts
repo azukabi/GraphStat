@@ -320,6 +320,13 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('The double-reciprocal plot is only for looking at the pattern; the values come from fitting the rates directly.');
       break;
     }
+    case 'emmeans': {
+      const cs = (values.contrasts as { name: string; p: number | null }[] | undefined) ?? [];
+      const sig = cs.filter((c) => typeof c.p === 'number' && c.p < 0.05);
+      out.push(`Adjusted means are what each ${String(values.focus ?? 'group')} would average if the groups were alike in everything else in the model.${values.mixed ? ' Repeated readings of a subject share that subject\'s own level (random intercept).' : ''}`);
+      out.push(sig.length ? `${sig.length} of ${cs.length} contrasts differ after adjusting P for multiple comparisons: ${sig.slice(0, 4).map((c) => c.name).join('; ')}${sig.length > 4 ? '…' : ''}.` : `None of the ${cs.length} contrasts differs clearly after adjusting P for multiple comparisons.`);
+      break;
+    }
     case 'timecourse': {
       const t = values.test as { p: number | null } | null | undefined;
       out.push(`Each subject's readings were turned into ${values.mode === 'percent' ? 'percent change' : values.mode === 'none' ? 'plain readings' : 'change'} from its own baseline; the area under that curve sums the whole response, the peak gives its size and the time of the peak its speed.`);

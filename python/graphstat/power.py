@@ -84,6 +84,35 @@ def _power_mcnemar(n, p10, p01, alpha, tails):
     return float(stats.norm.cdf((d * math.sqrt(n) - z * math.sqrt(pd_)) / den))
 
 
+def _power_rmanova(n, means, sd, rho, eps, alpha):
+    # One group measured m times: noncentral F with lambda = n m f^2 / (1 - rho), sphericity epsilon.
+    m = len(means)
+    if n < 2:
+        return 0.0
+    mu = np.asarray(means, float)
+    f2 = float(np.mean((mu - mu.mean()) ** 2)) / sd ** 2
+    lam = n * m * f2 / (1 - rho) * eps
+    d1, d2 = (m - 1) * eps, (n - 1) * (m - 1) * eps
+    fc = stats.f.ppf(1 - alpha, d1, d2)
+    return float(stats.ncf.sf(fc, d1, d2, lam))
+
+
+def _p_event(rate, accrual, follow):
+    # Exponential survival, entry spread evenly over the accrual time, then extra follow-up.
+    if accrual <= 0:
+        return 1 - math.exp(-rate * follow)
+    return 1 - (math.exp(-rate * follow) - math.exp(-rate * (accrual + follow))) / (rate * accrual)
+
+
+def _power_surv(n, median, hr, accrual, follow, ratio, alpha, tails):
+    # Schoenfeld with unequal allocation: n in the control group, ratio * n in the other.
+    lam1 = math.log(2) / median
+    p1, p2 = _p_event(lam1, accrual, follow), _p_event(lam1 * hr, accrual, follow)
+    d = n * p1 + ratio * n * p2
+    z = stats.norm.ppf(1 - alpha / (2 if tails == 2 else 1))
+    return float(stats.norm.cdf(abs(math.log(hr)) * math.sqrt(d * ratio / (1 + ratio) ** 2) - z))
+
+
 def _solve_n(power_fn, target):
     lo, hi = 2, 4
     while power_fn(hi) < target:
@@ -108,7 +137,9 @@ def run(data, params):
         raise ValueError("Alpha must be between 0 and 1.")
     rows = [row("Design", {"ttest2": "Unpaired t test", "paired": "Paired t test", "anova1": "One-way ANOVA",
                            "prop2": "Compare two proportions", "logrank": "Survival (logrank test)",
-                           "corr": "Correlation (Pearson r)", "mcnemar": "Paired proportions (McNemar)"}[design], fmt="text"),
+                           "corr": "Correlation (Pearson r)", "mcnemar": "Paired proportions (McNemar)",
+                           "rmanova": "Repeated measures (one group, several times)", "rm2": "Two groups, each subject measured several times",
+                           "surv": "Survival from median survival, accrual and follow-up"}[design], fmt="text"),
             row("Alpha", f"{alpha:g}", fmt="text")]
     if design in ("ttest2", "paired"):
         delta, sd = _f(params, "delta"), _f(params, "sd")
@@ -161,6 +192,41 @@ def run(data, params):
         rows += [row("Tails", "Two" if tails == 2 else "One", fmt="text"),
                  row("Pairs positive then negative", num(p10), fmt="sig4"), row("Pairs negative then positive", num(p01), fmt="sig4")]
         unit = "pairs"
+    elif design == "rmanova":
+        means = [float(v) for v in str(params.get("rmmeans", params.get("means", ""))).replace(";", ",").split(",") if v.strip()]
+        sd, rho, eps = _f(params, "sd"), _f(params, "rho", 0.5), _f(params, "eps", 1.0)
+        if len(means) < 2 or sd <= 0 or not -1 < rho < 1 or not 0 < eps <= 1:
+            raise ValueError("Enter the mean at each time (at least two), an SD above zero, a correlation between -1 and 1 and a sphericity epsilon from 0 to 1.")
+        pf = lambda n: _power_rmanova(n, means, sd, rho, eps, alpha)
+        m = np.asarray(means)
+        rows += [row("Mean at each time", ", ".join(f"{v:g}" for v in means), fmt="text"), row("SD", num(sd), fmt="sig4"),
+                 row("Correlation between repeated readings", num(rho), fmt="sig4"), row("Sphericity (epsilon)", num(eps), fmt="sig4"),
+                 row("Effect size (Cohen's f)", num(float(np.sqrt(np.mean((m - m.mean()) ** 2))) / sd), fmt="sig4")]
+        unit = "subjects"
+    elif design == "rm2":
+        delta, sd, reps, rho = _f(params, "delta"), _f(params, "sd"), int(_f(params, "reps", 3)), _f(params, "rho", 0.5)
+        if sd <= 0 or delta == 0 or reps < 1 or not 0 <= rho < 1:
+            raise ValueError("Enter a difference other than zero, an SD above zero, at least one reading per subject and a correlation from 0 to 1.")
+        sd_eff = sd * math.sqrt((1 + (reps - 1) * rho) / reps)
+        pf = lambda n: _power_t(n, delta, sd_eff, alpha, tails, False)
+        rows += [row("Tails", "Two" if tails == 2 else "One", fmt="text"), row("Difference between group means", num(delta), fmt="sig4"),
+                 row("SD of one reading", num(sd), fmt="sig4"), row("Readings per subject", reps, fmt="int"),
+                 row("Correlation between readings", num(rho), fmt="sig4"), row("SD of a subject's mean", num(sd_eff), fmt="sig4")]
+        unit = "per group"
+    elif design == "surv":
+        median, hr = _f(params, "median"), _f(params, "hr")
+        accrual, follow, ratio = _f(params, "accrual", 12), _f(params, "follow", 12), _f(params, "ratio", 1)
+        if median <= 0 or hr <= 0 or hr == 1 or accrual < 0 or follow < 0 or accrual + follow <= 0 or ratio <= 0:
+            raise ValueError("Enter a median survival above zero, a hazard ratio other than 1, accrual and follow-up times, and an allocation ratio above zero.")
+        pf = lambda n: _power_surv(n, median, hr, accrual, follow, ratio, alpha, tails)
+        lam1 = math.log(2) / median
+        p1, p2 = _p_event(lam1, accrual, follow), _p_event(lam1 * hr, accrual, follow)
+        rows += [row("Tails", "Two" if tails == 2 else "One", fmt="text"), row("Median survival, control group", num(median), fmt="sig4"),
+                 row("Hazard ratio", num(hr), fmt="sig4"), row("Median survival, other group", num(median / hr), fmt="sig4"),
+                 row("Accrual time", num(accrual), fmt="sig4"), row("Extra follow-up", num(follow), fmt="sig4"),
+                 row("Allocation (other : control)", f"{ratio:g} : 1", fmt="text"),
+                 row("Chance of an event, control group", num(p1), fmt="sig4"), row("Chance of an event, other group", num(p2), fmt="sig4")]
+        unit = "in the control group"
     else:
         raise ValueError(f"Unknown design: {design}")
 
@@ -174,6 +240,10 @@ def run(data, params):
                  row(f"Sample size ({unit})", n, fmt="int"), row("Actual power with that size", f"{pf(n) * 100:.1f}%", fmt="text")]
         if design == "logrank":
             rows.append(row("Events needed (total)", int(math.ceil(2 * n * _f(params, "pevent"))), fmt="int"))
+        if design == "surv":
+            ratio = _f(params, "ratio", 1)
+            rows.append(row("Other group", int(math.ceil(ratio * n)), fmt="int"))
+            rows.append(row("Events expected (total)", int(math.ceil(n * p1 + ratio * n * p2)), fmt="int"))
         values.update({"n": n, "power": pf(n)})
     else:
         n = int(_f(params, "n"))

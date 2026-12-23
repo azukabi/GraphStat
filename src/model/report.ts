@@ -129,6 +129,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'kinetics':
       s.push('Rates were fitted to the Michaelis-Menten equation by nonlinear least squares; with an inhibitor, competitive, non-competitive, uncompetitive and mixed models were fitted to all rates together and compared by AICc.');
       break;
+    case 'emmeans':
+      s.push(`Estimated marginal (adjusted) means were computed from a ${p.subject ? 'linear mixed model with a random intercept for each subject, fitted by REML' : 'linear model fitted by least squares'}, averaging over other factors with covariates at their means; contrasts were tested with t tests and ${String(p.adjust ?? 'holm') === 'none' ? 'no' : String(p.adjust ?? 'holm').replace(/^./, (c) => c.toUpperCase())} adjustment for multiple comparisons.`);
+      break;
     case 'timecourse':
       s.push("For each subject, readings were expressed relative to the subject's baseline, and the area under the curve (trapezoidal rule), the peak and the time of the peak were computed; groups were compared by Welch's t test or one-way ANOVA with Dunnett's test against the control.");
       break;

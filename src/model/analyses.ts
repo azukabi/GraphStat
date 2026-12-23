@@ -553,6 +553,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { compare: 'auto', control: '', minArea: null, maxArea: null, fieldArea: null, areaUnits: '' },
   },
   {
+    type: 'emmeans', label: 'Adjusted means and contrasts', group: 'Many variables',
+    description: 'Group means adjusted for another factor and for covariates, from a linear model or a mixed model with subjects, with every-pair, against-control or custom contrasts.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { interaction: true, compare: 'pairwise', adjust: 'holm', ciLevel: 0.95 },
+  },
+  {
     type: 'cochranq', label: "Cochran's Q (several yes/no answers)", group: 'Many variables',
     description: 'Three or more yes/no answers from the same subjects: is the proportion of yes the same in each? With pairwise McNemar tests.',
     minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -861,6 +867,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Time course of ${table.name}`;
     case 'particles':
       return `Particle counts of ${table.name}`;
+    case 'emmeans':
+      return `Adjusted means of ${table.name}`;
     case 'cochranq':
       return `Cochran's Q of ${table.name}`;
     case 'mh':
@@ -1120,6 +1128,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Compare regression models (AICc table)', type: 'modelcomp' },
       { label: 'Mixed-effects logistic or Poisson regression', type: 'glmm' },
       { label: 'Partial correlation', type: 'partialcorr' },
+      { label: 'Adjusted means and contrasts', type: 'emmeans' },
       { label: "Cochran's Q (several yes/no answers)", type: 'cochranq' },
       { label: 'Mantel-Haenszel (stratified 2×2 tables)', type: 'mh' },
       { label: 'Linear mixed model (random slopes)', type: 'lmm' },

@@ -146,3 +146,56 @@ def test_particles_summary_rows():
     r = run("particles", mv({"Slice": ["x1", "x2", "y1", "y2"], "Group": ["A", "A", "B", "B"], "Count": [10, 12, 20, 22], "Total Area": [1, 1, 1, 1]}), {})
     assert r["values"]["mode"] == "summary"
     assert r["values"]["images"]["y2"]["count"] == 22
+
+
+def test_power_new_designs():
+    # Two groups, one reading each, equals the plain t test.
+    a = run("power", {}, {"design": "rm2", "delta": 5, "sd": 10, "reps": 1, "rho": 0.5, "power": 0.8})["values"]["n"]
+    b = run("power", {}, {"design": "ttest2", "delta": 5, "sd": 10, "power": 0.8})["values"]["n"]
+    assert a == b
+    # More readings per subject need fewer subjects.
+    c = run("power", {}, {"design": "rm2", "delta": 5, "sd": 10, "reps": 4, "rho": 0.5, "power": 0.8})["values"]["n"]
+    assert c < a
+    r = run("power", {}, {"design": "rmanova", "rmmeans": "10, 12, 13", "sd": 5, "rho": 0.6, "eps": 1, "power": 0.8})["values"]
+    assert 5 < r["n"] < 60
+    s1 = run("power", {}, {"design": "surv", "median": 12, "hr": 0.6, "accrual": 24, "follow": 12, "ratio": 1, "power": 0.8})["values"]["n"]
+    s2 = run("power", {}, {"design": "surv", "median": 12, "hr": 0.6, "accrual": 24, "follow": 36, "ratio": 1, "power": 0.8})["values"]["n"]
+    assert s2 < s1
+    # Schoenfeld events for HR 0.6 with equal groups: about 120.
+    z = stats.norm.ppf(0.975) + stats.norm.ppf(0.8)
+    assert 4 * z ** 2 / math.log(0.6) ** 2 == pytest.approx(120, abs=1)
+
+
+def test_emmeans_balanced_equals_raw_means_and_tukey():
+    rng = np.random.default_rng(5)
+    g, y = [], []
+    for L, mu in (("A", 10), ("B", 12), ("C", 15)):
+        for _ in range(8):
+            g.append(L); y.append(mu + rng.normal(0, 2))
+    r = run("emmeans", mv({"Group": g, "Y": y}), {"response": "Y", "factors": ["Group"], "adjust": "tukey"})
+    v = r["values"]
+    raw = [np.mean([yy for gg, yy in zip(g, y) if gg == L]) for L in "ABC"]
+    assert v["emm"] == pytest.approx(raw)
+    tk = stats.tukey_hsd(*[[yy for gg, yy in zip(g, y) if gg == L] for L in "ABC"])
+    assert v["contrasts"][0]["p"] == pytest.approx(tk.pvalue[0][1], rel=1e-3)
+
+
+def test_emmeans_mixed_matches_statsmodels():
+    import pandas as pd
+    import statsmodels.formula.api as smf
+
+    rng = np.random.default_rng(8)
+    rows = []
+    for s in range(12):
+        u = rng.normal(0, 3)
+        grp = "T" if s % 2 else "C"
+        for t in ("pre", "post"):
+            rows.append((f"s{s}", grp, t, 20 + u + (4 if (grp == "T" and t == "post") else 0) + rng.normal(0, 1)))
+    df = pd.DataFrame(rows, columns=["Subject", "Group", "Time", "Y"])
+    r = run("emmeans", mv({"Subject": list(df.Subject), "Group": list(df.Group), "Time": list(df.Time), "Y": list(df.Y)}),
+            {"response": "Y", "factors": ["Group", "Time"], "subject": "Subject", "focus": "Group", "interaction": True})
+    md = smf.mixedlm("Y ~ C(Group) * C(Time, Treatment('pre'))", df, groups=df["Subject"]).fit(reml=True)
+    # Adjusted mean of C averaged over pre and post.
+    b = md.fe_params
+    c_mean = b["Intercept"] + b.iloc[2] / 2
+    assert r["values"]["emm"][0] == pytest.approx(c_mean, rel=1e-3)

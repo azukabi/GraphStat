@@ -12,6 +12,7 @@ ANALYSES = {
     "kinetics": "assays.run_kinetics",
     "timecourse": "assays.run_timecourse",
     "particles": "assays.run_particles",
+    "emmeans": "emmeans.run_emmeans",
     "descriptive": "descriptive.run",
     "ttest.unpaired": "ttest.run_unpaired",
     "ttest": "ttest.run_ttests",

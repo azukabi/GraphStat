@@ -343,6 +343,96 @@ function ParticleForm(p: Stage11Props) {
   );
 }
 
+function EmmeansForm(p: Stage11Props) {
+  const { params, set, names, levels } = p;
+  const factorsAll = names.filter((n) => levels[n]);
+  const numeric = names.filter((n) => !levels[n]);
+  const response = str(params.response, numeric[numeric.length - 1] ?? '');
+  const factors = ((params.factors as string[] | undefined) ?? factorsAll.slice(0, 1)).filter((f) => factorsAll.includes(f));
+  const covs = ((params.covariates as string[] | undefined) ?? []).filter((c) => numeric.includes(c) && c !== response);
+  const focus = factors.includes(str(params.focus, '')) ? str(params.focus, '') : factors[0] ?? '';
+  const focusLevels = (focus && levels[focus]) || [];
+  const compare = str(params.compare, 'pairwise');
+  const contrasts = (params.contrasts as { name: string; weights: Record<string, number> }[] | undefined) ?? [{ name: '', weights: {} }];
+  const setC = (i: number, patch: Partial<{ name: string; weights: Record<string, number> }>) => set({ contrasts: contrasts.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
+  return (
+    <>
+      <Field label="Response (outcome)">
+        <Select className="em-response" value={response} onChange={(v) => set({ response: v })} options={numeric.map((n) => [n, n])} />
+      </Field>
+      <div className="side-head">Factors (one or two)</div>
+      {factorsAll.map((f) => (
+        <Check key={f} checked={factors.includes(f)} onChange={(v) => set({ factors: v ? [...factors, f].slice(-2) : factors.filter((x) => x !== f) })}>
+          {f}
+        </Check>
+      ))}
+      {factors.length === 2 && (
+        <Check checked={params.interaction !== false} onChange={(v) => set({ interaction: v })}>
+          Include the interaction of the two factors
+        </Check>
+      )}
+      <div className="side-head">Covariates (numbers to adjust for)</div>
+      {numeric.filter((n) => n !== response).map((c) => (
+        <Check key={c} checked={covs.includes(c)} onChange={(v) => set({ covariates: v ? [...covs, c] : covs.filter((x) => x !== c) })}>
+          {c}
+        </Check>
+      ))}
+      <Field label="Subjects measured more than once (random intercept)">
+        <Select className="em-subject" value={str(params.subject, '')} onChange={(v) => set({ subject: v })} options={[['', '(none: every row is a separate subject)'], ...names.filter((n) => !factors.includes(n) && n !== response).map((n) => [n, n] as [string, string])]} />
+      </Field>
+      <div className="side-head">Means and contrasts</div>
+      <Field label="Adjusted means of">
+        <Select className="em-focus" value={focus} onChange={(v) => set({ focus: v })} options={factors.map((f) => [f, f])} />
+      </Field>
+      <Field label="Compare">
+        <Select
+          className="em-compare"
+          value={compare}
+          onChange={(v) => set({ compare: v })}
+          options={[
+            ['pairwise', 'Every pair'],
+            ['control', 'Each against a control'],
+            ['custom', 'Custom contrasts (weights)'],
+          ]}
+        />
+      </Field>
+      {compare === 'control' && <GroupPick label="Control" value={str(params.control, '')} groups={focusLevels} onChange={(v) => set({ control: v })} />}
+      {compare === 'custom' && (
+        <div className="em-custom">
+          {contrasts.map((c, i) => (
+            <div key={i} className="em-contrast">
+              <input className="inp em-cname" placeholder={`Contrast ${i + 1} name`} value={c.name} onChange={(e) => setC(i, { name: e.target.value })} />
+              {focusLevels.map((L) => (
+                <label key={L} className="em-w">
+                  {L}{' '}
+                  <input className="inp sm" type="number" step="any" value={c.weights[L] ?? ''} onChange={(e) => setC(i, { weights: { ...c.weights, [L]: e.target.value === '' ? 0 : Number(e.target.value) } })} />
+                </label>
+              ))}
+            </div>
+          ))}
+          <button className="btn small" onClick={() => set({ contrasts: [...contrasts, { name: '', weights: {} }] })}>
+            Add a contrast
+          </button>
+          <p className="muted small">Weights should add up to zero, for example +1 for a drug and −1 for the control, or +0.5, +0.5 and −1.</p>
+        </div>
+      )}
+      <Field label="Adjust P values">
+        <Select
+          className="em-adjust"
+          value={str(params.adjust, 'holm')}
+          onChange={(v) => set({ adjust: v })}
+          options={[
+            ['holm', 'Holm'],
+            ...(compare === 'pairwise' ? ([['tukey', 'Tukey']] as [string, string][]) : []),
+            ['bonferroni', 'Bonferroni'],
+            ['none', 'No adjustment'],
+          ]}
+        />
+      </Field>
+    </>
+  );
+}
+
 export const STAGE25_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   blot: BlotForm,
   protein: ProteinForm,
@@ -350,4 +440,5 @@ export const STAGE25_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   kinetics: KineticsForm,
   timecourse: TimecourseForm,
   particles: ParticleForm,
+  emmeans: EmmeansForm,
 };

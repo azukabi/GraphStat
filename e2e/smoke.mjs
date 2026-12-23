@@ -2678,6 +2678,33 @@ await step('0.25: time course and ImageJ particle count assistants', async () =>
   await win.getByText('ctrl_01.tif').first().waitFor({ timeout: 60000 });
   await shot('391-particles-per-image');
 });
+await step('0.25: adjusted means and contrasts, sample size for repeated measures and survival', async () => {
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Multiple variables' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Plant yield: fertilizer, soil and rainfall').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('Adjusted means and contrasts');
+  await win.locator('.em-response').selectOption('Yield (g)');
+  await win.locator('.check-row', { hasText: 'Soil' }).locator('input').check();
+  await win.locator('.check-row', { hasText: 'Rainfall (mm)' }).locator('input').check();
+  await win.locator('.em-compare').selectOption('control');
+  await shot('392-emmeans-params');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Adjusted at').first().waitFor({ timeout: 90000 });
+  await shot('393-emmeans-means');
+  await win.locator('.res-tabs .tab', { hasText: 'Contrasts' }).click();
+  await win.locator('.res-table').getByText('Nitrate − None').first().waitFor();
+  await shot('394-emmeans-contrasts');
+  await sendCmd('analyze.power');
+  await win.locator('.modal select').first().selectOption('surv');
+  await win.locator('.power-table').getByText('Events expected (total)').waitFor({ timeout: 30000 });
+  await shot('395-power-survival');
+  await win.locator('.modal select').first().selectOption('rmanova');
+  await win.locator('.power-table').getByText('Sphericity (epsilon)').waitFor({ timeout: 30000 });
+  await win.locator('.modal').getByRole('button', { name: 'Close', exact: true }).click();
+});
 if (process.env.GS_SAS_FILE) await step('0.24: SAS .sas7bdat import inside the app (GS_SAS_FILE)', async () => {
   const file = path.join(userData, 'sas-check.sas7bdat');
   fs.copyFileSync(process.env.GS_SAS_FILE, file);

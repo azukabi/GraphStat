@@ -1102,6 +1102,19 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvYield',
+    label: 'Plant yield: fertilizer, soil and rainfall',
+    description: 'Invented yields of pots with three fertilizers in two soils and unequal group sizes, with the rainfall each pot got. Try Adjusted means and contrasts.',
+    build: () =>
+      makeMultivarTable('Plant yield', [
+        { title: "Fertilizer", values: ["None", "None", "None", "None", "None", "None", "None", "None", "None", "Nitrate", "Nitrate", "Nitrate", "Nitrate", "Nitrate", "Nitrate", "Nitrate", "Nitrate", "Nitrate", "Nitrate", "Nitrate", "Nitrate", "Nitrate", "Compost", "Compost", "Compost", "Compost", "Compost", "Compost", "Compost", "Compost", "Compost", "Compost", "Compost"] },
+        { title: "Soil", values: ["Clay", "Clay", "Clay", "Clay", "Clay", "Sand", "Sand", "Sand", "Sand", "Clay", "Clay", "Clay", "Clay", "Clay", "Clay", "Clay", "Sand", "Sand", "Sand", "Sand", "Sand", "Sand", "Clay", "Clay", "Clay", "Clay", "Clay", "Sand", "Sand", "Sand", "Sand", "Sand", "Sand"] },
+        { title: "Rainfall (mm)", values: [47.9, 64.5, 55.0, 54.5, 65.2, 60.9, 65.7, 38.0, 75.6, 43.9, 61.5, 57.6, 67.8, 37.4, 60.3, 59.7, 61.9, 62.1, 71.9, 54.5, 59.6, 67.0, 77.2, 66.0, 68.3, 66.7, 72.7, 57.9, 44.9, 42.4, 53.6, 49.8, 75.6] },
+        { title: "Yield (g)", values: [27.7, 31.3, 34.1, 30.4, 32.5, 28.3, 32.4, 20.6, 29.4, 32.8, 33.5, 31.3, 35.7, 27.7, 35.8, 36.6, 31.7, 33.1, 37.3, 31.7, 31.2, 31.2, 35.5, 35.3, 36.6, 36.9, 40.3, 32.1, 26.6, 23.6, 28.5, 29.4, 38.8] },
+
+      ]),
+  },
+  {
     id: 'mvCochran',
     label: "Three screening tests on 40 people",
     description: "Invented positive or negative results of three tests done on the same 40 people. Try Cochran's Q.",

@@ -8,7 +8,7 @@ import { runOnce } from '../../stats/engine';
 import { SpecChart, type SpecChartData } from '../../graph/ResultCharts';
 import { Sel } from './controls';
 
-type Design = 'ttest2' | 'paired' | 'anova1' | 'prop2' | 'logrank' | 'corr' | 'mcnemar';
+type Design = 'ttest2' | 'paired' | 'anova1' | 'prop2' | 'logrank' | 'corr' | 'mcnemar' | 'rmanova' | 'rm2' | 'surv';
 const DESIGNS: { id: Design; label: string }[] = [
   { id: 'ttest2', label: 'Unpaired t test (two groups)' },
   { id: 'paired', label: 'Paired t test' },
@@ -17,11 +17,14 @@ const DESIGNS: { id: Design; label: string }[] = [
   { id: 'logrank', label: 'Survival: logrank test' },
   { id: 'corr', label: 'Correlation (Pearson r)' },
   { id: 'mcnemar', label: 'Paired proportions (McNemar)' },
+  { id: 'rmanova', label: 'Repeated measures, one group' },
+  { id: 'rm2', label: 'Two groups, repeated readings' },
+  { id: 'surv', label: 'Survival: median, accrual, follow-up' },
 ];
 
 /** Power and sample size calculator (Analyze menu). */
 export function PowerDialog() {
-  const [p, setP] = useState<Record<string, string | number>>({ design: 'ttest2', find: 'n', alpha: 0.05, tails: 2, power: 0.8, n: 20, delta: 5, sd: 10, means: '10, 12, 15', p1: 0.2, p2: 0.35, hr: 0.5, pevent: 0.6, r: 0.3, p10: 0.2, p01: 0.08 });
+  const [p, setP] = useState<Record<string, string | number>>({ design: 'ttest2', find: 'n', alpha: 0.05, tails: 2, power: 0.8, n: 20, delta: 5, sd: 10, means: '10, 12, 15', p1: 0.2, p2: 0.35, hr: 0.5, pevent: 0.6, r: 0.3, p10: 0.2, p01: 0.08, rho: 0.5, eps: 1, reps: 3, median: 12, accrual: 12, follow: 12, ratio: 1, rmmeans: '10, 12, 13, 13' });
   const [res, setRes] = useState<AnalysisResult | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const set = (patch: Record<string, string | number>) => setP((q) => ({ ...q, ...patch }));
@@ -63,9 +66,9 @@ export function PowerDialog() {
           <label className="radio-row">
             <input type="radio" name="pfind" className="pw-find-power" checked={p.find === 'power'} onChange={() => set({ find: 'power' })} /> Power for a given sample size
           </label>
-          {p.find === 'n' ? num('power', 'Desired power (0 to 1)') : num('n', d === 'paired' || d === 'mcnemar' ? 'Number of pairs' : d === 'corr' ? 'Number of subjects' : 'Subjects per group')}
+          {p.find === 'n' ? num('power', 'Desired power (0 to 1)') : num('n', d === 'paired' || d === 'mcnemar' ? 'Number of pairs' : d === 'corr' || d === 'rmanova' ? 'Number of subjects' : d === 'surv' ? 'Subjects in the control group' : 'Subjects per group')}
           {num('alpha', 'Alpha')}
-          {d !== 'anova1' && (
+          {d !== 'anova1' && d !== 'rmanova' && (
             <Field label="Tails">
               <Sel value={Number(p.tails)} onChange={(v) => set({ tails: v })} options={[{ id: 2, label: 'Two-tailed' }, { id: 1, label: 'One-tailed' }]} />
             </Field>
@@ -94,6 +97,31 @@ export function PowerDialog() {
             <>
               {num('p10', 'Fraction of pairs positive, then negative')}
               {num('p01', 'Fraction of pairs negative, then positive')}
+            </>
+          )}
+          {d === 'rmanova' && (
+            <>
+              {num('rmmeans', 'Mean at each time', 'Separated by commas')}
+              {num('sd', 'SD at each time')}
+              {num('rho', 'Correlation between readings of one subject')}
+              {num('eps', 'Sphericity epsilon (1 if unsure)')}
+            </>
+          )}
+          {d === 'rm2' && (
+            <>
+              {num('delta', 'Difference between group means')}
+              {num('sd', 'SD of one reading')}
+              {num('reps', 'Readings per subject')}
+              {num('rho', 'Correlation between readings of one subject')}
+            </>
+          )}
+          {d === 'surv' && (
+            <>
+              {num('median', 'Median survival, control group')}
+              {num('hr', 'Hazard ratio (other ÷ control)')}
+              {num('accrual', 'Accrual time (same units)')}
+              {num('follow', 'Extra follow-up after accrual')}
+              {num('ratio', 'Allocation: other group per control')}
             </>
           )}
           {d === 'logrank' && (
