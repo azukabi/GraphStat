@@ -853,6 +853,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { test: 'ttest', simulations: 1000, alpha: 0.05, seed: 12345 },
   },
   {
+    type: 'shelflife', label: 'Stability and shelf life', group: 'Many variables',
+    description: 'A line through each batch over time, pooled where the batches behave alike, and the time at which the confidence bound of the line reaches the specification limit.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { limit: 95, upperLimit: false, confidence: 0.95, poolAlpha: 0.25 },
+  },
+  {
     type: 'interim', label: 'Interim looks: when a study may stop', group: 'Study planning',
     description: 'How far from zero the result has to be at each interim look for the study to stop early, so that the overall false-positive rate is still the one you chose.',
     minSets: 0, maxSets: 999, rawOnly: false, tables: ['column', 'xy', 'grouped', 'contingency', 'survival', 'parts', 'nested', 'multivar'],
@@ -1019,6 +1025,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Landmark analysis of ${table.name}`;
     case 'tdroc':
       return `Marker over time of ${table.name}`;
+    case 'shelflife':
+      return `Shelf life of ${table.name}`;
     case 'interim':
       return 'Interim looks';
     case 'pilotn':
@@ -1297,6 +1305,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Partial correlation', type: 'partialcorr' },
       { label: 'Repeated visits with missing readings (MMRM)', type: 'mmrm' },
       { label: 'Groups that were not randomised (propensity score)', type: 'propensity' },
+      { label: 'Stability and shelf life', type: 'shelflife' },
       { label: 'Cox model with a covariate that changes (time-varying)', type: 'tvcox' },
       { label: 'Landmark survival analysis', type: 'landmark' },
       { label: 'Time-dependent ROC (a marker against survival)', type: 'tdroc' },

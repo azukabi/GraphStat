@@ -128,6 +128,7 @@ ANALYSES = {
     "pilotn": "trials.run_pilot",
     "ni": "trials.run_ni",
     "nicurve": "trials.run_nicurve",
+    "shelflife": "stability.run_shelflife",
 }
 
 VERSION = "0.27.0"

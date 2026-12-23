@@ -293,6 +293,19 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (r !== null && r0 !== null) out.push(`The correlation is ${r0.toFixed(3)} on its own and ${r.toFixed(3)} after taking out the control variables.${Math.abs(r) < Math.abs(r0) - 0.1 ? ' Part of the link between the two runs through the variables you controlled for.' : ''}`);
       break;
     }
+    case 'shelflife': {
+      const life = n(values.shelfLife);
+      const batches = (values.batches as { name: string; life: number | null }[] | undefined) ?? [];
+      out.push(life === null
+        ? 'The measurement does not reach the limit inside the times searched, so no shelf life can be set from this data.'
+        : `The shelf life is ${life.toPrecision(3)}: the point at which the confidence bound of the line meets the limit of ${values.limit}.`);
+      out.push(values.pooled
+        ? 'The batches behave alike, so one line was fitted to all of them.'
+        : `The batches are not alike enough to pool, so the shortest, ${values.worst}, decides.`);
+      if (batches.length > 1) out.push(`By batch: ${batches.map((b) => `${b.name} ${b.life === null ? 'no crossing' : b.life.toPrecision(3)}`).join(', ')}.`);
+      out.push('The bound, not the line itself, is what sets the date, because the line is estimated from a few batches.');
+      break;
+    }
     case 'interim': {
       const b = (values.boundaries as (number | null)[] | undefined) ?? [];
       if (b.length) out.push(`With ${b.length} looks, the first needs Z of ${b[0]?.toFixed(2)} and the last ${b[b.length - 1]?.toFixed(2)}; a single test would need 1.96.`);

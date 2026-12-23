@@ -18,6 +18,11 @@ export interface Role {
 }
 
 export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
+  shelflife: [
+    { key: 'batch', label: 'Batch', def: 'Batch', optional: true },
+    { key: 'time', label: 'Time since release', def: 'Time' },
+    { key: 'value', label: 'Measurement', def: 'Value' },
+  ],
   blot: [
     { key: 'sample', label: 'Lane or sample name', def: 'Sample', optional: true },
     { key: 'group', label: 'Group', def: 'Group' },

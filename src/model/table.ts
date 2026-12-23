@@ -1410,6 +1410,17 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvStability',
+    label: 'Three batches tested over three years',
+    description: 'Invented stability readings of three batches at eight time points, drifting slowly down. Try Stability and shelf life with a limit of 95.',
+    build: () =>
+      makeMultivarTable('Stability', [
+        { title: "Batch", values: ["Batch A", "Batch A", "Batch A", "Batch A", "Batch A", "Batch A", "Batch A", "Batch A", "Batch B", "Batch B", "Batch B", "Batch B", "Batch B", "Batch B", "Batch B", "Batch B", "Batch C", "Batch C", "Batch C", "Batch C", "Batch C", "Batch C", "Batch C", "Batch C"] },
+        { title: "Time (months)", values: [0, 3, 6, 9, 12, 18, 24, 36, 0, 3, 6, 9, 12, 18, 24, 36, 0, 3, 6, 9, 12, 18, 24, 36] },
+        { title: "Value (% of label)", values: [100.91, 100.63, 100.01, 98.91, 98.32, 97.83, 97.14, 95.17, 100.64, 99.77, 99.18, 98.22, 97.55, 97.22, 95.67, 93.68, 99.99, 99.77, 99.0, 98.66, 98.65, 96.93, 96.21, 94.4] },
+      ]),
+  },
+  {
     id: 'mvProgramme',
     label: 'A programme that was not randomised',
     description: 'Invented records of 300 people: who joined a new programme, their age, severity and smoking, and the score six months later. The people who joined were older and more severe, so the plain comparison understates the programme. Try Groups that were not randomised.',

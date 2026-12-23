@@ -3307,6 +3307,19 @@ await step('0.28: interim looks, sample size from a pilot, and margins', async (
   await win.locator('.res-table').getByText('Margin', { exact: false }).first().waitFor({ timeout: 120000 });
   await shot('458-non-inferiority');
 });
+await step('0.28: stability and shelf life', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvStability"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.sl-limit').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Shelf life', { exact: false }).first().waitFor({ timeout: 120000 });
+  const cells = await win.locator('.res-table tr').filter({ hasText: /^Shelf life/ }).last().locator('td, th').allTextContents();
+  const life = Number((cells[1] ?? '').trim());
+  // The sample falls about 0.17 a month from 100, so the bound reaches 95 somewhere in the twenties.
+  if (!(life > 10 && life < 35)) throw new Error(`the shelf life of the sample should be a couple of years: ${cells.join(' | ')}`);
+  await shot('459-shelf-life');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

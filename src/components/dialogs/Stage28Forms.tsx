@@ -450,6 +450,42 @@ function NiCurveForm(p: Stage11Props) {
   );
 }
 
+function ShelfLifeForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        One row for each reading: which batch it came from, how long after release it was taken, and the
+        measurement. The shelf life is where the confidence bound of the line meets the limit, which is sooner
+        than where the line itself does.
+      </p>
+      <RoleColumns type="shelflife" {...p} />
+      <div className="side-head">Settings</div>
+      <Field label="Specification limit">
+        <NumberInput className="sl-limit" value={num(params.limit, 95)} onChange={(v) => set({ limit: v ?? 95 })} />
+      </Field>
+      <Field label="The limit is">
+        <Select
+          className="sl-side"
+          value={params.upperLimit ? 'upper' : 'lower'}
+          onChange={(v) => set({ upperLimit: v === 'upper' })}
+          options={[
+            ['lower', 'A lower limit: the measurement falls towards it (potency, content)'],
+            ['upper', 'An upper limit: the measurement rises towards it (an impurity)'],
+          ]}
+        />
+      </Field>
+      <Field label="Confidence of the bound (one-sided)">
+        <NumberInput className="sl-conf" value={num(params.confidence, 0.95)} onChange={(v) => set({ confidence: v ?? 0.95 })} />
+      </Field>
+      <Field label="Level at which batches count as different (pooling test)">
+        <NumberInput className="sl-pool" value={num(params.poolAlpha, 0.25)} onChange={(v) => set({ poolAlpha: v ?? 0.25 })} />
+      </Field>
+      <p className="muted small">The usual level for the pooling test is 0.25, which is deliberately cautious: it pools only batches that look clearly alike.</p>
+    </>
+  );
+}
+
 export const STAGE28_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   pk: PkForm,
   lod: LodForm,
@@ -463,4 +499,5 @@ export const STAGE28_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   pilotn: PilotForm,
   ni: NiForm,
   nicurve: NiCurveForm,
+  shelflife: ShelfLifeForm,
 };

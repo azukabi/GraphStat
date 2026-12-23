@@ -117,6 +117,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'partialcorr':
       s.push(`${p.method === 'spearman' ? 'Spearman' : 'Pearson'} partial correlation was computed from the residuals of both variables on the control variables, with a t test and a Fisher z confidence interval.`);
       break;
+    case 'shelflife':
+      s.push(`Stability data were analysed by linear regression of the measurement on time. Batches were tested for poolability by comparing slopes and then intercepts at the ${typeof p.poolAlpha === 'number' ? p.poolAlpha : 0.25} level, and pooled only where neither differed. The shelf life was taken as the time at which the one-sided ${typeof p.confidence === 'number' ? (p.confidence * 100).toFixed(0) : '95'}% confidence bound of the fitted line reaches the specification limit of ${p.limit}${p.upperLimit ? ' from below' : ''}; where the batches could not be pooled, the shortest batch was taken.`);
+      break;
     case 'interim':
       s.push(`Group sequential boundaries were computed by the Lan-DeMets alpha spending approach with ${p.spending === 'pocock' ? 'a Pocock-like' : p.spending === 'linear' ? 'a linear' : p.spending === 'power3' ? 'a late (t cubed)' : "an O'Brien-Fleming-like"} spending function and an overall two-sided false-positive rate of ${typeof p.alpha === 'number' ? p.alpha : 0.05}; the boundary at each look was found by numerical integration of the joint distribution of the sequential statistics.`);
       break;
