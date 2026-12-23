@@ -258,6 +258,12 @@ legend { font-weight: 600; padding: 0 4px; }
 .import-preview table{border-collapse:collapse;font-size:12px;width:100%}
 .import-preview td{border:1px solid #eef0f3;padding:3px 8px;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
 .import-preview tr.hdr td{font-weight:600;background:#f2f7f6}
+.project-summary{max-height:60vh;overflow:auto}
+.summary-table{border-collapse:collapse;width:100%;font-size:13px;margin-bottom:10px}
+.summary-table th,.summary-table td{border-bottom:1px solid var(--line,#e3e6eb);padding:5px 8px;text-align:left;vertical-align:top}
+.summary-table th{background:#f3f5f8;font-weight:600}
+.summary-table .linkish{background:none;border:none;padding:0;color:#0b6e5f;cursor:pointer;font:inherit;text-align:left}
+.summary-table .linkish:hover{text-decoration:underline}
 .import-preview td.rowtitle{color:#555;background:#fafafa}
 .res-table th:not(:first-child){text-align:right}
 .model-pick { max-height: 300px; overflow: auto; border: 1px solid var(--line, #d0d5dd); border-radius: 6px; padding: 4px; }
@@ -750,3 +756,6 @@ legend { font-weight: 600; padding: 0 4px; }
 .assay-imagej summary { cursor: pointer; font-weight: 600; }
 .assay-imagej-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 6px; }
 .assay-imagej-grid textarea { width: 100%; font-size: 12px; }
+
+:root[data-theme='dark'] .summary-table th{background:#2a2f38}
+:root[data-theme='dark'] .summary-table .linkish{color:#5fd3bf}

@@ -123,6 +123,30 @@ export async function importData() {
   }
 }
 
+/** Import Folder (0.25): every CSV, text and Excel file in a folder, each as its own table. */
+export async function importFolder() {
+  try {
+    const picked = await window.gs.importPickFolder();
+    if (!picked) return;
+    if (!picked.files.length) return showToast('There are no CSV, text or Excel files in that folder.', 'error');
+    const files = [];
+    const bad: string[] = [];
+    for (const f of picked.files) {
+      try {
+        const file = readImportFile(f.name, f.bytes);
+        file.path = f.path;
+        files.push(file);
+      } catch {
+        bad.push(f.name);
+      }
+    }
+    if (bad.length) showToast(`Could not read ${bad.join(', ')}.`, 'error');
+    if (files.length) openDialog({ kind: 'importFolder', folder: picked.folder, files, more: picked.more });
+  } catch (err) {
+    showToast((err as Error).message, 'error');
+  }
+}
+
 /** Every analysis's results in one Excel workbook: a contents sheet, then a sheet per analysis. */
 export async function exportResultsXlsx(onlyIds?: string[]) {
   const { project: p, results } = useStore.getState();
@@ -376,6 +400,10 @@ export function runCommand(cmd: string) {
       return openWithDialog(guardUnsaved);
     case 'file.import':
       return importData();
+    case 'file.importFolder':
+      return importFolder();
+    case 'view.summary':
+      return openDialog({ kind: 'summary' });
     case 'file.exportReportHtml':
       return exportReport('html');
     case 'file.exportReportPdf':

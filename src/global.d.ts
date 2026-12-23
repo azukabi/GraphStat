@@ -9,6 +9,7 @@ declare global {
       shortcutsSet(map: Record<string, string>): Promise<{ cmd: string; label: string; builtIn: string; current: string }[]>;
       recentList(): Promise<{ path: string; name: string; folder: string; mtime: number }[]>;
       importPick(): Promise<{ name: string; path?: string; bytes: Uint8Array } | null>;
+      importPickFolder(): Promise<{ folder: string; files: { name: string; path: string; bytes: Uint8Array }[]; more: number } | null>;
       cliWrite(name: string, bytes: Uint8Array): Promise<string>;
       cliDone?(msg: string): void;
       onCliExport?(fn: (job: { file: string; formats: string[]; dpi: number }) => void): () => void;

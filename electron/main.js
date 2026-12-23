@@ -206,6 +206,7 @@ async function buildMenu() {
         item('Save as Template…', 'file.saveTemplate'),
         { type: 'separator' },
         item('Import Data (CSV, Excel, SPSS, Stata, SAS, Prism)…', 'file.import', 'CmdOrCtrl+I'),
+        item('Import Folder (every file as a table)…', 'file.importFolder'),
         item('Export All Results to Excel…', 'file.exportResultsXlsx'),
         item('Export Analysis as Python Script…', 'file.exportPython'),
         item('Export Report as PDF…', 'file.exportReportPdf'),
@@ -261,6 +262,7 @@ async function buildMenu() {
         item('Column Statistics Under the Table', 'view.colStats'),
         item('Undo History…', 'view.history'),
         item('Data Change Log…', 'view.audit'),
+        item('Project Summary…', 'view.summary'),
         item('Dark Theme', 'view.darkTheme'),
         item('Keyboard Shortcuts…', 'view.shortcuts'),
         item('Command Search…', 'view.palette', 'CmdOrCtrl+K'),
@@ -527,6 +529,27 @@ ipcMain.handle('import:pick', async (e) => {
   const stat = await fs.stat(p);
   if (stat.size > 300 * 1024 * 1024) throw new Error('This file is larger than 300 MB.');
   return { name: path.basename(p), path: p, bytes: new Uint8Array(await fs.readFile(p)) };
+});
+
+// Import Folder (0.25): every data file in one folder, each to be made into its own table.
+const FOLDER_EXT = new Set(['.csv', '.tsv', '.txt', '.tab', '.xlsx', '.xlsm', '.ods']);
+ipcMain.handle('import:pick-folder', async (e) => {
+  const win = BrowserWindow.fromWebContents(e.sender);
+  const r = await dialog.showOpenDialog(win, { title: 'Import every data file in a folder', properties: ['openDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const folder = r.filePaths[0];
+  const names = (await fs.readdir(folder)).filter((n) => !n.startsWith('.') && !n.startsWith('~$') && FOLDER_EXT.has(path.extname(n).toLowerCase())).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const files = [];
+  let total = 0;
+  for (const n of names.slice(0, 200)) {
+    const p = path.join(folder, n);
+    const st = await fs.stat(p);
+    if (!st.isFile()) continue;
+    total += st.size;
+    if (total > 300 * 1024 * 1024) throw new Error('The files in this folder add up to more than 300 MB.');
+    files.push({ name: n, path: p, bytes: new Uint8Array(await fs.readFile(p)) });
+  }
+  return { folder: path.basename(folder), files, more: Math.max(0, names.length - 200) };
 });
 
 // ----- Linked data files (0.15): tables that re-import when their file changes -----

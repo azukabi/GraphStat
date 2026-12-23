@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('gs', {
   shortcutsList: () => ipcRenderer.invoke('shortcuts:list'),
   shortcutsSet: (map) => ipcRenderer.invoke('shortcuts:set', map),
   importPick: () => ipcRenderer.invoke('import:pick'),
+  importPickFolder: () => ipcRenderer.invoke('import:pick-folder'),
   saveDialog: (name) => ipcRenderer.invoke('file:save-dialog', name),
   writeFile: (p, bytes) => ipcRenderer.invoke('file:write', p, bytes),
   autosaveWrite: (id, bytes) => ipcRenderer.invoke('autosave:write', id, bytes),

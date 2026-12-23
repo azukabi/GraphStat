@@ -2769,6 +2769,58 @@ await step('0.25: SuperPlot, brackets on horizontal grouped graphs', async () =>
   await win.locator('.graph-page .sig-bracket').first().waitFor();
   await shot('399-horizontal-grouped-brackets');
 });
+await step('0.25: import a folder with the same analysis on each file, every sheet of a workbook, project summary', async () => {
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Column' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Two groups: enzyme activity').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('t tests');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-tabs').waitFor();
+  const tablesBefore = await win.locator('.nav-section').nth(0).locator('.nav-item').count();
+  const dir = path.join(userData, 'plates');
+  fs.mkdirSync(dir, { recursive: true });
+  // Invented readings, three runs of the same two-group experiment.
+  fs.writeFileSync(path.join(dir, 'run 1.csv'), 'Control,Treated\n4.1,5.9\n3.8,6.2\n4.4,5.5\n4.0,6.4\n');
+  fs.writeFileSync(path.join(dir, 'run 2.csv'), 'Control,Treated\n3.9,5.1\n4.2,5.8\n4.6,5.0\n4.1,6.0\n');
+  fs.writeFileSync(path.join(dir, 'run 3.csv'), 'Control,Treated\n4.3,4.9\n4.0,5.2\n3.7,5.6\n4.2,5.3\n');
+  fs.writeFileSync(path.join(dir, 'notes.pdf'), 'not data');
+  await saveTo(dir);
+  await sendCmd('file.importFolder');
+  await win.locator('.import-folder').waitFor();
+  await win.locator('.folder-list td', { hasText: 'run 3' }).waitFor();
+  const opts = await win.locator('.folder-repeat option').allTextContents();
+  await win.locator('.folder-repeat').selectOption({ label: opts[opts.length - 1] });
+  await shot('400-import-folder');
+  await win.locator('.modal').getByRole('button', { name: 'Import 3 tables' }).click();
+  await win.locator('.nav-item', { hasText: 'run 3' }).first().waitFor();
+  // A workbook with three sheets, each as its own table.
+  const sheet = (rows) => strToU8(`<worksheet><sheetData>${rows.map((r, i) => `<row r="${i + 1}">${r.map((v, j) => `<c r="${String.fromCharCode(65 + j)}${i + 1}"${typeof v === 'number' ? '' : ' t="inlineStr"'}>${typeof v === 'number' ? `<v>${v}</v>` : `<is><t>${v}</t></is>`}</c>`).join('')}</row>`).join('')}</sheetData></worksheet>`);
+  const book = path.join(userData, 'weeks.xlsx');
+  fs.writeFileSync(book, zipSync({
+    'xl/workbook.xml': strToU8('<workbook xmlns:r="r"><sheets><sheet name="Week 1" sheetId="1" r:id="rId1"/><sheet name="Week 2" sheetId="2" r:id="rId2"/><sheet name="Week 3" sheetId="3" r:id="rId3"/></sheets></workbook>'),
+    'xl/_rels/workbook.xml.rels': strToU8('<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Target="worksheets/sheet3.xml"/></Relationships>'),
+    'xl/worksheets/sheet1.xml': sheet([['Low', 'High'], [1.2, 2.2], [1.4, 2.6]]),
+    'xl/worksheets/sheet2.xml': sheet([['Low', 'High'], [1.1, 2.9], [1.6, 2.4]]),
+    'xl/worksheets/sheet3.xml': sheet([['Low', 'High'], [1.3, 2.1], [1.5, 2.8]]),
+  }));
+  await saveTo(book);
+  await sendCmd('file.import');
+  await win.locator('.import-all-sheets').check();
+  await shot('401-import-every-sheet');
+  await win.locator('.modal').getByRole('button', { name: 'Import', exact: true }).click();
+  await win.locator('.nav-item', { hasText: 'weeks – Week 3' }).first().waitFor();
+  await sendCmd('view.summary');
+  await win.locator('.summary-results td', { hasText: 'run 2' }).first().waitFor();
+  await win.waitForFunction(() => [...document.querySelectorAll('.summary-results tr')].filter((r) => /P value|P =|0\.\d/.test(r.textContent || '')).length >= 4, null, { timeout: 60000 });
+  const rows = await win.locator('.summary-tables tbody tr').count();
+  if (rows !== tablesBefore + 6) throw new Error(`expected ${tablesBefore + 6} tables in the summary, got ${rows}`);
+  await shot('402-project-summary');
+  await win.locator('.summary-tables .linkish', { hasText: 'weeks – Week 2' }).click();
+  await win.locator('.grid-wrap').waitFor();
+});
 if (process.env.GS_SAS_FILE) await step('0.24: SAS .sas7bdat import inside the app (GS_SAS_FILE)', async () => {
   const file = path.join(userData, 'sas-check.sas7bdat');
   fs.copyFileSync(process.env.GS_SAS_FILE, file);

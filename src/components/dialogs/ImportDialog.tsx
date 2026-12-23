@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { Field, Modal } from '../Modal';
 import { closeDialog, showToast } from '../../model/store';
 import { gridToColumns, guessPlan, type ImportedFile, type ImportPlan } from '../../file/importData';
-import { makeMultivarTable, makeTable } from '../../model/table';
-import { cellNumber } from '../../file/importData';
+import { makeTable } from '../../model/table';
+import { gridToVariables, tableFromGrid } from '../../file/importTables';
 import { addTable, uniqueName } from '../../actions';
 
 const PREVIEW_ROWS = 12;
@@ -15,6 +15,8 @@ export function ImportDialog({ file }: { file: ImportedFile }) {
   const [plan, setPlan] = useState<ImportPlan>(() => guessPlan(sheet.grid));
   const [asVars, setAsVars] = useState(!!file.fromStats);
   const [link, setLink] = useState(!!file.path && !file.fromStats);
+  const filled = file.sheets.filter((s) => s.grid.length > 0);
+  const [allSheets, setAllSheets] = useState(false);
   const result = useMemo(() => gridToColumns(sheet.grid, plan), [sheet, plan]);
   const baseName = file.name.replace(/\.[^.]+$/, '');
 
@@ -24,34 +26,27 @@ export function ImportDialog({ file }: { file: ImportedFile }) {
   };
 
   // Multiple variables: every column with content, numbers as numbers and the rest as text.
-  const vars = useMemo(() => {
-    if (!asVars) return [];
-    const g = sheet.grid;
-    const body = plan.titlesInFirstRow ? g.slice(1) : g;
-    const head = plan.titlesInFirstRow ? g[0] ?? [] : [];
-    const c0 = plan.rowTitlesInFirstColumn ? 1 : 0;
-    const w = Math.max(0, ...g.map((r) => r.length)) - c0;
-    const out: { title: string; values: (number | string | null)[] }[] = [];
-    for (let c = 0; c < w; c++) {
-      const values = body.map((r) => {
-        const t = (r[c + c0] ?? '').trim();
-        if (t === '') return null;
-        const v = cellNumber(t, plan.decimalComma);
-        return typeof v === 'number' ? v : t;
-      });
-      if (values.some((v) => v !== null)) out.push({ title: head[c + c0] || `Variable ${c + 1}`, values });
-    }
-    return out;
-  }, [asVars, sheet, plan]);
+  const vars = useMemo(() => (asVars ? gridToVariables(sheet.grid, plan) : []), [asVars, sheet, plan]);
   const canImport = asVars ? vars.length > 0 : result.columns.length > 0;
 
   const create = () => {
+    if (allSheets && filled.length > 1) {
+      // Every sheet becomes its own table, each with the layout guessed from its own cells.
+      let n = 0;
+      for (const sh of filled) {
+        const { table } = tableFromGrid(uniqueName(`${baseName} – ${sh.name}`), sh.grid, asVars);
+        if (!table) continue;
+        addTable(table);
+        n++;
+      }
+      closeDialog();
+      showToast(n ? `Imported ${n} worksheet${n === 1 ? '' : 's'} as ${n} table${n === 1 ? '' : 's'}.` : 'No sheet had data to import.', n ? 'info' : 'error');
+      return;
+    }
     if (!canImport) return;
     const name = uniqueName(file.sheets.length > 1 ? `${baseName} – ${sheet.name}` : baseName);
     if (asVars) {
-      const t = makeMultivarTable(name, vars);
-      const body = plan.titlesInFirstRow ? sheet.grid.slice(1) : sheet.grid;
-      t.rowTitles = Array.from({ length: t.rowCount }, (_, r) => (plan.rowTitlesInFirstColumn ? body[r]?.[0] || null : null));
+      const t = tableFromGrid(name, sheet.grid, true, plan).table!;
       addTable(t);
       closeDialog();
       showToast(`Imported ${vars.length} variable${vars.length === 1 ? '' : 's'} and ${t.rowCount} rows into a multiple variables table.`);
@@ -76,9 +71,14 @@ export function ImportDialog({ file }: { file: ImportedFile }) {
   const g = sheet.grid;
   const width = Math.min(PREVIEW_COLS, Math.max(0, ...g.map((r) => r.length)));
   return (
-    <Modal title={`Import ${file.name}`} onOk={create} okLabel="Import" okDisabled={!canImport} onCancel={closeDialog} width={820}>
+    <Modal title={`Import ${file.name}`} onOk={create} okLabel="Import" okDisabled={!canImport && !(allSheets && filled.length > 1)} onCancel={closeDialog} width={820}>
       <div className="form">
-        {file.sheets.length > 1 && (
+        {filled.length > 1 && (
+          <label className="check-row">
+            <input type="checkbox" className="import-all-sheets" checked={allSheets} onChange={(e) => (setAllSheets(e.target.checked), e.target.checked && setLink(false))} /> Import every worksheet ({filled.length}) as its own table
+          </label>
+        )}
+        {file.sheets.length > 1 && !allSheets && (
           <Field label="Worksheet">
             <select className="inp" value={sheetIndex} onChange={(e) => chooseSheet(Number(e.target.value))}>
               {file.sheets.map((s, i) => (
@@ -104,7 +104,7 @@ export function ImportDialog({ file }: { file: ImportedFile }) {
         <label className="check-row">
           <input type="checkbox" checked={plan.decimalComma} onChange={(e) => setPlan({ ...plan, decimalComma: e.target.checked })} /> Numbers use a decimal comma (3,7 means 3.7)
         </label>
-        {file.path && !asVars && (
+        {file.path && !asVars && !allSheets && (
           <label className="check-row">
             <input type="checkbox" className="link-file" checked={link} onChange={(e) => setLink(e.target.checked)} /> Link to the file: import it again whenever it changes, and update analyses and graphs
           </label>

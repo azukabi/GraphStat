@@ -69,6 +69,8 @@ export type Dialog =
   | { kind: 'elisa' }
   | { kind: 'assay'; type: import('./types').AnalysisType }
   | { kind: 'figureCheck'; layoutId: Id }
+  | { kind: 'importFolder'; folder: string; files: ImportedFile[]; more: number }
+  | { kind: 'summary' }
   | { kind: 'gallery' }
   | null;
 

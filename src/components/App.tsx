@@ -26,6 +26,7 @@ import { CleaningDialog, PasteDialog, VersionsDialog } from './dialogs/Stage22';
 import { AuditDialog, HelpDialog, TourDialog } from './dialogs/Stage23';
 import { ElisaDialog, GalleryDialog } from './dialogs/Stage24';
 import { AssayDialog, FigureCheckDialog } from './dialogs/Stage25';
+import { ImportFolderDialog, ProjectSummaryDialog } from './dialogs/Stage25b';
 import { discardRecovery, openPath, recover, recoverable, save, startAutosave } from '../file/io';
 
 function Welcome() {
@@ -156,6 +157,10 @@ function DialogHost() {
       return <ElisaDialog />;
     case 'assay':
       return <AssayDialog type={d.type} />;
+    case 'importFolder':
+      return <ImportFolderDialog folder={d.folder} files={d.files} more={d.more} />;
+    case 'summary':
+      return <ProjectSummaryDialog />;
     case 'figureCheck':
       return <FigureCheckDialog layoutId={d.layoutId} />;
     case 'gallery':
