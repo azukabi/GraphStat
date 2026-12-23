@@ -27,6 +27,7 @@ export type Dialog =
   | { kind: 'dataTools'; tool: 'formula' | 'bin' | 'reshape' | 'merge'; tableId: Id | null }
   | { kind: 'dates'; tableId: Id | null }
   | { kind: 'sheets' }
+  | { kind: 'projectCheck' }
   | { kind: 'analyze'; tableId?: Id; pick?: string }
   | { kind: 'params'; analysisId?: Id; draft?: { type: string; tableId: Id; dataSetIds: Id[]; also?: Id[]; params?: Record<string, unknown> } }
   | { kind: 'graphType'; graphId: Id }

@@ -3103,6 +3103,18 @@ await step('0.27: many sheets at once', async () => {
   await win.locator('.nav-item .nav-tag').first().waitFor();
   await shot('435-repeated-analysis');
 });
+await step('0.27: the project check page', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="twoGroups"] .gallery-open').click();
+  await win.locator('.grid-wrap').waitFor();
+  await sendCmd('view.check');
+  await win.locator('.modal .project-check').waitFor();
+  await win.locator('.modal .check-group').first().waitFor();
+  const text = await win.locator('.modal .project-check').textContent();
+  if (!/to look at|Nothing needs attention/.test(text ?? '')) throw new Error(`the check page should say how much needs attention: ${text?.slice(0, 120)}`);
+  await shot('436-project-check');
+  await win.getByRole('button', { name: 'Close' }).click();
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

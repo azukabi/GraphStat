@@ -769,3 +769,11 @@ legend { font-weight: 600; padding: 0 4px; }
 .sheets-rename label, .sheets-repeat { display: flex; align-items: center; gap: 6px; }
 .sheets-rename .inp.sm { width: 130px; }
 .btn.danger { color: #b3243c; }
+.project-check .check-head { font-weight: 600; margin: 0 0 4px; }
+.project-check .check-head.ok { color: #17794f; }
+.project-check .check-head.warn { color: #b3243c; }
+.check-row-item { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; }
+.chk-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #8b94a0; }
+.chk-dot.warn { background: #e8a33d; }
+.chk-dot.info { background: #2f6fd0; }
+.check-sheet { font-weight: 600; }

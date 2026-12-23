@@ -261,6 +261,7 @@ async function buildMenu() {
         item('Remove Guides from This Graph', 'view.clearGuides'),
         { type: 'separator' },
         item('Sheet Notes', 'view.notes', 'CmdOrCtrl+Shift+M'),
+        item('Project Check…', 'view.check'),
         item('Column Statistics Under the Table', 'view.colStats'),
         item('Undo History…', 'view.history'),
         item('Data Change Log…', 'view.audit'),
