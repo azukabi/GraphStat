@@ -4,6 +4,7 @@ Each helper reads one multiple-variables table in long form, one row per lane or
 columns found by name. The `columns` parameter maps each role to another column title.
 """
 import math
+import re
 
 import numpy as np
 from scipy import stats
@@ -14,12 +15,20 @@ from .mvmodels import variables
 
 # ---------- reading the table ----------
 
+def _bare(name):
+    """A column title without its units: "Dose (Gy)" is "dose"."""
+    return re.sub(r"\s*[(\[].*$", "", str(name).strip().lower())
+
+
 def _find(vars_, want):
     if not want:
         return None
     w = str(want).strip().lower()
     for v in vars_:
         if v["name"].strip().lower() == w:
+            return v
+    for v in vars_:
+        if _bare(v["name"]) == _bare(w):
             return v
     return None
 

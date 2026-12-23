@@ -1214,6 +1214,43 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvCombo',
+    label: "Two drugs crossed: cell viability (synergy)",
+    description: "Invented viability readings of a 5 x 5 block of two drugs, in duplicate, with untreated wells. Try Drug combination synergy.",
+    build: () =>
+      makeMultivarTable("Drug combination", [
+        { title: "Drug A (\u00b5M)", values: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] },
+        { title: "Drug B (\u00b5M)", values: [0, 0, 0.3, 0.3, 1, 1, 3, 3, 10, 10, 0, 0, 0.3, 0.3, 1, 1, 3, 3, 10, 10, 0, 0, 0.3, 0.3, 1, 1, 3, 3, 10, 10, 0, 0, 0.3, 0.3, 1, 1, 3, 3, 10, 10, 0, 0, 0.3, 0.3, 1, 1, 3, 3, 10, 10] },
+        { title: "Reading", values: [103.7, 101.5, 84.8, 90.5, 69.7, 71.0, 46.0, 45.6, 20.0, 18.6, 92.7, 91.2, 72.2, 73.7, 52.7, 56.5, 30.2, 34.2, 7.9, 9.5, 74.6, 76.8, 56.1, 56.4, 30.5, 30.2, 6.5, 9.3, 0.0, 0.0, 46.9, 49.0, 32.2, 33.0, 10.3, 4.3, 0.0, 0.0, 0.0, 0.0, 22.4, 22.0, 11.6, 11.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] },
+      ]),
+  },
+  {
+    id: 'mvClono',
+    label: "Colony formation after radiation, with and without a sensitiser",
+    description: "Invented colony counts from three experiments, five doses each, for cells with and without a sensitiser. Try Colony formation (clonogenic assay).",
+    build: () =>
+      makeMultivarTable("Colony formation", [
+        { title: "Group", values: ["Radiation alone", "Radiation alone", "Radiation alone", "Radiation alone", "Radiation alone", "Radiation alone", "Radiation alone", "Radiation alone", "Radiation alone", "Radiation alone", "Radiation alone", "Radiation alone", "Radiation alone", "Radiation alone", "Radiation alone", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser", "Radiation + sensitiser"] },
+        { title: "Experiment", values: ["Exp 1", "Exp 1", "Exp 1", "Exp 1", "Exp 1", "Exp 2", "Exp 2", "Exp 2", "Exp 2", "Exp 2", "Exp 3", "Exp 3", "Exp 3", "Exp 3", "Exp 3", "Exp 1", "Exp 1", "Exp 1", "Exp 1", "Exp 1", "Exp 2", "Exp 2", "Exp 2", "Exp 2", "Exp 2", "Exp 3", "Exp 3", "Exp 3", "Exp 3", "Exp 3"] },
+        { title: "Dose (Gy)", values: [0, 2, 4, 6, 8, 0, 2, 4, 6, 8, 0, 2, 4, 6, 8, 0, 2, 4, 6, 8, 0, 2, 4, 6, 8, 0, 2, 4, 6, 8] },
+        { title: "Seeded", values: [200, 250, 650, 1950, 7500, 200, 350, 800, 2500, 9650, 200, 300, 750, 2350, 9000, 200, 450, 2400, 20000, 20000, 200, 450, 2300, 20000, 20000, 200, 400, 2250, 20000, 20000] },
+        { title: "Colonies", values: [80, 52, 56, 58, 58, 64, 63, 61, 62, 61, 75, 53, 57, 58, 58, 85, 51, 61, 51, 3, 85, 67, 48, 57, 4, 91, 63, 68, 65, 2] },
+      ]),
+  },
+  {
+    id: 'mvScratch',
+    label: "Scratch assay: wound closure over 24 hours",
+    description: "Invented wound areas (\u00b5m\u00b2) of five wells per treatment, measured five times over 24 hours. Try Wound healing (scratch assay).",
+    build: () =>
+      makeMultivarTable("Wound closure", [
+        { title: "Well", values: ["Unt-1", "Unt-1", "Unt-1", "Unt-1", "Unt-1", "Unt-2", "Unt-2", "Unt-2", "Unt-2", "Unt-2", "Unt-3", "Unt-3", "Unt-3", "Unt-3", "Unt-3", "Unt-4", "Unt-4", "Unt-4", "Unt-4", "Unt-4", "Unt-5", "Unt-5", "Unt-5", "Unt-5", "Unt-5", "Gro-1", "Gro-1", "Gro-1", "Gro-1", "Gro-1", "Gro-2", "Gro-2", "Gro-2", "Gro-2", "Gro-2", "Gro-3", "Gro-3", "Gro-3", "Gro-3", "Gro-3", "Gro-4", "Gro-4", "Gro-4", "Gro-4", "Gro-4", "Gro-5", "Gro-5", "Gro-5", "Gro-5", "Gro-5", "Inh-1", "Inh-1", "Inh-1", "Inh-1", "Inh-1", "Inh-2", "Inh-2", "Inh-2", "Inh-2", "Inh-2", "Inh-3", "Inh-3", "Inh-3", "Inh-3", "Inh-3", "Inh-4", "Inh-4", "Inh-4", "Inh-4", "Inh-4", "Inh-5", "Inh-5", "Inh-5", "Inh-5", "Inh-5"] },
+        { title: "Group", values: ["Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Untreated", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Growth factor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor", "Inhibitor"] },
+        { title: "Time (h)", values: [0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24, 0, 4, 8, 12, 24] },
+        { title: "Area", values: [975.3, 874.5, 750.2, 675.7, 337.3, 1119.6, 989.1, 910.4, 779.0, 419.1, 1087.5, 974.2, 850.4, 738.5, 400.9, 958.2, 852.6, 739.0, 666.2, 359.8, 862.1, 776.3, 699.0, 598.8, 354.4, 1010.9, 841.7, 685.4, 444.3, 40.4, 1145.4, 964.4, 742.2, 498.9, 45.8, 887.3, 734.3, 596.1, 458.9, 35.5, 1036.2, 854.5, 648.1, 481.0, 41.4, 1050.8, 866.5, 670.0, 463.7, 42.0, 943.1, 889.6, 849.4, 802.3, 633.7, 1029.9, 977.7, 919.2, 881.5, 704.1, 1120.0, 1066.7, 1012.1, 928.3, 774.5, 1128.5, 1068.5, 1007.8, 961.5, 749.3, 1115.5, 1052.6, 990.0, 938.7, 784.5] },
+      ]),
+  },
+
+  {
     id: 'mvCochran',
     label: "Three screening tests on 40 people",
     description: "Invented positive or negative results of three tests done on the same 40 people. Try Cochran's Q.",

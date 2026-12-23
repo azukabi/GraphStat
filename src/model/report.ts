@@ -135,6 +135,15 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'timecourse':
       s.push("For each subject, readings were expressed relative to the subject's baseline, and the area under the curve (trapezoidal rule), the peak and the time of the peak were computed; groups were compared by Welch's t test or one-way ANOVA with Dunnett's test against the control.");
       break;
+    case 'combo':
+      s.push('Each well was turned into the fraction of the effect it reached against the untreated control, and the combinations were scored against Bliss independence, the highest single agent, Loewe additivity (as a combination index from four-parameter logistic curves of each drug alone) and ZIP.');
+      break;
+    case 'clonogenic':
+      s.push(`Surviving fractions were worked out against the plating efficiency of the untreated plates of the same experiment, and ${p.model === 'linear' ? 'a single-hit' : 'a linear-quadratic'} curve was fitted to the log surviving fractions; curves were compared by an extra sum-of-squares F test.`);
+      break;
+    case 'scratch':
+      s.push("Each well's wound was expressed as percent closed against its own measurement at time 0; the closure rate was the slope through the origin, and groups were compared by Welch's t test or one-way ANOVA with Dunnett's test against the control.");
+      break;
     case 'particles':
       s.push('Particles from ImageJ Analyze Particles were counted per image, with mean particle size and total area; groups were compared on per-image values.');
       break;

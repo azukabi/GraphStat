@@ -7,6 +7,8 @@ import { schemeById } from './schemes';
 export type CurvesSpec = {
   kind: 'fitCurves';
   logX: boolean;
+  /** A log10 value axis, for survival curves. */
+  logY?: boolean;
   xLabel: string;
   yLabel: string;
   /** A dashed reference line across the chart, such as 50% viability. */
@@ -27,19 +29,22 @@ export function CurvesChart({ spec }: { spec: CurvesSpec }) {
   const okX = (v: number | null | undefined): v is number => fin(v) && (!spec.logX || v > 0);
   const series = spec.series.map((s) => ({
     name: s.name,
-    pts: s.points.filter((p) => okX(p.x) && fin(p.y)) as { x: number; y: number; err?: number | null }[],
-    curve: s.curve ? s.curve.x.map((v, i) => [v, s.curve!.y[i]] as const).filter((p): p is readonly [number, number] => okX(p[0]) && fin(p[1])) : [],
+    pts: s.points.filter((p) => okX(p.x) && fin(p.y) && (!spec.logY || (p.y as number) > 0)) as { x: number; y: number; err?: number | null }[],
+    curve: s.curve ? s.curve.x.map((v, i) => [v, s.curve!.y[i]] as const).filter((p): p is readonly [number, number] => okX(p[0]) && fin(p[1]) && (!spec.logY || p[1] > 0)) : [],
   }));
   const xs = series.flatMap((s) => [...s.pts.map((p) => p.x), ...s.curve.map((p) => p[0])]);
   const ys = series.flatMap((s) => [...s.pts.flatMap((p) => [p.y - (p.err ?? 0), p.y + (p.err ?? 0)]), ...s.curve.map((p) => p[1])]);
   if (!xs.length || !ys.length) return null;
-  const ylo = Math.min(0, ...ys);
-  const yhi = Math.max(...ys, fin(spec.refY) ? spec.refY : -Infinity);
-  const y = scaleLinear().domain([ylo, yhi + (yhi - ylo) * 0.06]).range([H, 0]).nice(6);
+  const posY = ys.filter((v) => v > 0);
+  const logY = !!spec.logY && posY.length > 1;
+  const ylo = logY ? Math.min(...posY) : Math.min(0, ...ys);
+  const yhi = logY ? Math.max(...posY) : Math.max(...ys, fin(spec.refY) ? spec.refY : -Infinity);
+  const y = logY ? scaleLog().domain([ylo / 2, yhi * 1.5]).range([H, 0]) : scaleLinear().domain([ylo, yhi + (yhi - ylo) * 0.06]).range([H, 0]).nice(6);
   const xlo = Math.min(...xs);
   const xhi = Math.max(...xs);
   const x = spec.logX ? scaleLog().domain([xlo / 1.5, xhi * 1.5]).range([0, W]) : scaleLinear().domain([Math.min(0, xlo), xhi]).range([0, W]).nice(6);
-  const yt = y.ticks(6);
+  const decadesY = logY ? (y.ticks(10) as number[]).filter((t) => Math.abs(Math.log10(t) - Math.round(Math.log10(t))) < 1e-9) : [];
+  const yt = logY ? (decadesY.length >= 2 ? decadesY : (y.ticks(8) as number[]).filter((t) => /^[125]/.test(t.toExponential()))) : y.ticks(6);
   const ystep = yt.length > 1 ? yt[1] - yt[0] : 1;
   const decades = spec.logX ? (x.ticks(12) as number[]).filter((t) => Math.abs(Math.log10(t) - Math.round(Math.log10(t))) < 1e-9) : [];
   const xt = spec.logX ? (decades.length >= 2 ? decades : (x.ticks(12) as number[]).filter((t) => /^[125]/.test(t.toExponential()))) : (x.ticks(6) as number[]);
@@ -54,7 +59,7 @@ export function CurvesChart({ spec }: { spec: CurvesSpec }) {
           <g key={`y${t}`}>
             <line x1={-5} x2={0} y1={y(t)} y2={y(t)} stroke="#222" />
             <text x={-8} y={y(t) + 4} fontSize={11} textAnchor="end">
-              {tickLabel(t, ystep, null)}
+              {logY ? tickLabel(t, t / 10, null) : tickLabel(t, ystep, null)}
             </text>
           </g>
         ))}

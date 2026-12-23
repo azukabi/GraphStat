@@ -56,6 +56,8 @@ export type AnalysisType = 'descriptive' | 'ttest.unpaired' | 'ttest' | 'onesamp
   | 'manova' | 'ordinal' | 'zeroinfl' | 'mediation' | 'parsurv' | 'lda' | 'factor'
   | 'elisa' | 'cochranq' | 'mh' | 'glmm' | 'partialcorr' | 'modelcomp'
   | 'blot' | 'protein' | 'viability' | 'kinetics' | 'timecourse' | 'particles' | 'emmeans'
+  // 0.26
+  | 'combo' | 'clonogenic' | 'scratch'
   // the combined summary of one analysis run on several tables (0.16)
   | 'batchSummary';
 

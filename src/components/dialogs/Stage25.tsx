@@ -11,7 +11,7 @@ import { analysisDef } from '../../model/analyses';
 import { findSample } from '../../model/gallery';
 import { makeMultivarTable } from '../../model/table';
 import type { AnalysisType, DataTable, Graph, Id, Layout } from '../../model/types';
-import { ASSAY_ROLES, BlotSettings, KineticsSettings, ParticleSettings, ProteinSettings, TimecourseSettings, ViabilitySettings, roleColumn, type Role } from './Stage25Forms';
+import { ASSAY_ROLES, BlotSettings, ClonogenicSettings, ComboSettings, KineticsSettings, ParticleSettings, ProteinSettings, ScratchSettings, TimecourseSettings, ViabilitySettings, roleColumn, type Role } from './Stage25Forms';
 import { Select } from './Stage24Forms';
 
 interface AssaySpec {
@@ -68,6 +68,30 @@ export const ASSAYS: Partial<Record<AnalysisType, AssaySpec>> = {
     graphName: 'Area under the curve by group',
     defaults: { change: 'absolute', baseline: 'first', peak: 'max', compare: 'auto', control: '', timeUnits: 'min', valueUnits: '' },
     textRoles: ['subject', 'group'],
+  },
+  combo: {
+    title: 'Drug Combination Assistant (Synergy)',
+    intro: 'Paste one row per well: the dose of each drug and the reading. Every dose of one drug alone (the other at 0) and an untreated well (both at 0) are needed.',
+    sample: 'mvCombo',
+    graphName: '',
+    defaults: { measure: 'viability', nameA: '', nameB: '', units: 'µM' },
+    textRoles: ['typ'],
+  },
+  clonogenic: {
+    title: 'Colony Formation Assistant (Clonogenic)',
+    intro: 'Paste one row per plate: its group, the experiment, the dose, how many cells were seeded and how many colonies were counted.',
+    sample: 'mvClono',
+    graphName: 'Surviving fraction by group',
+    defaults: { model: 'lq', doseUnits: 'Gy' },
+    textRoles: ['group', 'rep'],
+  },
+  scratch: {
+    title: 'Wound Healing Assistant (Scratch)',
+    intro: 'Paste one row per measurement: the well or image, its group, the time and the wound area or width. Each well needs a reading at time 0.',
+    sample: 'mvScratch',
+    graphName: 'Closure rate by group',
+    defaults: { timeUnits: 'h', compare: 'auto', control: '' },
+    textRoles: ['well', 'group'],
   },
   particles: {
     title: 'Particle Count Assistant (ImageJ)',
@@ -336,6 +360,9 @@ export function AssayDialog({ type }: { type: AnalysisType }) {
             {type === 'kinetics' && <KineticsSettings params={params} set={set} />}
             {type === 'timecourse' && <TimecourseSettings params={params} set={set} groups={groups} />}
             {type === 'particles' && <ParticleSettings params={params} set={set} groups={groups} />}
+            {type === 'combo' && <ComboSettings params={params} set={set} />}
+            {type === 'clonogenic' && <ClonogenicSettings params={params} set={set} />}
+            {type === 'scratch' && <ScratchSettings params={params} set={set} groups={groups} />}
             <Field label="Table name">
               <input className="inp assay-name" value={name} onChange={(e) => setName(e.target.value)} />
             </Field>

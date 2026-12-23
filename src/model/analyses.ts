@@ -553,6 +553,24 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { compare: 'auto', control: '', minArea: null, maxArea: null, fieldArea: null, areaUnits: '' },
   },
   {
+    type: 'combo', label: 'Drug combination synergy', group: 'Many variables',
+    description: 'Two drugs crossed at several doses: Bliss, highest single agent, Loewe and ZIP scores, a synergy map and the single-drug IC50s.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { measure: 'viability', nameA: '', nameB: '', units: 'µM' },
+  },
+  {
+    type: 'clonogenic', label: 'Colony formation (clonogenic assay)', group: 'Many variables',
+    description: 'Plating efficiency and surviving fraction at each dose, a linear-quadratic survival curve with SF2 and the dose leaving 10%, and a test of whether the groups differ.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { model: 'lq', doseUnits: 'Gy' },
+  },
+  {
+    type: 'scratch', label: 'Wound healing (scratch assay)', group: 'Many variables',
+    description: 'Each well\u2019s wound over time as percent closed, with the closure rate, the time to half closure and the groups compared.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { timeUnits: 'h', compare: 'auto', control: '' },
+  },
+  {
     type: 'emmeans', label: 'Adjusted means and contrasts', group: 'Many variables',
     description: 'Group means adjusted for another factor and for covariates, from a linear model or a mixed model with subjects, with every-pair, against-control or custom contrasts.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -867,6 +885,12 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Time course of ${table.name}`;
     case 'particles':
       return `Particle counts of ${table.name}`;
+    case 'combo':
+      return `Drug combination of ${table.name}`;
+    case 'clonogenic':
+      return `Colony formation of ${table.name}`;
+    case 'scratch':
+      return `Wound healing of ${table.name}`;
     case 'emmeans':
       return `Adjusted means of ${table.name}`;
     case 'cochranq':
@@ -1184,6 +1208,9 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Enzyme kinetics (Michaelis-Menten, inhibition)', type: 'kinetics' },
       { label: 'Time course (change from baseline, AUC, peak)', type: 'timecourse' },
       { label: 'Particle counts per image (ImageJ)', type: 'particles' },
+      { label: 'Drug combination synergy', type: 'combo' },
+      { label: 'Colony formation (clonogenic assay)', type: 'clonogenic' },
+      { label: 'Wound healing (scratch assay)', type: 'scratch' },
       { label: 'qPCR relative expression (ΔΔCt)', type: 'qpcr' },
     ],
   },

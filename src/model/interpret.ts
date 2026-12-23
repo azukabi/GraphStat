@@ -333,6 +333,35 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (t && typeof t.p === 'number') out.push(t.p < 0.05 ? `The groups differ in area under the curve (P ${t.p < 0.0001 ? '< 0.0001' : `= ${t.p.toPrecision(2)}`}).` : `The groups don't differ clearly in area under the curve (P = ${t.p.toPrecision(2)}).`);
       break;
     }
+    case 'combo': {
+      const v = values as { bliss?: number | null; ci?: number | null; verdict?: string; best?: { a: number; b: number; score: number } | null; names?: string[] };
+      const n = v.names ?? ['the first drug', 'the second drug'];
+      if (typeof v.bliss === 'number')
+        out.push(
+          v.bliss >= 10
+            ? `Together, ${n[0]} and ${n[1]} kill more cells than their separate effects predict (Bliss score ${v.bliss.toFixed(1)}): that is synergy.`
+            : v.bliss <= -10
+              ? `Together, ${n[0]} and ${n[1]} do less than their separate effects predict (Bliss score ${v.bliss.toFixed(1)}): that is antagonism.`
+              : `The two drugs simply add up (Bliss score ${v.bliss.toFixed(1)}, between −10 and 10).`,
+        );
+      if (typeof v.ci === 'number') out.push(`The Loewe combination index is ${v.ci.toFixed(2)}; below 1 means less drug is needed together than apart.`);
+      if (v.best) out.push(`The strongest spot is ${v.best.a} of ${n[0]} with ${v.best.b} of ${n[1]}.`);
+      out.push('Bliss, HSA, Loewe and ZIP ask different questions, so they can disagree. Report the one your field uses and say which it is.');
+      break;
+    }
+    case 'clonogenic': {
+      const f = (values.fits as Record<string, { sf2?: number | null; d10?: number | null } | null> | undefined) ?? {};
+      for (const [g, v] of Object.entries(f)) if (v && typeof v.sf2 === 'number') out.push(`${g}: ${(v.sf2 * 100).toFixed(1)}% of the cells still form colonies after 2 units of dose${typeof v.d10 === 'number' ? `, and ${v.d10.toFixed(2)} leaves 10%` : ''}.`);
+      out.push('Surviving fractions are worked out against the untreated plates of the same experiment, so plating efficiency does not blur the curve.');
+      break;
+    }
+    case 'scratch': {
+      const t = values.test as { p: number | null } | null | undefined;
+      out.push("Each well is measured against its own wound at time 0, so wounds of different size can still be compared.");
+      if (t && typeof t.p === 'number') out.push(t.p < 0.05 ? `The groups close at different speeds (P ${t.p < 0.0001 ? '< 0.0001' : `= ${t.p.toPrecision(2)}`}).` : `The groups close at much the same speed (P = ${t.p.toPrecision(2)}).`);
+      out.push('Wells, not images, are the repeats here, so N is the number of wells.');
+      break;
+    }
     case 'particles': {
       const t = values.test as { p: number | null } | null | undefined;
       out.push(values.mode === 'summary' ? 'Each row was read as one image with its particle count.' : 'Each row was read as one particle and counted per image (the part of Label before ":" names the image).');

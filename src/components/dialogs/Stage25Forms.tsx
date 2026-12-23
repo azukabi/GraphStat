@@ -49,6 +49,25 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'time', label: 'Time', def: 'Time' },
     { key: 'value', label: 'Reading', def: 'Value' },
   ],
+  combo: [
+    { key: 'typ', label: 'Type (Blank), when there is one', def: 'Type', optional: true },
+    { key: 'doseA', label: 'Dose of the first drug', def: 'Drug A' },
+    { key: 'doseB', label: 'Dose of the second drug', def: 'Drug B' },
+    { key: 'reading', label: 'Reading', def: 'Reading' },
+  ],
+  clonogenic: [
+    { key: 'group', label: 'Group', def: 'Group', optional: true },
+    { key: 'rep', label: 'Experiment', def: 'Experiment', optional: true },
+    { key: 'dose', label: 'Dose', def: 'Dose' },
+    { key: 'seeded', label: 'Cells seeded', def: 'Seeded' },
+    { key: 'colonies', label: 'Colonies counted', def: 'Colonies' },
+  ],
+  scratch: [
+    { key: 'well', label: 'Well or image', def: 'Well' },
+    { key: 'group', label: 'Group', def: 'Group', optional: true },
+    { key: 'time', label: 'Time', def: 'Time' },
+    { key: 'area', label: 'Wound area or width', def: 'Area' },
+  ],
   particles: [
     { key: 'image', label: 'Image (Label, Slice or file name)', def: 'Label' },
     { key: 'group', label: 'Group', def: 'Group', optional: true },
@@ -61,7 +80,10 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
 export function roleColumn(role: Role, params: Record<string, unknown>, names: string[]): string {
   const cols = (params.columns as Record<string, string> | undefined) ?? {};
   if (cols[role.key] !== undefined) return cols[role.key];
-  return names.find((n) => n.trim().toLowerCase() === role.def.toLowerCase()) ?? '';
+  const want = role.def.toLowerCase();
+  const bare = (n: string) => n.trim().toLowerCase().replace(/\s*[([].*$/, '');
+  // "Dose (Gy)" counts as "Dose": units in the title are common and should not need picking.
+  return names.find((n) => n.trim().toLowerCase() === want) ?? names.find((n) => bare(n) === want) ?? '';
 }
 
 export function RoleColumns({ type, params, set, names }: Pick<Stage11Props, 'params' | 'set' | 'names'> & { type: AnalysisType }) {
@@ -433,6 +455,101 @@ function EmmeansForm(p: Stage11Props) {
   );
 }
 
+export function ComboSettings({ params, set }: Pick<Stage11Props, 'params' | 'set'>) {
+  return (
+    <>
+      <Field label="The readings are">
+        <Select
+          className="combo-measure"
+          value={str(params.measure, 'viability')}
+          onChange={(v) => set({ measure: v })}
+          options={[
+            ['viability', 'Readings: 0 doses of both drugs is the untreated control'],
+            ['inhibition', 'Percent inhibition already worked out (0 to 100)'],
+          ]}
+        />
+      </Field>
+      <Field label="Name of the first drug">
+        <input className="inp combo-na" value={str(params.nameA, '')} placeholder="the column title" onChange={(e) => set({ nameA: e.target.value })} />
+      </Field>
+      <Field label="Name of the second drug">
+        <input className="inp combo-nb" value={str(params.nameB, '')} placeholder="the column title" onChange={(e) => set({ nameB: e.target.value })} />
+      </Field>
+      <Field label="Dose units">
+        <input className="inp combo-units" value={str(params.units, 'µM')} onChange={(e) => set({ units: e.target.value })} />
+      </Field>
+      <p className="muted small">A score above 10 means synergy and below −10 antagonism. Loewe is shown as a combination index, where below 1 means synergy.</p>
+    </>
+  );
+}
+
+export function ClonogenicSettings({ params, set }: Pick<Stage11Props, 'params' | 'set'>) {
+  return (
+    <>
+      <Field label="Survival curve">
+        <Select
+          className="clono-model"
+          value={str(params.model, 'lq')}
+          onChange={(v) => set({ model: v })}
+          options={[
+            ['lq', 'Linear-quadratic: SF = exp(−(αD + βD²))'],
+            ['linear', 'Single hit: SF = exp(−αD)'],
+          ]}
+        />
+      </Field>
+      <Field label="Dose units">
+        <input className="inp clono-units" value={str(params.doseUnits, 'Gy')} onChange={(e) => set({ doseUnits: e.target.value })} />
+      </Field>
+      <p className="muted small">Each experiment needs its own untreated plates (dose 0): they set its plating efficiency.</p>
+    </>
+  );
+}
+
+export function ScratchSettings({ params, set, groups }: Pick<Stage11Props, 'params' | 'set'> & { groups: string[] }) {
+  return (
+    <>
+      <Field label="Time units">
+        <input className="inp scratch-tu" value={str(params.timeUnits, 'h')} onChange={(e) => set({ timeUnits: e.target.value })} />
+      </Field>
+      <GroupPick label="Control group" value={str(params.control, '')} groups={groups} onChange={(v) => set({ control: v })} />
+      <Field label="Compare the groups">
+        <Select className="assay-compare" value={str(params.compare, 'auto')} onChange={(v) => set({ compare: v })} options={COMPARE} />
+      </Field>
+      <p className="muted small">Each well's first reading is its starting wound, so every well needs a reading at time 0.</p>
+    </>
+  );
+}
+
+function ComboForm(p: Stage11Props) {
+  return (
+    <>
+      <RoleColumns type="combo" {...p} />
+      <div className="side-head">Settings</div>
+      <ComboSettings params={p.params} set={p.set} />
+    </>
+  );
+}
+
+function ClonogenicForm(p: Stage11Props) {
+  return (
+    <>
+      <RoleColumns type="clonogenic" {...p} />
+      <div className="side-head">Settings</div>
+      <ClonogenicSettings params={p.params} set={p.set} />
+    </>
+  );
+}
+
+function ScratchForm(p: Stage11Props) {
+  return (
+    <>
+      <RoleColumns type="scratch" {...p} />
+      <div className="side-head">Settings</div>
+      <ScratchSettings params={p.params} set={p.set} groups={groupsOf(p, 'scratch', 'group')} />
+    </>
+  );
+}
+
 export const STAGE25_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   blot: BlotForm,
   protein: ProteinForm,
@@ -440,5 +557,8 @@ export const STAGE25_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   kinetics: KineticsForm,
   timecourse: TimecourseForm,
   particles: ParticleForm,
+  combo: ComboForm,
+  clonogenic: ClonogenicForm,
+  scratch: ScratchForm,
   emmeans: EmmeansForm,
 };

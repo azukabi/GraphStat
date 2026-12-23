@@ -350,6 +350,9 @@ async function buildMenu() {
             item('Enzyme Kinetics…', 'analyze.assay:kinetics'),
             item('Time Course…', 'analyze.assay:timecourse'),
             item('Particle Counts (ImageJ)…', 'analyze.assay:particles'),
+            item('Drug Combination (Synergy)…', 'analyze.assay:combo'),
+            item('Colony Formation (Clonogenic)…', 'analyze.assay:clonogenic'),
+            item('Wound Healing (Scratch)…', 'analyze.assay:scratch'),
           ],
         },
         {
