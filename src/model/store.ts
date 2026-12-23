@@ -202,8 +202,20 @@ function fixActive(p: Project, active: Id | null): Id | null {
   return p.order[0] ?? null;
 }
 
-export function loadProject(project: Project, filePath: string | null) {
-  set({ project, filePath, dirty: false, undo: [], redo: [], results: {}, active: project.order[0] ?? null, dialog: null });
+/**
+ * Open a project. Results saved with it are shown straight away (0.26); the engine checks their
+ * inputs and runs again only the analyses whose data or settings have changed since.
+ */
+export function loadProject(project: Project, filePath: string | null, saved?: Record<Id, { key: string; result: AnalysisResult }>) {
+  const results: Record<Id, ResultState> = {};
+  const keys: Record<Id, string> = {};
+  for (const [id, r] of Object.entries(saved ?? {})) {
+    if (!project.analyses[id] || !r?.result || !r.key) continue;
+    results[id] = { status: 'ok', result: r.result };
+    keys[id] = r.key;
+  }
+  set({ project, filePath, dirty: false, undo: [], redo: [], results, active: project.order[0] ?? null, dialog: null });
+  if (Object.keys(keys).length) void import('../stats/engine').then((m) => m.seedResults(keys));
 }
 
 export function setActive(id: Id | null) {

@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Field, Modal } from '../Modal';
-import { closeDialog, showToast } from '../../model/store';
+import { closeDialog, showToast, useStore } from '../../model/store';
 import { gridToColumns, guessPlan, type ImportedFile, type ImportPlan } from '../../file/importData';
 import { makeTable } from '../../model/table';
-import { gridToVariables, tableFromGrid } from '../../file/importTables';
+import { duplicateTable, gridToVariables, tableFromGrid } from '../../file/importTables';
 import { addTable, uniqueName } from '../../actions';
 
 const PREVIEW_ROWS = 12;
@@ -29,18 +29,31 @@ export function ImportDialog({ file }: { file: ImportedFile }) {
   const vars = useMemo(() => (asVars ? gridToVariables(sheet.grid, plan) : []), [asVars, sheet, plan]);
   const canImport = asVars ? vars.length > 0 : result.columns.length > 0;
 
+  // The same file imported twice makes two tables that look alike: say so before it happens.
+  const tables = useStore((st) => st.project.tables);
+  const already = useMemo(() => {
+    if (allSheets || !canImport) return null;
+    const t = tableFromGrid('check', sheet.grid, asVars, plan).table;
+    return t ? (duplicateTable(tables, t) ?? null) : null;
+  }, [allSheets, canImport, sheet, asVars, plan, tables]);
+
   const create = () => {
     if (allSheets && filled.length > 1) {
       // Every sheet becomes its own table, each with the layout guessed from its own cells.
       let n = 0;
+      let same = 0;
       for (const sh of filled) {
         const { table } = tableFromGrid(uniqueName(`${baseName} – ${sh.name}`), sh.grid, asVars);
         if (!table) continue;
+        if (duplicateTable(useStore.getState().project.tables, table)) same++;
         addTable(table);
         n++;
       }
       closeDialog();
-      showToast(n ? `Imported ${n} worksheet${n === 1 ? '' : 's'} as ${n} table${n === 1 ? '' : 's'}.` : 'No sheet had data to import.', n ? 'info' : 'error');
+      showToast(
+        n ? `Imported ${n} worksheet${n === 1 ? '' : 's'} as ${n} table${n === 1 ? '' : 's'}.${same ? ` ${same} of them hold data the project already had.` : ''}` : 'No sheet had data to import.',
+        n ? 'info' : 'error',
+      );
       return;
     }
     if (!canImport) return;
@@ -108,6 +121,11 @@ export function ImportDialog({ file }: { file: ImportedFile }) {
           <label className="check-row">
             <input type="checkbox" className="link-file" checked={link} onChange={(e) => setLink(e.target.checked)} /> Link to the file: import it again whenever it changes, and update analyses and graphs
           </label>
+        )}
+        {already && (
+          <p className="warn-text import-dup">
+            This is the same data as the table “{already.name}”, which is already in the project. Importing it again makes a second copy.
+          </p>
         )}
         <div className="side-head">
           File preview ({g.length} rows{g.length > PREVIEW_ROWS ? `, first ${PREVIEW_ROWS} shown` : ''})

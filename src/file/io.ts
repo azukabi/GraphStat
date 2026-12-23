@@ -1,19 +1,55 @@
 import { migrateAnalysis } from '../model/analyses';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
-import type { Project } from '../model/types';
+import type { AnalysisResult, Project } from '../model/types';
+import type { ResultState } from '../model/store';
 import { loadProject, markSaved, openDialog, showToast, useStore } from '../model/store';
 import { readPrism, readPzfxBytes } from './prismFiles';
-import { forgetResults } from '../stats/engine';
+import { analysisKey, forgetResults } from '../stats/engine';
 import { onPrefs, prefs } from '../model/prefs';
 
 const MAGIC = 'graph-stat-project';
 
-export function serialize(project: Project): Uint8Array {
+/** A result is only worth saving when it is this small; a few huge ones would slow the save down. */
+const CACHE_ONE = 400_000;
+const CACHE_ALL = 12_000_000;
+
+/**
+ * The results as they stand, with the inputs they were computed from (0.26). Opening the project
+ * shows them at once, and only the analyses whose data or settings changed are run again.
+ */
+function resultCache(project: Project, results: Record<string, ResultState>): string | null {
+  const out: Record<string, { key: string; result: unknown }> = {};
+  let total = 0;
+  for (const a of Object.values(project.analyses)) {
+    const r = results[a.id];
+    const table = project.tables[a.tableId];
+    if (!table || a.type === 'batchSummary' || r?.status !== 'ok' || !r.result) continue;
+    const text = JSON.stringify(r.result);
+    if (text.length > CACHE_ONE || total + text.length > CACHE_ALL) continue;
+    total += text.length;
+    out[a.id] = { key: analysisKey(table, a), result: r.result };
+  }
+  return Object.keys(out).length ? JSON.stringify(out) : null;
+}
+
+export function serialize(project: Project, results?: Record<string, ResultState>): Uint8Array {
   const manifest = { kind: MAGIC, formatVersion: project.formatVersion, savedAt: new Date().toISOString() };
+  const cache = results ? resultCache(project, results) : null;
   return zipSync({
     'manifest.json': strToU8(JSON.stringify(manifest)),
     'project.json': strToU8(JSON.stringify(project)),
+    ...(cache ? { 'results.json': strToU8(cache) } : {}),
   });
+}
+
+/** The saved results of a project file, if it has any. */
+export function savedResults(bytes: Uint8Array): Record<string, { key: string; result: AnalysisResult }> {
+  try {
+    const files = unzipSync(bytes);
+    return files['results.json'] ? JSON.parse(strFromU8(files['results.json'])) : {};
+  } catch {
+    return {};
+  }
 }
 
 export function deserialize(bytes: Uint8Array): Project {
@@ -62,7 +98,7 @@ export async function openPath(path: string) {
     const project = deserialize(bytes);
     project.title = titleFromPath(path);
     forgetResults();
-    loadProject(project, path);
+    loadProject(project, path, savedResults(bytes));
   } catch (e) {
     showToast(`Could not open the project: ${(e as Error).message}`, 'error');
   }
@@ -86,7 +122,7 @@ export async function save(asNew = false): Promise<boolean> {
   try {
     const title = titleFromPath(target);
     const toSave = { ...project, title };
-    await window.gs.writeFile(target, serialize(toSave));
+    await window.gs.writeFile(target, serialize(toSave, useStore.getState().results));
     useStore.setState((s) => ({ project: { ...s.project, title } }));
     markSaved(target);
     await window.gs.autosaveClear(project.id);
@@ -114,7 +150,7 @@ export function startAutosave() {
     const { project, dirty } = useStore.getState();
     if (!dirty || project.order.length === 0) return;
     try {
-      await window.gs.autosaveWrite(project.id, serialize(project));
+      await window.gs.autosaveWrite(project.id, serialize(project, useStore.getState().results));
     } catch {
       /* a failed autosave must never interrupt work */
     }
@@ -131,7 +167,7 @@ export async function recover(id: string) {
   const bytes = await window.gs.autosaveRead(id);
   const project = deserialize(bytes);
   forgetResults();
-  loadProject(project, null);
+  loadProject(project, null, savedResults(bytes));
   useStore.setState({ dirty: true });
 }
 

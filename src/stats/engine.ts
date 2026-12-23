@@ -1,5 +1,5 @@
 import { setEngine, setResult, useStore } from '../model/store';
-import type { AnalysisResult, Id, Project } from '../model/types';
+import type { Analysis, AnalysisResult, DataTable, Id, Project } from '../model/types';
 import { analysisInput } from '../model/table';
 
 type Pending = { resolve: (r: AnalysisResult) => void; reject: (e: Error) => void };
@@ -61,6 +61,16 @@ export function scheduleRecalc(delay = 250) {
 export function recalcAll() {
   lastInputs.clear();
   scheduleRecalc(0);
+}
+
+/** The exact inputs an analysis would run on: the same string the live recalculation compares. */
+export function analysisKey(table: DataTable, a: Analysis): string {
+  return JSON.stringify([a.type, analysisInput(table, a.dataSetIds), a.params]);
+}
+
+/** Results read from a saved project: they stand until their inputs change (0.26). */
+export function seedResults(keys: Record<Id, string>) {
+  for (const [id, key] of Object.entries(keys)) lastInputs.set(id, key);
 }
 
 async function recalc() {

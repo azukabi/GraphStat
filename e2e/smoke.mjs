@@ -2940,6 +2940,54 @@ await step('0.26: repeated visits with missing readings, benchmark dose, batch c
   await win.locator('.res-table').getByText('Mean corrected', { exact: false }).first().waitFor();
   await shot('415-batch-correction');
 });
+await step('0.26: a saved project opens with its results already there', async () => {
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Column' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Three groups: plant height').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('One-way ANOVA (three or more groups)');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 90000 });
+  const before = await win.locator('.res-table').first().textContent();
+  const file = path.join(userData, 'with results.gstat');
+  await saveTo(file);
+  await sendCmd('file.saveAs');
+  await win.locator('.nav-project', { hasText: 'with results' }).waitFor();
+  // The file carries the results, so they are on screen before the engine could have run again.
+  await sendCmd('file.new');
+  await win.locator('.welcome, .nav-project').first().waitFor();
+  await saveTo(file);
+  const t0 = Date.now();
+  await sendCmd('file.open');
+  await win.locator('.nav-section').nth(1).locator('.nav-item').first().click();
+  await win.locator('.res-table').first().waitFor({ timeout: 20000 });
+  const took = Date.now() - t0;
+  const after = await win.locator('.res-table').first().textContent();
+  if (after !== before) throw new Error('the reopened results differ from the saved ones');
+  if (took > 4000) throw new Error(`the saved results took ${took} ms to appear`);
+  console.log(`(results back in ${took} ms)`);
+});
+await step('0.26: report as a Word document', async () => {
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Column' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Three groups: plant height').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('One-way ANOVA (three or more groups)');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 90000 });
+  const docx = path.join(userData, 'report.docx');
+  await saveTo(docx);
+  await sendCmd('file.exportReportWord');
+  for (let i = 0; i < 600 && !fs.existsSync(docx); i++) await new Promise((r) => setTimeout(r, 100));
+  await new Promise((r) => setTimeout(r, 300));
+  const b = fs.readFileSync(docx);
+  if (b.subarray(0, 2).toString() !== 'PK' || b.length < 4000) throw new Error('the Word report looks wrong');
+  fs.copyFileSync(docx, path.join(out, 'report.docx'));
+});
 await step('0.26: a second Y axis on an XY graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'XY' }).click();

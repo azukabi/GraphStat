@@ -4,6 +4,7 @@ import { formatResult } from '../model/format';
 import { interpret } from '../model/interpret';
 import { methodsParagraph, analysisChecklist } from '../model/report';
 import { summarizeBatch } from '../stats/batch';
+import type { DocBlock } from './docx';
 
 export function esc(s: unknown): string {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -101,4 +102,88 @@ export function buildReportHtml(p: Project, results: Record<string, ResultState>
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)} report</title><style>${CSS}</style></head><body>
 <h1>${esc(title)}</h1><div class="meta">Report made by Graph stat ${esc(o.version)} on ${esc(date)}</div>
 <h3>Contents</h3><ul class="toc">${toc.join('')}</ul>${parts.join('\n')}</body></html>`;
+}
+
+/** The same report as blocks, for the Word writer (0.26). */
+export function reportBlocks(
+  p: Project,
+  results: Record<string, ResultState>,
+  o: Omit<ReportOptions, 'graphSvg'> & { graphImage?: (id: string) => { png: Uint8Array; width: number; height: number } | null },
+): DocBlock[] {
+  const out: DocBlock[] = [];
+  const cellsOf = (r: ResultRow) => [r.label + (r.stars ? ` ${r.stars}` : ''), ...(r.cells ?? []).map((c, j) => (c === null || c === undefined ? '' : String(formatResult(r, c as never, j))))];
+  for (const id of p.order) {
+    if (p.tables[id]) {
+      const t = p.tables[id];
+      out.push({ kind: 'h1', text: `${t.name} (data table)` });
+      if (p.notes?.[id]) out.push({ kind: 'p', text: p.notes[id] });
+      if (o.includeData !== false) {
+        const xy = t.kind === 'xy' || t.kind === 'survival';
+        const subs = (d: (typeof t.dataSets)[number]) => Math.max(1, d.sub.length);
+        const head = ['', ...(xy ? [t.xTitle || 'X'] : []), ...t.dataSets.flatMap((d) => (subs(d) > 1 ? Array.from({ length: subs(d) }, (_, r) => `${d.title} ${r + 1}`) : [d.title]))];
+        const max = 60;
+        const rows: { cells: string[] }[] = [];
+        for (let i = 0; i < Math.min(t.rowCount, max); i++) {
+          const cells: string[] = [String(t.rowTitles?.[i] ?? '')];
+          if (xy) cells.push(String(t.x?.[i] ?? ''));
+          for (const d of t.dataSets)
+            for (let r = 0; r < subs(d); r++) {
+              const v = d.sub[r]?.[i];
+              const txt = v ?? (r === 0 ? d.text?.[i] : null) ?? '';
+              cells.push(d.excluded.includes(`${r}:${i}`) ? `${txt}*` : String(txt));
+            }
+          rows.push({ cells });
+        }
+        out.push({ kind: 'table', head, rows, note: t.rowCount > max ? `Showing the first ${max} of ${t.rowCount} rows.` : undefined });
+      }
+    } else if (p.analyses[id]) {
+      const a = p.analyses[id];
+      const table = p.tables[a.tableId];
+      const res = a.type === 'batchSummary' ? summarizeBatch(p, results, (a.params.ids as string[]) ?? []) : results[id];
+      out.push({ kind: 'h1', text: `${a.name} (results)` });
+      out.push({ kind: 'quiet', text: `Data table: ${table?.name ?? ''}` });
+      if (res?.status !== 'ok' || !res.result) {
+        out.push({ kind: 'p', text: res?.status === 'error' ? `This analysis failed: ${res.error}` : 'Not calculated yet.' });
+      } else {
+        for (const tab of res.result.tabs) {
+          if (!tab.rows.length) continue;
+          out.push({ kind: 'h2', text: tab.title });
+          out.push({
+            kind: 'table',
+            head: tab.columns,
+            rows: tab.rows.slice(0, 500).map((r) => ({ cells: cellsOf(r), section: r.section })),
+            note: tab.rows.length > 500 ? `Showing the first 500 of ${tab.rows.length} rows.` : undefined,
+          });
+        }
+        if (a.type !== 'batchSummary') {
+          const notes = interpret(a, res.result.values as Record<string, unknown> | undefined);
+          if (notes.length) {
+            out.push({ kind: 'h2', text: 'What the results say' });
+            for (const n of notes) out.push({ kind: 'bullet', text: n });
+          }
+          const checks = analysisChecklist(a, table);
+          if (checks.length) {
+            out.push({ kind: 'h2', text: 'Checklist' });
+            for (const c of checks) out.push({ kind: 'bullet', text: c.text });
+          }
+          out.push({ kind: 'h2', text: 'Methods' });
+          out.push({ kind: 'p', text: methodsParagraph(a, table, o.version) });
+        }
+      }
+      if (p.notes?.[id]) out.push({ kind: 'p', text: p.notes[id] });
+    } else if (p.graphs[id]) {
+      const g = p.graphs[id];
+      out.push({ kind: 'h1', text: `${g.name} (graph)` });
+      let img: { png: Uint8Array; width: number; height: number } | null = null;
+      try {
+        img = o.graphImage?.(id) ?? null;
+      } catch {
+        img = null;
+      }
+      if (img) out.push({ kind: 'image', png: img.png, width: img.width, height: img.height, name: g.name });
+      else out.push({ kind: 'p', text: 'This graph could not be drawn.' });
+      if (p.notes?.[id]) out.push({ kind: 'p', text: p.notes[id] });
+    }
+  }
+  return out;
 }

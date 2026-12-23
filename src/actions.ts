@@ -11,7 +11,7 @@ import { runOnce } from './stats/engine';
 import { closeDialog, deleteSheet, edit, emptyProject, loadProject, openDialog, redo, selectDrawing, selectedIds, setActive, setSnap, setTool, showToast, undo, useStore, type DrawTool } from './model/store';
 import type { AnalysisType, DataTable, Drawing, Graph, Id, Project } from './model/types';
 import UTIF from 'utif';
-import { copyGraphImage, graphSvg } from './graph/export';
+import { copyGraphImage, exportGraph, graphSvg } from './graph/export';
 import { drawingBox } from './graph/drawings';
 import { resultLines } from './graph/liveResults';
 import { applyScheme, formatFor, makeGraph } from './graph/defaults';
@@ -20,7 +20,8 @@ import { starSources } from './graph/stars';
 import { ANALYSES, analysisDef, analysisName, appliesTo } from './model/analyses';
 import { newId } from './model/ids';
 import { exportLayout, printLayout } from './components/LayoutSheet';
-import { buildReportHtml } from './file/report';
+import { buildReportHtml, reportBlocks } from './file/report';
+import { buildDocx } from './file/docx';
 import { makeContingencyTable, makeGroupedTable, makeMultivarTable, makeTable, makeXYTable, graphTable, canShareGraph, formatHasN, SAMPLE_GRAPH } from './model/table';
 import { importPrismBytes, openWithDialog, save } from './file/io';
 import { forgetResults } from './stats/engine';
@@ -155,6 +156,31 @@ export async function exportResultsXlsx(onlyIds?: string[]) {
   if (!done) return showToast('No results are ready yet. Wait for the analyses to finish, then try again.', 'error');
   const where = await window.gs.exportSave({ defaultName: `${p.title || 'Untitled'} results.xlsx`, ext: 'xlsx', bytes: writeXlsx(sheets) });
   if (where) showToast(`Saved ${done} analys${done === 1 ? 'is' : 'es'} to one Excel file.${missing.length ? ` Not ready or failed: ${missing.join(', ')}.` : ''}`);
+}
+
+/** The whole project as a Word document: the same report, with the graphs as pictures (0.26). */
+export async function exportReportWord() {
+  const { project: p, results } = useStore.getState();
+  if (!p.order.length) return showToast('The project is empty.', 'error');
+  const { version } = await window.gs.info();
+  // Graphs are drawn to PNG first, because the Word writer takes the bytes.
+  const images: Record<string, { png: Uint8Array; width: number; height: number }> = {};
+  for (const id of p.order) {
+    const g = p.graphs[id];
+    if (!g) continue;
+    const t = graphTable(p.tables, g);
+    if (!t) continue;
+    try {
+      const { width, height } = graphSvg(g, t);
+      images[id] = { png: await exportGraph(g, t, { format: 'png', dpi: 200, transparent: false, color: 'rgb' }), width, height };
+    } catch {
+      /* a graph that cannot be drawn is noted in the report */
+    }
+  }
+  const blocks = reportBlocks(p, results, { version, graphImage: (id) => images[id] ?? null });
+  const bytes = buildDocx(blocks, { title: p.title || 'Untitled', subtitle: `Report made by Graph stat ${version} on ${new Date().toLocaleString()}` });
+  const where = await window.gs.exportSave({ defaultName: `${p.title || 'Untitled'} report.docx`, ext: 'docx', bytes });
+  if (where) showToast('Saved the report as a Word document.');
 }
 
 /** The whole project as a report: data, results with notes, methods and checks, and graphs (0.19). */
@@ -404,6 +430,8 @@ export function runCommand(cmd: string) {
       return importFolder();
     case 'view.summary':
       return openDialog({ kind: 'summary' });
+    case 'file.exportReportWord':
+      return exportReportWord();
     case 'file.exportReportHtml':
       return exportReport('html');
     case 'file.exportReportPdf':

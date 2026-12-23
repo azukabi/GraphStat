@@ -210,6 +210,7 @@ async function buildMenu() {
         item('Export All Results to Excel…', 'file.exportResultsXlsx'),
         item('Export Analysis as Python Script…', 'file.exportPython'),
         item('Export Report as PDF…', 'file.exportReportPdf'),
+        item('Export Report as Word (DOCX)…', 'file.exportReportWord'),
         item('Export Report as Web Page (HTML)…', 'file.exportReportHtml'),
         item('Export Graph…', 'file.export', 'CmdOrCtrl+E'),
         { type: 'separator' },
@@ -699,7 +700,7 @@ ipcMain.handle('library:delete', async (_e, kind, name) => {
 
 ipcMain.handle('export:save', async (e, { defaultName, ext, bytes }) => {
   const win = BrowserWindow.fromWebContents(e.sender);
-  const names = { xlsx: 'Excel workbook', png: 'PNG image', tif: 'TIFF image', jpg: 'JPEG image', bmp: 'BMP image', svg: 'SVG vector image', pdf: 'PDF document', html: 'Web page', zip: 'ZIP archive', csv: 'CSV file' };
+  const names = { xlsx: 'Excel workbook', png: 'PNG image', tif: 'TIFF image', jpg: 'JPEG image', bmp: 'BMP image', svg: 'SVG vector image', pdf: 'PDF document', html: 'Web page', zip: 'ZIP archive', csv: 'CSV file', docx: 'Word document' };
   const r = await dialog.showSaveDialog(win, {
     defaultPath: defaultName,
     filters: [{ name: names[ext] || ext, extensions: [ext] }],

@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Field, Modal } from '../Modal';
 import { closeDialog, setActive, showToast, useStore } from '../../model/store';
 import { guessPlan, type ImportedFile } from '../../file/importData';
-import { gridHasText, tableFromGrid } from '../../file/importTables';
+import { duplicateTable, gridHasText, tableFromGrid } from '../../file/importTables';
 import { addAnalysis, addTable, uniqueName } from '../../actions';
 import type { AnalysisResult, Id, Project, ResultRow } from '../../model/types';
 import { formatResult } from '../../model/format';
@@ -54,12 +54,14 @@ export function ImportFolderDialog({ folder, files, more }: { folder: string; fi
     const tplTable = tpl ? project.tables[tpl.tableId] : null;
     const made: Id[] = [];
     let skipped = 0;
+    let same = 0;
     for (const p of pieces) {
       const { table } = tableFromGrid(uniqueName(p.name), p.grid, asVars);
       if (!table) {
         skipped++;
         continue;
       }
+      if (duplicateTable(useStore.getState().project.tables, table)) same++;
       addTable(table);
       made.push(table.id);
       if (tpl && tplTable) {
@@ -73,7 +75,7 @@ export function ImportFolderDialog({ folder, files, more }: { folder: string; fi
     if (made.length) setActive(made[0]);
     showToast(
       made.length
-        ? `Imported ${made.length} table${made.length === 1 ? '' : 's'} from ${folder}${tpl ? `, each with ${tpl.name.replace(/ of .*$/, '')}` : ''}.${skipped ? ` ${skipped} file${skipped === 1 ? ' had' : 's had'} nothing to import.` : ''}`
+        ? `Imported ${made.length} table${made.length === 1 ? '' : 's'} from ${folder}${tpl ? `, each with ${tpl.name.replace(/ of .*$/, '')}` : ''}.${skipped ? ` ${skipped} file${skipped === 1 ? ' had' : 's had'} nothing to import.` : ''}${same ? ` ${same} hold data the project already had.` : ''}`
         : 'None of the files had data to import.',
       made.length ? 'info' : 'error',
     );

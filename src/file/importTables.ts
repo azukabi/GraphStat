@@ -58,3 +58,36 @@ export function gridHasText(grid: Grid): boolean {
   const c0 = plan.rowTitlesInFirstColumn ? 1 : 0;
   return body.some((r) => r.slice(c0).some((c) => c.trim() !== '' && typeof cellNumber(c.trim(), plan.decimalComma) !== 'number'));
 }
+
+/**
+ * A short signature of a table's content: its column titles and every value, in order.
+ * Two tables with the same signature hold the same data, whatever they are called.
+ */
+export function dataSignature(t: DataTable): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  let n = 0;
+  const feed = (s: string) => {
+    for (let i = 0; i < s.length; i++) {
+      h1 = Math.imul(h1 ^ s.charCodeAt(i), 0x01000193) >>> 0;
+      h2 = Math.imul(h2 + s.charCodeAt(i) + i, 0x85ebca6b) >>> 0;
+    }
+    h1 = Math.imul(h1 ^ 0x2f, 0x01000193) >>> 0;
+    n++;
+  };
+  feed(t.kind);
+  if (t.xTitle) feed(t.xTitle);
+  for (const v of t.x ?? []) feed(v === null || v === undefined ? '' : String(v));
+  for (const d of t.dataSets) {
+    feed(d.title);
+    for (const col of d.sub) for (const v of col) feed(v === null || v === undefined ? '' : String(v));
+    for (const v of d.text ?? []) feed(v ?? '');
+  }
+  return `${t.rowCount}-${n}-${h1.toString(36)}${h2.toString(36)}`;
+}
+
+/** The table already in the project that holds the same data, if there is one. */
+export function duplicateTable(tables: Record<string, DataTable>, t: DataTable): DataTable | undefined {
+  const sig = dataSignature(t);
+  return Object.values(tables).find((x) => x.id !== t.id && dataSignature(x) === sig);
+}
