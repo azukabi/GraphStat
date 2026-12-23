@@ -3372,6 +3372,10 @@ await step('0.28: contour, surface and stacked area', async () => {
   await shot('464-stacked-area');
 });
 await step('0.28: record a workflow and run it on new data', async () => {
+  // Save first, so that starting a fresh project asks nothing.
+  await saveTo(path.join(userData, 'before workflow.gstat'));
+  await sendCmd('file.saveAs');
+  await win.locator('.nav-project', { hasText: 'before workflow' }).waitFor();
   await sendCmd('file.new');
   // A new project opens the New Data Table dialog itself.
   await win.locator('.kind', { hasText: 'Column' }).first().waitFor();

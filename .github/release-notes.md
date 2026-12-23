@@ -1,7 +1,7 @@
-## What's new in 0.27
+## What's new in 0.28
 
-- **Dates and times**: date columns in the grid, a date X axis with sensible ticks, dates recognised when you paste or import, and a column of days (or hours) between two dates.
-- **Prediction**: a decision tree you can read as rules, and a random forest with out-of-bag accuracy and variable importance. Both fill in rows whose outcome is blank.
-- **Graphs**: dumbbell and lollipop charts, a flow diagram of how rows move between groups, and a smoothed trend line with a confidence band.
-- **Curve fitting**: confidence and prediction bands around fitted curves, and comparisons pair by pair between data sets with Holm-adjusted P values.
-- **Workflow**: Manage Sheets (rename, duplicate, delete, colour tags, repeat an analysis on other tables) and a Project check page before the work goes out.
+- **Lab work**: pharmacokinetics (NCA), detection and quantitation limits, Levey-Jennings control charts, dissolution f2, and stability with the shelf life where the confidence bound meets the limit.
+- **Study design and observational data**: interim analysis boundaries, sample size from a pilot, non-inferiority for proportions and for curves, and propensity score matching or weighting with a balance table.
+- **Survival**: covariates that change over time, landmark analysis, and time-dependent ROC.
+- **Graphs and files**: contour and surface plots, stacked areas, a box drawn round points to find, label or exclude their rows, figure captions written from the graph, and plate reader files read one row per well.
+- **Workflow**: project templates, recording a whole workflow and running it again on new data, and a faster pass on very large tables.

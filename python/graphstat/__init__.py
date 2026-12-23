@@ -131,7 +131,7 @@ ANALYSES = {
     "shelflife": "stability.run_shelflife",
 }
 
-VERSION = "0.27.0"
+VERSION = "0.28.0"
 
 
 def run(analysis_type, data, params):
