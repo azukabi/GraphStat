@@ -34,6 +34,7 @@ export type Dialog =
   | { kind: 'bigFile' }
   | { kind: 'reanalyse' }
   | { kind: 'smallMultiples' }
+  | { kind: 'journalTable' }
   | { kind: 'startTemplate' }
   | { kind: 'workflow'; tableId?: Id }
   | { kind: 'analyze'; tableId?: Id; pick?: string }

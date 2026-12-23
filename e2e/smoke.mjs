@@ -3495,6 +3495,26 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.30: a table laid out for a journal', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvCox"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 120000 });
+  await sendCmd('file.journalTable');
+  await win.locator('.journal-table').waitFor();
+  await win.locator('.jt-row').first().waitFor({ timeout: 30000 });
+  await win.locator('.jt-stars input').check();
+  await shot('521-journal-table');
+  const tex = path.join(out, 'table1.tex');
+  await saveTo(tex);
+  await win.locator('.jt-latex').click();
+  await win.waitForTimeout(600);
+  const text = fs.readFileSync(tex, 'utf8');
+  if (!text.includes('\\toprule')) throw new Error('the LaTeX table has no booktabs rules');
+  await win.getByRole('button', { name: 'Done', exact: true }).click();
+});
+
 await step('0.30: an inset panel on an XY graph', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="xyThree"] .gallery-open').click();

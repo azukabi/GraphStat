@@ -7,6 +7,9 @@ import { gridPlacement, groupingColumns, sharedRange, tableForLevel, textLevels 
 import { makeGraph } from '../../graph/defaults';
 import { uniqueName } from '../../actions';
 import { newId } from '../../model/ids';
+import { DEFAULT_STYLE, laidOut, rowsFromResult, toLatex, toText, type JournalStyle } from '../../model/journalTable';
+import { buildDocx } from '../../file/docx';
+import { writeXlsx } from '../../file/xlsxWriter';
 import { readImportFile } from '../../file/importData';
 import { tableFromGrid } from '../../file/importTables';
 import { compare, diffText, fits, replaceData, snapshot, type Diff } from '../../model/reanalyse';
@@ -264,6 +267,130 @@ export function SmallMultiplesDialog() {
           <input type="checkbox" checked={sameAxis} onChange={(e) => setSameAxis(e.target.checked)} /> The same Y axis on every panel
         </label>
         {tables.length === 0 && <p className="hint">No table here has a column with 2 to 12 repeated levels to split on.</p>}
+      </div>
+    </Modal>
+  );
+}
+
+// 0.30: the table a journal asks for, built from the analyses in the project.
+export function JournalTableDialog() {
+  const project = useStore((s) => s.project);
+  const results = useStore((s) => s.results);
+  const analyses = useMemo(() => Object.values(project.analyses), [project.analyses]);
+  const [chosen, setChosen] = useState<string[]>(() => analyses.map((a) => a.id));
+  const [style, setStyle] = useState<JournalStyle>(DEFAULT_STYLE);
+  const [caption, setCaption] = useState('Table 1. Estimates with confidence intervals.');
+  const rows = useMemo(
+    () => analyses.filter((a) => chosen.includes(a.id)).flatMap((a) => rowsFromResult(a.name, results[a.id]?.result)),
+    [analyses, chosen, results],
+  );
+  const out = useMemo(() => laidOut(rows, style), [rows, style]);
+  const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+
+  const copy = async (what: 'text' | 'latex') => {
+    await navigator.clipboard.writeText(what === 'latex' ? toLatex(rows, style, caption) : toText(rows, style));
+    showToast(what === 'latex' ? 'LaTeX copied.' : 'Copied; paste it into a manuscript or a spreadsheet.');
+  };
+
+  const saveWord = async () => {
+    const bytes = buildDocx([{ kind: 'table', head: out.head, rows: out.rows, note: caption }], { title: caption });
+    const path = await window.gs.exportSave({ defaultName: 'Table 1.docx', ext: 'docx', bytes });
+    if (path) showToast('Saved as Word.');
+  };
+
+  const saveExcel = async () => {
+    const bytes = writeXlsx([{ name: 'Table 1', rows: [out.head, ...out.rows.map((r) => r.cells)], bold: [0], widths: [34, 14, 22, 12, 8] }]);
+    const path = await window.gs.exportSave({ defaultName: 'Table 1.xlsx', ext: 'xlsx', bytes });
+    if (path) showToast('Saved as Excel.');
+  };
+
+  const saveLatex = async () => {
+    const path = await window.gs.exportSave({ defaultName: 'Table 1.tex', ext: 'tex', bytes: new TextEncoder().encode(toLatex(rows, style, caption)) });
+    if (path) showToast('Saved as LaTeX.');
+  };
+
+  return (
+    <Modal
+      title="Table for a Journal"
+      width={820}
+      onCancel={closeDialog}
+      okLabel="Done"
+      onOk={closeDialog}
+      extraButtons={
+        <>
+          <button className="btn jt-copy" disabled={!rows.length} onClick={() => void copy('text')}>Copy</button>
+          <button className="btn jt-word" disabled={!rows.length} onClick={() => void saveWord()}>Word</button>
+          <button className="btn jt-excel" disabled={!rows.length} onClick={() => void saveExcel()}>Excel</button>
+          <button className="btn jt-latex" disabled={!rows.length} onClick={() => void saveLatex()}>LaTeX</button>
+        </>
+      }
+    >
+      <div className="journal-table">
+        <p className="hint">Every estimate, its interval and its P value from the analyses you tick, written one way throughout.</p>
+        <div className="jt-pick">
+          {analyses.map((a) => (
+            <label key={a.id} className="check jt-an">
+              <input type="checkbox" checked={chosen.includes(a.id)} onChange={() => toggle(a.id)} /> {a.name}
+            </label>
+          ))}
+          {analyses.length === 0 && <span className="muted">No analyses in this project yet.</span>}
+        </div>
+        <Field label="Caption">
+          <input className="inp jt-caption" value={caption} onChange={(e) => setCaption(e.target.value)} />
+        </Field>
+        <div className="jt-style">
+          <Field label="Decimals">
+            <select className="inp sm jt-decimals" value={style.decimals} onChange={(e) => setStyle({ ...style, decimals: Number(e.target.value) })}>
+              {[0, 1, 2, 3, 4].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="P values">
+            <select className="inp sm jt-p" value={style.pStyle} onChange={(e) => setStyle({ ...style, pStyle: e.target.value as JournalStyle['pStyle'] })}>
+              <option value="three">Three decimals, &lt;0.001 below that</option>
+              <option value="two">Two significant figures</option>
+              <option value="exact">Exact</option>
+            </select>
+          </Field>
+          <Field label="Interval written">
+            <select className="inp sm jt-sep" value={style.ciSep} onChange={(e) => setStyle({ ...style, ciSep: e.target.value as JournalStyle['ciSep'] })}>
+              <option value=" to ">1.2 to 3.4</option>
+              <option value=", ">1.2, 3.4</option>
+              <option value=" – ">1.2 – 3.4</option>
+            </select>
+          </Field>
+          <label className="check jt-stars">
+            <input type="checkbox" checked={style.stars} onChange={(e) => setStyle({ ...style, stars: e.target.checked })} /> A column of stars
+          </label>
+        </div>
+        <div className="jt-preview">
+          <table className="res-table">
+            <thead>
+              <tr>
+                {out.head.map((h, i) => (
+                  <th key={i}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {out.rows.map((r, i) => (
+                <tr key={i} className={r.section ? 'jt-section' : 'jt-row'}>
+                  {r.cells.map((c, k) => (
+                    <td key={k}>{c}</td>
+                  ))}
+                </tr>
+              ))}
+              {out.rows.length === 0 && (
+                <tr>
+                  <td colSpan={out.head.length}>Nothing with an estimate or a P value yet.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </Modal>
   );

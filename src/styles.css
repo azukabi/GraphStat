@@ -811,3 +811,10 @@ legend { font-weight: 600; padding: 0 4px; }
 .reanalyse .re-list { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; }
 .reanalyse .re-list .res-table { width: 100%; }
 .reanalyse .re-list th { position: sticky; top: 0; background: var(--panel); }
+
+/* 0.30: small multiples, and the table for a journal */
+.journal-table .jt-pick { display: flex; flex-wrap: wrap; gap: 4px 16px; max-height: 110px; overflow: auto; margin: 6px 0; }
+.journal-table .jt-style { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 8px 0; }
+.journal-table .jt-preview { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; }
+.journal-table .jt-preview .res-table { width: 100%; }
+.journal-table .jt-section td { font-style: italic; background: var(--panel); }

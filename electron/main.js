@@ -215,6 +215,7 @@ async function buildMenu() {
         item('Draft Write-up…', 'file.writeup'),
         item('Open a Large Text File…', 'file.bigFile'),
         item('Run Again on New Data…', 'file.reanalyse'),
+        item('Table for a Journal…', 'file.journalTable'),
         item('Export Report as Web Page (HTML)…', 'file.exportReportHtml'),
         item('Export Graph…', 'file.export', 'CmdOrCtrl+E'),
         { type: 'separator' },
