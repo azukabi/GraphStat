@@ -57,7 +57,7 @@ describe('figure captions', () => {
     const { p, t, g } = project();
     const a: Analysis = { id: newId(), name: 'Unpaired t test', type: 'ttest', tableId: t.id, dataSetIds: t.dataSets.map((d) => d.id), params: {} };
     p.analyses[a.id] = a;
-    const text = captionFor(p, { [a.id]: { result: { tabs: [], values: { p: 0.0003, test: 'Unpaired t test' } } } }, g, t);
+    const text = captionFor(p, { [a.id]: { result: { values: { p: 0.0003, test: 'Unpaired t test' } } } }, g, t);
     expect(text).toContain('Unpaired t test: P = 3.00e-4.');
   });
 
@@ -65,7 +65,7 @@ describe('figure captions', () => {
     const { p, t, g } = project();
     const a: Analysis = { id: newId(), name: 'Unpaired t test', type: 'ttest', tableId: t.id, dataSetIds: [], params: {} };
     p.analyses[a.id] = a;
-    expect(captionFor(p, { [a.id]: { result: { tabs: [], values: { p: 1e-9 } } } }, g, t)).toContain('P < 0.0001');
+    expect(captionFor(p, { [a.id]: { result: { values: { p: 1e-9 } } } }, g, t)).toContain('P < 0.0001');
   });
 
   it('letters the panels of a figure page', () => {
