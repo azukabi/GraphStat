@@ -607,6 +607,24 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { family: 'linear', top: 20 },
   },
   {
+    type: 'mmrm', label: 'Repeated visits with missing readings (MMRM)', group: 'Many variables',
+    description: 'A mean for every group and visit, fitted with the visits of each subject correlated. Subjects keep the visits they have, so a missed visit costs only that reading.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { covariance: 'unstructured' },
+  },
+  {
+    type: 'bmd', label: 'Benchmark dose and no-effect dose', group: 'Many variables',
+    description: 'The dose that shifts the response by a set amount, with its lower confidence limit, beside the highest dose you tested that does not differ from the control.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { kind: 'continuous', bmr: 0.1, bmrType: 'relative', ciLevel: 0.95, alpha: 0.05 },
+  },
+  {
+    type: 'batchfix', label: 'Batch (plate or day) correction', group: 'Many variables',
+    description: 'How much of the spread is the plate or the day, the group means before and after it is taken out, and a table of corrected values to graph.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { method: 'mean' },
+  },
+  {
     type: 'parsurv', label: 'Parametric survival (Weibull and others)', group: 'Time to event',
     description: 'Smooth survival curves of a chosen shape (Weibull, exponential, log-normal, log-logistic): median survival, time ratios and which shape fits best.',
     minSets: 1, maxSets: 999, rawOnly: true, tables: ['survival'],
@@ -903,6 +921,12 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Partial correlation of ${table.name}`;
     case 'modelcomp':
       return `Model comparison of ${table.name}`;
+    case 'mmrm':
+      return `Repeated visits of ${table.name}`;
+    case 'bmd':
+      return `Benchmark dose of ${table.name}`;
+    case 'batchfix':
+      return `Batch correction of ${table.name}`;
     case 'parsurv':
       return `Parametric survival of ${table.name}`;
     case 'lda':
@@ -1158,6 +1182,9 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Compare regression models (AICc table)', type: 'modelcomp' },
       { label: 'Mixed-effects logistic or Poisson regression', type: 'glmm' },
       { label: 'Partial correlation', type: 'partialcorr' },
+      { label: 'Repeated visits with missing readings (MMRM)', type: 'mmrm' },
+      { label: 'Benchmark dose and no-effect dose', type: 'bmd' },
+      { label: 'Batch (plate or day) correction', type: 'batchfix' },
       { label: 'Adjusted means and contrasts', type: 'emmeans' },
       { label: "Cochran's Q (several yes/no answers)", type: 'cochranq' },
       { label: 'Mantel-Haenszel (stratified 2×2 tables)', type: 'mh' },

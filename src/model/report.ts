@@ -117,6 +117,15 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'partialcorr':
       s.push(`${p.method === 'spearman' ? 'Spearman' : 'Pearson'} partial correlation was computed from the residuals of both variables on the control variables, with a t test and a Fisher z confidence interval.`);
       break;
+    case 'mmrm':
+      s.push(`Readings were analysed with a mixed model for repeated measures: a mean for every group and visit, with the readings of each subject correlated through ${p.covariance === 'cs' ? 'a compound symmetry' : p.covariance === 'ar1' ? 'a first-order autoregressive' : 'an unstructured'} covariance matrix fitted by restricted maximum likelihood. Subjects with missing visits contributed the visits they had and no value was imputed; groups were compared at each visit with t tests on the model means.`);
+      break;
+    case 'bmd':
+      s.push(`The benchmark dose was taken from ${p.kind === 'quantal' ? 'a log-logistic model with a background rate fitted by maximum likelihood, with the lower confidence limit from the profile likelihood' : 'an exponential dose-response model fitted by least squares, with confidence limits by the delta method'}, at a benchmark response of ${typeof p.bmr === 'number' ? p.bmr : 0.1}. The highest dose without a clear effect was found by comparing each dose with the control (${p.kind === 'quantal' ? "Fisher's exact test" : "Dunnett's test"}).`);
+      break;
+    case 'batchfix':
+      s.push(`Batch effects were assessed by fitting the readings on the group and the batch together, and are reported as the share of the total sum of squares. Readings were corrected by ${p.method === 'control' ? 'dividing each one by the mean control reading of its own batch' : `shifting each batch to a common mean${p.log ? ' on a log scale' : ''}`}, and the groups were compared before and after the correction.`);
+      break;
     case 'modelcomp':
       s.push('Candidate models with every combination of the predictors were fitted by maximum likelihood and ranked by the corrected Akaike information criterion (AICc), with Akaike weights and BIC.');
       break;

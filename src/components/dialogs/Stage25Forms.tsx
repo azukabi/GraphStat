@@ -68,6 +68,23 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'time', label: 'Time', def: 'Time' },
     { key: 'area', label: 'Wound area or width', def: 'Area' },
   ],
+  mmrm: [
+    { key: 'subject', label: 'Subject (patient, animal, well)', def: 'Subject' },
+    { key: 'group', label: 'Group', def: 'Group', optional: true },
+    { key: 'time', label: 'Visit or time', def: 'Time' },
+    { key: 'value', label: 'Reading', def: 'Value' },
+  ],
+  bmd: [
+    { key: 'dose', label: 'Dose (the control must be 0)', def: 'Dose' },
+    { key: 'value', label: 'Response (measurements)', def: 'Response', optional: true },
+    { key: 'affected', label: 'Number affected (counts)', def: 'Affected', optional: true },
+    { key: 'total', label: 'Number tested (counts)', def: 'Total', optional: true },
+  ],
+  batchfix: [
+    { key: 'group', label: 'Group', def: 'Group' },
+    { key: 'batch', label: 'Batch (plate, day, run)', def: 'Batch' },
+    { key: 'value', label: 'Reading', def: 'Value' },
+  ],
   particles: [
     { key: 'image', label: 'Image (Label, Slice or file name)', def: 'Label' },
     { key: 'group', label: 'Group', def: 'Group', optional: true },

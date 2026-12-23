@@ -111,6 +111,9 @@ ANALYSES = {
     "factor": "stage23.run_factor",
     "rocCompare": "stage19.run_roccompare",
     "cmprisk": "stage19.run_cmprisk",
+    "mmrm": "stage26.run_mmrm",
+    "bmd": "stage26.run_bmd",
+    "batchfix": "stage26.run_batch",
 }
 
 VERSION = "0.25.0"

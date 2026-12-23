@@ -293,6 +293,31 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (r !== null && r0 !== null) out.push(`The correlation is ${r0.toFixed(3)} on its own and ${r.toFixed(3)} after taking out the control variables.${Math.abs(r) < Math.abs(r0) - 0.1 ? ' Part of the link between the two runs through the variables you controlled for.' : ''}`);
       break;
     }
+    case 'mmrm': {
+      const miss = Number(values.missing ?? 0);
+      const comps = (values.comparisons as { group: string; time: string; diff: number | null; p: number | null }[] | undefined) ?? [];
+      const hits = comps.filter((c) => c.p !== null && c.p < 0.05);
+      out.push(`${values.subjects ?? ''} subjects were followed over ${((values.times as string[]) ?? []).length} visits${miss ? `, with ${miss} reading${miss === 1 ? '' : 's'} missing` : ''}. No value was filled in: each subject contributes the visits it has.`);
+      if (comps.length) out.push(hits.length ? `The groups differ at ${hits.map((c) => `${c.time} (${c.group})`).join(', ')}.` : 'No visit shows a clear difference between the groups.');
+      break;
+    }
+    case 'bmd': {
+      const bmd = n(values.bmd);
+      const bmdl = n(values.bmdl);
+      const noel = n(values.noel);
+      if (bmd !== null) out.push(`The benchmark dose is ${bmd.toPrecision(3)}${bmdl !== null ? `, and the lower confidence limit is ${bmdl.toPrecision(3)}` : ''}. The lower limit is the figure usually carried forward, because it allows for the uncertainty in the curve.`);
+      if (noel !== null) out.push(`The highest dose tested that does not differ from the control is ${noel}. That figure can only be a dose you used, so it moves with the doses and the number of animals or wells; the benchmark dose uses the whole curve.`);
+      break;
+    }
+    case 'batchfix': {
+      const share = n(values.share);
+      const pr = n(values.pRaw);
+      const pa = n(values.pAdj);
+      if (share !== null) out.push(`The batch accounts for about ${share.toFixed(0)}% of the spread in the readings.`);
+      if (pr !== null && pa !== null) out.push(`Comparing the groups gives P = ${pr.toPrecision(3)} on the readings as they are and P = ${pa.toPrecision(3)} once the batch is taken out.${pa < pr / 2 ? ' The batch was hiding part of the difference.' : ''}`);
+      out.push('The corrected values are in the results, ready to graph; keep the raw readings as well.');
+      break;
+    }
     case 'modelcomp':
       out.push(`The model with the lowest AICc is ${String(values.best ?? '')}. Models within 2 AICc units of it are about as well supported; Akaike weights give the chance each one is the best of those compared.`);
       break;

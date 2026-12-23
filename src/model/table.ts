@@ -1251,6 +1251,40 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
   },
 
   {
+    id: 'mvMissed',
+    label: "Blood pressure at four visits, with visits missed",
+    description: "Invented systolic pressures (mmHg) of 20 patients at four visits; six readings are missing. Try Repeated visits with missing readings (MMRM).",
+    build: () =>
+      makeMultivarTable("Visits", [
+        { title: "Subject", values: ["P01", "P01", "P01", "P01", "P02", "P02", "P02", "P02", "P03", "P03", "P03", "P04", "P04", "P04", "P04", "P05", "P05", "P05", "P05", "P06", "P06", "P06", "P06", "P07", "P07", "P07", "P07", "P08", "P08", "P08", "P09", "P09", "P09", "P09", "P10", "P10", "P10", "P10", "P11", "P11", "P11", "P11", "P12", "P12", "P13", "P13", "P13", "P13", "P14", "P14", "P14", "P14", "P15", "P15", "P15", "P15", "P16", "P16", "P16", "P17", "P17", "P17", "P17", "P18", "P18", "P18", "P18", "P19", "P19", "P19", "P20", "P20", "P20", "P20"] },
+        { title: "Group", values: ["Placebo", "Placebo", "Placebo", "Placebo", "Drug", "Drug", "Drug", "Drug", "Placebo", "Placebo", "Placebo", "Drug", "Drug", "Drug", "Drug", "Placebo", "Placebo", "Placebo", "Placebo", "Drug", "Drug", "Drug", "Drug", "Placebo", "Placebo", "Placebo", "Placebo", "Drug", "Drug", "Drug", "Placebo", "Placebo", "Placebo", "Placebo", "Drug", "Drug", "Drug", "Drug", "Placebo", "Placebo", "Placebo", "Placebo", "Drug", "Drug", "Placebo", "Placebo", "Placebo", "Placebo", "Drug", "Drug", "Drug", "Drug", "Placebo", "Placebo", "Placebo", "Placebo", "Drug", "Drug", "Drug", "Placebo", "Placebo", "Placebo", "Placebo", "Drug", "Drug", "Drug", "Drug", "Placebo", "Placebo", "Placebo", "Drug", "Drug", "Drug", "Drug"] },
+        { title: "Time", values: [0, 4, 8, 12, 0, 4, 8, 12, 0, 4, 8, 0, 4, 8, 12, 0, 4, 8, 12, 0, 4, 8, 12, 0, 4, 8, 12, 0, 4, 12, 0, 4, 8, 12, 0, 4, 8, 12, 0, 4, 8, 12, 0, 4, 0, 4, 8, 12, 0, 4, 8, 12, 0, 4, 8, 12, 0, 8, 12, 0, 4, 8, 12, 0, 4, 8, 12, 0, 4, 8, 0, 4, 8, 12] },
+        { title: "Value", values: [147.6, 145.5, 143.4, 144.9, 142.3, 137.7, 125.3, 120.9, 150.7, 149.8, 146.2, 150.3, 134.1, 131.2, 122.2, 132.3, 137.9, 134.3, 139.7, 148.3, 131.1, 132.1, 129.8, 141.8, 145.5, 143.8, 144.3, 151.5, 145.3, 138.5, 142.6, 143.4, 143.2, 138.7, 153.2, 134.0, 136.5, 129.9, 149.7, 145.3, 138.5, 142.9, 150.8, 144.9, 148.4, 151.1, 143.7, 146.8, 145.7, 132.1, 128.2, 125.5, 155.9, 147.3, 149.1, 154.2, 134.4, 120.7, 121.4, 149.5, 149.3, 149.8, 156.0, 144.4, 137.7, 130.0, 125.7, 139.8, 138.3, 143.9, 151.8, 145.3, 135.7, 136.6] },
+      ]),
+  },
+  {
+    id: 'mvBench',
+    label: "Liver enzyme by dose, six doses",
+    description: "Invented enzyme activity (U/L) in eight animals at each of six doses, the first of them the control. Try Benchmark dose and no-effect dose.",
+    build: () =>
+      makeMultivarTable("Dose study", [
+        { title: "Dose", values: [0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 5, 5, 5, 15, 15, 15, 15, 15, 15, 15, 15, 50, 50, 50, 50, 50, 50, 50, 50, 150, 150, 150, 150, 150, 150, 150, 150, 400, 400, 400, 400, 400, 400, 400, 400] },
+        { title: "Response", values: [42.19, 45.25, 41.39, 42.4, 40.3, 40.33, 38.87, 41.95, 43.12, 41.03, 43.83, 41.92, 41.54, 42.43, 42.38, 43.44, 39.72, 37.34, 41.18, 40.02, 40.96, 43.66, 39.24, 42.22, 38.01, 37.24, 38.29, 35.77, 35.41, 38.16, 37.65, 38.72, 27.34, 29.6, 26.55, 25.3, 23.74, 25.24, 28.31, 24.66, 14.78, 18.87, 16.85, 18.37, 13.91, 11.56, 17.93, 13.23] },
+      ]),
+  },
+  {
+    id: 'mvPlates',
+    label: "Reporter readings on three plates",
+    description: "Invented readings of three groups measured on three plates, each plate reading a little high or low. Try Batch (plate or day) correction.",
+    build: () =>
+      makeMultivarTable("Plates", [
+        { title: "Group", values: ["Untreated", "Untreated", "Untreated", "Untreated", "Low", "Low", "Low", "Low", "High", "High", "High", "High", "Untreated", "Untreated", "Untreated", "Untreated", "Low", "Low", "Low", "Low", "High", "High", "High", "High", "Untreated", "Untreated", "Untreated", "Untreated", "Low", "Low", "Low", "Low", "High", "High", "High", "High"] },
+        { title: "Batch", values: ["Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 1", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 2", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3", "Plate 3"] },
+        { title: "Value", values: [1.005, 1.013, 0.943, 1.093, 1.273, 1.213, 1.178, 1.191, 1.484, 1.536, 1.544, 1.499, 1.471, 1.334, 1.393, 1.285, 1.63, 1.645, 1.637, 1.775, 2.026, 1.913, 2.13, 1.915, 0.737, 0.735, 0.637, 0.774, 0.891, 0.904, 0.829, 0.948, 1.188, 1.133, 1.326, 1.214] },
+      ]),
+  },
+
+  {
     id: 'mvCochran',
     label: "Three screening tests on 40 people",
     description: "Invented positive or negative results of three tests done on the same 40 people. Try Cochran's Q.",
