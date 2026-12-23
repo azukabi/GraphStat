@@ -248,6 +248,8 @@ export interface Graph {
   missing?: 'gap' | 'connect';
   identityLine?: IdentityLine;
   showLegend?: boolean;
+  /** Column graphs (0.26): "n = …" under each group's label. */
+  showN?: boolean;
   /** Where the legend goes: at the right of the plot (default) or centred below the graph (0.19). */
   legendPlace?: 'right' | 'bottom';
   heatColors?: string;
@@ -370,7 +372,8 @@ export interface Drawing {
 export interface StarOptions {
   analysisId: Id | null;
   show: 'significant' | 'all';
-  label: 'stars' | 'p';
+  /** letters (0.26): a, b, ab above the groups instead of brackets; groups sharing a letter do not differ. */
+  label: 'stars' | 'p' | 'letters';
   fontSize: number;
   // Added in 0.5 (Pairwise Comparison Brackets).
   prefix?: 'P=' | 'p=' | 'P ' | 'none';

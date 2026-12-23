@@ -2845,6 +2845,28 @@ await step('0.26: one-way ANOVA entries and examples', async () => {
   await win.locator('.res-table').getByText('Friedman', { exact: false }).first().waitFor({ timeout: 60000 });
   await shot('406-friedman-example');
 });
+await step('0.26: group letters and n under each group', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 60000 });
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Wound closure' }).last().click();
+  await win.locator('.graph-page svg').first().waitFor();
+  await sendCmd('change.pairwise');
+  await win.locator('.stars-letters').check();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.waitForFunction(() => document.querySelectorAll('.graph-page .group-letter').length === 4, null, { timeout: 15000 });
+  if (await win.locator('.graph-page .sig-bracket').count()) throw new Error('letters must replace the brackets');
+  const top = await win.locator('.graph-page .group-letter').evaluateAll((els) => els.map((e) => e.textContent));
+  if (!top.includes('a')) throw new Error(`no group got the letter a: ${top.join(' ')}`);
+  await tb('Format graph').click();
+  await win.getByRole('tab', { name: 'Size and layout' }).click();
+  await win.locator('.modal .show-n').check();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.graph-page .group-n', { hasText: 'n = 8' }).first().waitFor();
+  await shot('407-group-letters-and-n');
+});
 if (process.env.GS_SAS_FILE) await step('0.24: SAS .sas7bdat import inside the app (GS_SAS_FILE)', async () => {
   const file = path.join(userData, 'sas-check.sas7bdat');
   fs.copyFileSync(process.env.GS_SAS_FILE, file);

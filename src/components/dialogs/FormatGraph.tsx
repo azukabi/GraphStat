@@ -604,12 +604,18 @@ function SettingsTab({ draft, setDraft, table }: { draft: Graph; setDraft: (g: G
           <span className="pc wide">
             <label className="check-row">
               <input type="checkbox" checked={draft.showLegend ?? family !== 'column'} onChange={(e) => set({ showLegend: e.target.checked })} /> Show legend
-            </label>{' '}
+            </label>
+{' '}
             <select className="legend-place" value={draft.legendPlace ?? 'right'} disabled={!(draft.showLegend ?? family !== 'column')} onChange={(e) => set({ legendPlace: e.target.value as 'right' | 'bottom', legendPos: undefined })}>
               <option value="right">at the right</option>
               <option value="bottom">below, centred</option>
             </select>
           </span>
+          {family === 'column' && (
+              <label className="check-row">
+                <input type="checkbox" className="show-n" checked={!!draft.showN} onChange={(e) => set({ showN: e.target.checked })} /> Show "n =" under each group
+              </label>
+            )}
         </div>
       </Section>
       {(family === 'column' || family === 'xy') && (

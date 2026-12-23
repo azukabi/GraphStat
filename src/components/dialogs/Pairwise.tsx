@@ -77,7 +77,10 @@ export function PairwiseDialog({ graphId, tab: initial }: { graphId: Id; tab?: '
                     <input type="radio" checked={st.label === 'p'} onChange={() => set({ label: 'p' })} /> Numeric P values
                   </label>
                   <label className="check-row">
-                    <input type="radio" checked={st.label !== 'p'} onChange={() => set({ label: 'stars' })} /> Asterisks (* P ≤ 0.05, ** ≤ 0.01, *** ≤ 0.001, **** ≤ 0.0001)
+                    <input type="radio" checked={st.label !== 'p' && st.label !== 'letters'} onChange={() => set({ label: 'stars' })} /> Asterisks (* P ≤ 0.05, ** ≤ 0.01, *** ≤ 0.001, **** ≤ 0.0001)
+                  </label>
+                  <label className="check-row">
+                    <input type="radio" className="stars-letters" checked={st.label === 'letters'} onChange={() => set({ label: 'letters' })} /> Letters above the groups (a, b, ab): groups that share a letter do not differ
                   </label>
                 </div>
                 <div className="pg">

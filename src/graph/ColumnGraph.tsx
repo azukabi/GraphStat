@@ -193,7 +193,8 @@ export function ColumnGraph({ graph, table, events, brackets = [] }: { graph: Gr
   const cw = g.columnWidth;
   const W = Math.max(cols.length, 1) * cw;
   const fsx = frameStyle(g);
-  const xBand = xLabelBand(g.x, cols.map((c) => c.title));
+  const nBand = g.showN && g.x.numbering !== 'none' ? xfs * 1.5 : 0;
+  const xBand = xLabelBand(g.x, cols.map((c) => c.title)) + nBand;
 
   // ----- significance brackets, stacked above the data -----
   const st = g.stars;
@@ -226,10 +227,13 @@ export function ColumnGraph({ graph, table, events, brackets = [] }: { graph: Gr
     placed.push({ x1: b.lo * cw + cw / 2, x2: b.hi * cw + cw / 2, yy, label: b.label });
     for (let k = b.lo; k <= b.hi; k++) tops[k] = yy - levelH + 4;
   }
+  // ----- group letters (0.26): a, b, ab above each column, from brackets that start and end on one data set -----
+  const letterOf = new Map(brackets.filter((b) => b.a === b.b).map((b) => [b.a, b.label]));
+  const letterMarks = cols.map((c, k) => (letterOf.get(c.id) ? { x: k * cw + cw / 2, yy: colTop[k] - annH - dist, label: letterOf.get(c.id)! } : null)).filter((m): m is { x: number; yy: number; label: string } => m !== null);
   // ----- annotations above bars -----
   const ann = g.annotations && g.annotations.show !== 'none' ? g.annotations : null;
   const annTop = ann ? Math.min(...colTop) - ann.fontSize - 6 : 0;
-  const highest = Math.min(placed.length ? Math.min(...placed.map((p) => p.yy - starFs - 2)) : 0, annTop);
+  const highest = Math.min(placed.length ? Math.min(...placed.map((p) => p.yy - starFs - 2)) : 0, letterMarks.length ? Math.min(...letterMarks.map((m) => m.yy - starFs)) : 0, annTop);
   const extraTop = Math.max(0, -highest);
 
   const legendItems: LegendItem[] = g.showLegend ? cols.filter((c) => c.f.legend !== false).map((c) => ({ id: c.id, title: c.title, f: c.f, symbol: points || type === 'meanPoints' || type === 'meanLine', line: showLineOf(c.f), bar: showBarOf(c.f) || type === 'box' || type === 'violin' || type === 'floating' })) : [];
@@ -433,6 +437,11 @@ export function ColumnGraph({ graph, table, events, brackets = [] }: { graph: Gr
   const style = st?.style ?? 'bracket';
   const baselineLine = g.baseline !== 'hide' && !Y.log && baseY > 0.5 && baseY < H - 0.5 && anyBars;
 
+  const groupLetters = letterMarks.map((m, k) => (
+    <text key={`gl${k}`} className="group-letter" x={m.x} y={m.yy} {...uprightText(horiz, m.x, m.yy)} fontSize={starFs} fontWeight="bold" fill={stColor}>
+      {m.label}
+    </text>
+  ));
   const bracketMarks = placed.map((b, k) => (
     <g key={`br${k}`} className="sig-bracket">
       <path
@@ -464,6 +473,7 @@ export function ColumnGraph({ graph, table, events, brackets = [] }: { graph: Gr
             {meanLine}
             {marks}
             {bracketMarks}
+            {groupLetters}
           </>
         }
         legendItems={legendItems}
@@ -508,6 +518,12 @@ export function ColumnGraph({ graph, table, events, brackets = [] }: { graph: Gr
               </g>
             );
           })}
+          {nBand > 0 &&
+            cols.map((c, i) => (
+              <text key={`n${c.id}`} className="group-n" x={i * cw + cw / 2} y={H + fsx.offset + xBand - xfs * 0.3} textAnchor="middle" fontSize={xfs * 0.85} fill="#444">
+                n = {c.s.n}
+              </text>
+            ))}
           {g.x.title && (
             <text className="gs-edit" data-edit="x" x={W / 2} y={H + fsx.offset + xBand + g.x.titleSize * 1.1} textAnchor="middle" fontSize={g.x.titleSize} {...titleFont(g.x)}>
               {g.x.title}
@@ -519,6 +535,7 @@ export function ColumnGraph({ graph, table, events, brackets = [] }: { graph: Gr
         {meanLine}
         {marks}
         {bracketMarks}
+        {groupLetters}
         {legendItems.length > 0 && <Legend g={g} items={legendItems} x={W + 22} W={W} bottomY={H + mb} onItem={ev ? clickDs : undefined} />}
         {cols.length === 0 && (
           <text x={W / 2} y={H / 2} textAnchor="middle" fontSize={13} fill="#888">
