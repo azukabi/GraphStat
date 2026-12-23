@@ -2940,6 +2940,47 @@ await step('0.26: repeated visits with missing readings, benchmark dose, batch c
   await win.locator('.res-table').getByText('Mean corrected', { exact: false }).first().waitFor();
   await shot('415-batch-correction');
 });
+await step('0.26: a second Y axis on an XY graph', async () => {
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'XY' }).click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Dose-response, in triplicate').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await win.locator('.graph-page svg').first().waitFor();
+  await tb('Format graph').click();
+  const sel = win.locator('.modal .ds-pick select').first();
+  await sel.selectOption({ index: 2 });
+  await win.locator('.modal').getByText('Right Y axis', { exact: true }).click();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.graph-page .y2-axis line').first().waitFor({ state: 'attached' });
+  await shot('418-second-y-axis');
+});
+await step('0.26: pie of pies', async () => {
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Parts of a total' }).click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Lab budget by category').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Lab budget' }).first().click();
+  await win.waitForFunction(() => document.querySelectorAll('.graph-page .parts-slice').length === 5, null, { timeout: 15000 });
+  await tb('Format graph').click();
+  await win.locator('.modal').getByText('Pie of pies', { exact: true }).click();
+  await win.locator('.modal .ofpie-mode').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.graph-page .of-pie-link').waitFor();
+  await win.waitForFunction(() => document.querySelectorAll('.graph-page .parts-slice').length === 6, null, { timeout: 15000 });
+  await shot('416-pie-of-pies');
+  await tb('Format graph').click();
+  await win.locator('.modal .ofpie-shape').selectOption('bar');
+  await win.locator('.modal .ofpie-label').fill('Smaller items');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.graph-page .of-pie rect.parts-slice').first().waitFor();
+  await win.locator('.graph-page .of-pie-title', { hasText: 'Smaller items' }).waitFor();
+  await shot('417-pie-of-pies-bar');
+});
 if (process.env.GS_SAS_FILE) await step('0.24: SAS .sas7bdat import inside the app (GS_SAS_FILE)', async () => {
   const file = path.join(userData, 'sas-check.sas7bdat');
   fs.copyFileSync(process.env.GS_SAS_FILE, file);

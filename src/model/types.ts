@@ -290,6 +290,9 @@ export interface Graph {
     showTotal?: boolean;
     totalPrefix?: string;
     totalSuffix?: string;
+    /** Pie of pies (0.26): the small slices are added together into one slice of the main pie,
+     * and broken out into a second chart beside it. */
+    ofPie?: { on: boolean; mode: 'smallest' | 'under' | 'rows'; count: number; under: number; rows?: number[]; shape: 'pie' | 'bar'; label: string; gap: number };
   };
   censorMarks?: boolean;
   /** Survival graphs (0.17): a number-at-risk table under the X axis, and cumulative incidence (1 - survival, rising) instead of survival. */

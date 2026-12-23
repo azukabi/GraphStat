@@ -11,7 +11,7 @@ import { effectiveColumnType } from '../../graph/ColumnGraph';
 import { HEAT_MAPS } from '../../graph/heat';
 import { ColorPick, FillPatternSelect, P, PatternSelect, Section, Sel, ShapePick, ThickSelect } from './controls';
 import { BubbleChoice, ForestChoice, PlotChoice, SuperChoice } from './ChangeGraphType';
-import { PIE_DEFAULTS, sliceColor } from '../../graph/PartsGraph';
+import { OF_PIE_DEFAULTS, PIE_DEFAULTS, sliceColor } from '../../graph/PartsGraph';
 
 export type FormatGraphTab = 'appearance' | 'sets' | 'settings' | 'annotations';
 
@@ -890,6 +890,73 @@ function PartsAppearance({ draft, setDraft, table }: { draft: Graph; setDraft: (
             </P>
           </div>
           <p className="muted">{draft.type === 'donut' ? 'The total is shown in the middle of each donut.' : 'The total is shown under each pie.'}</p>
+        </Section>
+      )}
+      {(draft.type === 'pie' || draft.type === 'donut') && (
+        <Section title="Pie of pies" checked={!!p.ofPie?.on} onCheck={(v) => set({ ofPie: { ...OF_PIE_DEFAULTS, ...p.ofPie, on: v } })}>
+          <p className="muted">The small slices are added together into one slice, and broken out into a second chart beside it. This needs a graph of one column.</p>
+          <div className="pg">
+            <P label="Break out:">
+              <Sel
+                className="inp sm ofpie-mode"
+                value={p.ofPie?.mode ?? 'smallest'}
+                onChange={(v) => set({ ofPie: { ...OF_PIE_DEFAULTS, ...p.ofPie, on: true, mode: v } })}
+                options={[
+                  { id: 'smallest' as const, label: 'The smallest slices' },
+                  { id: 'under' as const, label: 'Slices under a size' },
+                  { id: 'rows' as const, label: 'The slices I tick' },
+                ]}
+              />
+            </P>
+            {(p.ofPie?.mode ?? 'smallest') === 'smallest' && (
+              <P label="How many:">
+                <NumberInput value={p.ofPie?.count ?? 3} min={2} max={20} onChange={(v) => set({ ofPie: { ...OF_PIE_DEFAULTS, ...p.ofPie, on: true, count: v ?? 3 } })} />
+              </P>
+            )}
+            {p.ofPie?.mode === 'under' && (
+              <P label="Smaller than (%):">
+                <NumberInput value={p.ofPie?.under ?? 10} min={1} max={50} onChange={(v) => set({ ofPie: { ...OF_PIE_DEFAULTS, ...p.ofPie, on: true, under: v ?? 10 } })} />
+              </P>
+            )}
+            <P label="Second chart:">
+              <Sel
+                className="inp sm ofpie-shape"
+                value={p.ofPie?.shape ?? 'pie'}
+                onChange={(v) => set({ ofPie: { ...OF_PIE_DEFAULTS, ...p.ofPie, on: true, shape: v } })}
+                options={[
+                  { id: 'pie' as const, label: 'A second pie' },
+                  { id: 'bar' as const, label: 'A stacked bar' },
+                ]}
+              />
+            </P>
+            <P label="Name of the combined slice:">
+              <input className="inp sm ofpie-label" value={p.ofPie?.label ?? 'Other'} aria-label="Name of the combined slice" onChange={(e) => set({ ofPie: { ...OF_PIE_DEFAULTS, ...p.ofPie, on: true, label: e.target.value } })} />
+            </P>
+          </div>
+          {p.ofPie?.mode === 'rows' && (
+            <table className="slice-table ofpie-rows">
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r}>
+                    <td>{table.rowTitles[r] ?? `Row ${r + 1}`}</td>
+                    <td>
+                      <input
+                        type="checkbox"
+                        aria-label={`Break out ${table.rowTitles[r] ?? `row ${r + 1}`}`}
+                        checked={(p.ofPie?.rows ?? []).includes(r)}
+                        onChange={(e) => {
+                          const cur = new Set(p.ofPie?.rows ?? []);
+                          if (e.target.checked) cur.add(r);
+                          else cur.delete(r);
+                          set({ ofPie: { ...OF_PIE_DEFAULTS, ...p.ofPie, on: true, rows: [...cur].sort((a, b) => a - b) } });
+                        }}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </Section>
       )}
       <Section title="Legend">

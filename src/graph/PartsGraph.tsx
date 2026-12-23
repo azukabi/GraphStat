@@ -7,6 +7,11 @@ import { schemeById } from './schemes';
 
 export const PIE_DEFAULTS: NonNullable<Graph['pie']> = { labels: 'percent', hole: 50, start: 0, border: '#ffffff', borderWidth: 1.5 };
 
+export const OF_PIE_DEFAULTS: NonNullable<NonNullable<Graph['pie']>['ofPie']> = { on: false, mode: 'smallest', count: 3, under: 10, shape: 'pie', label: 'Other', gap: 60 };
+
+/** Grey, so the combined slice reads as a group rather than one more category. */
+export const OF_PIE_COLOR = '#9aa1a9';
+
 export interface Slice {
   row: number;
   title: string;
@@ -27,6 +32,25 @@ export function slicesOf(table: DataTable, dsId: string): Slice[] {
   const total = out.reduce((a, s) => a + s.value, 0);
   out.forEach((s) => (s.frac = total > 0 ? s.value / total : 0));
   return out;
+}
+
+/** Pie of pies: the slices that move to the second chart, and the main pie with them added together. */
+export function splitOfPie(slices: Slice[], o: NonNullable<NonNullable<Graph['pie']>['ofPie']>): { main: Slice[]; broken: Slice[] } {
+  const keep = new Set(slices.map((s) => s.row));
+  let taken: Slice[];
+  if (o.mode === 'rows') taken = slices.filter((s) => (o.rows ?? []).includes(s.row));
+  else if (o.mode === 'under') taken = slices.filter((s) => s.frac * 100 < o.under);
+  else taken = [...slices].sort((a, b) => a.value - b.value).slice(0, Math.max(0, o.count));
+  const takenRows = new Set(taken.map((s) => s.row));
+  // Breaking out every slice, or fewer than two, would leave nothing to compare.
+  if (takenRows.size < 2 || takenRows.size >= keep.size) return { main: slices, broken: [] };
+  const rest = slices.filter((s) => !takenRows.has(s.row));
+  const broken = slices.filter((s) => takenRows.has(s.row));
+  const sum = broken.reduce((a, x) => a + x.value, 0);
+  const total = slices.reduce((a, x) => a + x.value, 0);
+  const main = [...rest, { row: -1, title: o.label || 'Other', value: sum, frac: total > 0 ? sum / total : 0 }];
+  const bt = sum || 1;
+  return { main, broken: broken.map((x) => ({ ...x, frac: x.value / bt })) };
 }
 
 /** Slice colour for a row: an override from the Format Graph dialog, else the colour scheme. */
@@ -148,14 +172,13 @@ export function PartsGraph({ graph, table, events }: { graph: Graph; table: Data
     plotH = D + 2 * pad + (sets.length > 1 ? 26 : 6) + (below ? 20 : 0);
     const innerC = p.innerBorder ?? p.border;
     const innerW = p.innerBorderWidth ?? p.borderWidth;
-    body = sets.map((s, i) => {
-      const cx = i * (D + 2 * pad + gap) + R + pad;
-      const cy = R + pad;
-      let a0 = (p.start * Math.PI) / 180;
-      const pieces = s.slices.map((sl) => {
+    const renderPie = (slices: Slice[], cx: number, cy: number, R: number, hole: number, keyp: string, expl: boolean, start = p.start) => {
+      let a0 = (start * Math.PI) / 180;
+      const spans: Record<number, [number, number]> = {};
+      const nodes = slices.map((sl) => {
         const a1 = a0 + sl.frac * 2 * Math.PI;
         const mid = (a0 + a1) / 2;
-        const off = (R * (p.explode?.[sl.row] ?? 0)) / 100;
+        const off = (R * (expl ? (p.explode?.[sl.row] ?? 0) : 0)) / 100;
         const ox = off * Math.sin(mid);
         const oy = -off * Math.cos(mid);
         const pt = (a: number, r: number) => [cx + ox + r * Math.sin(a), cy + oy - r * Math.cos(a)];
@@ -184,11 +207,12 @@ export function PartsGraph({ graph, table, events }: { graph: Graph; table: Data
         const txt = label(p.labels, sl);
         const lr = hole ? (R * (1 + hole)) / 2 : R * 0.62;
         const [lx, ly] = pt(mid, lr);
+        spans[sl.row] = [a0, a1];
         a0 = a1;
-        if (p.hidden?.[sl.row]) return <g key={sl.row} />;
+        if (p.hidden?.[sl.row]) return <g key={`${keyp}${sl.row}`} />;
         return (
-          <g key={sl.row}>
-            <path className="parts-slice" d={d} fill={sliceColor(g, sl.row)} stroke={innerC} strokeWidth={innerW} strokeLinejoin="round" fillRule="evenodd" />
+          <g key={`${keyp}${sl.row}`}>
+            <path className="parts-slice" d={d} fill={sl.row < 0 ? OF_PIE_COLOR : sliceColor(g, sl.row)} stroke={innerC} strokeWidth={innerW} strokeLinejoin="round" fillRule="evenodd" />
             {(p.borderWidth !== innerW || p.border !== innerC) && <path d={outer} fill="none" stroke={p.border} strokeWidth={p.borderWidth} />}
             {txt && sl.frac >= 0.06 && (
               <text x={lx} y={ly + 4} textAnchor="middle" fontSize={11} fill="#fff" pointerEvents="none" style={{ paintOrder: 'stroke' }} stroke="rgba(0,0,0,0.35)" strokeWidth={2}>
@@ -198,9 +222,63 @@ export function PartsGraph({ graph, table, events }: { graph: Graph; table: Data
           </g>
         );
       });
+      return { nodes, spans };
+    };
+    const ofPie = { ...OF_PIE_DEFAULTS, ...p.ofPie, on: !!p.ofPie?.on && (g.type === 'pie' || g.type === 'donut') };
+    const split = ofPie.on && sets.length === 1 ? splitOfPie(sets[0].slices, ofPie) : { main: sets[0]?.slices ?? [], broken: [] };
+    const second = split.broken.length > 0;
+    const R2 = R * 0.58;
+    const secW = second ? ofPie.gap + (ofPie.shape === 'bar' ? 46 : 2 * R2) : 0;
+    plotW += secW;
+    body = sets.map((s, i) => {
+      const cx = i * (D + 2 * pad + gap) + R + pad;
+      const cy = R + pad;
+      const main = second ? split.main : s.slices;
+      // Turn the pie so that the combined slice faces the second chart.
+      const startAt = second && !p.start ? 90 - 360 * (1 - (main[main.length - 1]?.frac ?? 0) / 2) : p.start;
+      const { nodes: pieces, spans } = renderPie(main, cx, cy, R, hole, `${s.id}-`, true, startAt);
+      let extra: ReactNode = null;
+      if (second) {
+        const sx = cx + R + pad + ofPie.gap + (ofPie.shape === 'bar' ? 0 : R2);
+        const span = spans[-1] ?? [0, 0];
+        const edge = (a: number) => [cx + R * Math.sin(a), cy - R * Math.cos(a)];
+        const [ex0, ey0] = edge(span[0]);
+        const [ex1, ey1] = edge(span[1]);
+        const top = ofPie.shape === 'bar' ? cy - R2 : cy - R2;
+        const bot = ofPie.shape === 'bar' ? cy + R2 : cy + R2;
+        const lx = ofPie.shape === 'bar' ? sx : sx - R2;
+        let y0 = cy - R2;
+        extra = (
+          <g className="of-pie">
+            <path className="of-pie-link" d={`M${ex0},${ey0}L${lx},${top}L${lx},${bot}L${ex1},${ey1}Z`} fill={OF_PIE_COLOR} fillOpacity={0.18} stroke={OF_PIE_COLOR} strokeWidth={0.8} />
+            {ofPie.shape === 'bar'
+              ? split.broken.map((sl) => {
+                  const h = sl.frac * 2 * R2;
+                  const y = y0;
+                  y0 += h;
+                  const txt = label(p.labels, sl);
+                  return (
+                    <g key={`b${sl.row}`}>
+                      <rect className="parts-slice" x={sx} y={y} width={46} height={h} fill={sliceColor(g, sl.row)} stroke={innerC} strokeWidth={innerW} />
+                      {txt && h > 12 && (
+                        <text x={sx + 23} y={y + h / 2 + 4} textAnchor="middle" fontSize={11} fill="#fff" pointerEvents="none">
+                          {txt}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })
+              : renderPie(split.broken, sx, cy, R2, hole, `${s.id}-b`, false).nodes}
+            <text className="of-pie-title" x={ofPie.shape === 'bar' ? sx + 23 : sx} y={cy + R2 + 16} textAnchor="middle" fontSize={12}>
+              {ofPie.label || 'Other'}
+            </text>
+          </g>
+        );
+      }
       return (
         <g key={s.id} className="parts-set" onClick={clickDs(s.id)} onContextMenu={ctxDs(s.id)} style={ev ? { cursor: 'pointer' } : undefined} opacity={sel && sel !== s.id ? 0.45 : 1}>
           {pieces}
+          {extra}
           {p.showTotal && (
             <text className="parts-total" x={cx} y={hole ? cy + 5 : D + 2 * pad + 16} textAnchor="middle" fontSize={hole ? 14 : 12} fontWeight={hole ? 'bold' : undefined}>
               {totalText(s.slices)}
