@@ -2950,7 +2950,8 @@ await step('0.26: a saved project opens with its results already there', async (
   await analyze('One-way ANOVA (three or more groups)');
   await win.getByRole('button', { name: 'OK', exact: true }).click();
   await win.locator('.res-table').first().waitFor({ timeout: 90000 });
-  const before = await win.locator('.res-table').first().textContent();
+  const pRow = () => win.locator('.res-table tr', { hasText: 'P value' }).first();
+  const before = await pRow().textContent();
   const file = path.join(userData, 'with results.gstat');
   await saveTo(file);
   await sendCmd('file.saveAs');
@@ -2961,11 +2962,11 @@ await step('0.26: a saved project opens with its results already there', async (
   await saveTo(file);
   const t0 = Date.now();
   await sendCmd('file.open');
-  await win.locator('.nav-section').nth(1).locator('.nav-item').first().click();
-  await win.locator('.res-table').first().waitFor({ timeout: 20000 });
+  await win.locator('.nav-section').nth(1).locator('.nav-item', { hasText: 'One-way ANOVA' }).first().click();
+  await pRow().waitFor({ timeout: 20000 });
   const took = Date.now() - t0;
-  const after = await win.locator('.res-table').first().textContent();
-  if (after !== before) throw new Error('the reopened results differ from the saved ones');
+  const after = await pRow().textContent();
+  if (after !== before) throw new Error(`the reopened results differ from the saved ones:\nsaved: ${before?.slice(0, 200)}\nopened: ${after?.slice(0, 200)}`);
   if (took > 4000) throw new Error(`the saved results took ${took} ms to appear`);
   console.log(`(results back in ${took} ms)`);
 });

@@ -1,7 +1,7 @@
 {
   "name": "graph-stat",
   "productName": "Graph stat",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "description": "Graph stat: statistics and scientific graphing",
   "main": "electron/main.js",
   "author": {
