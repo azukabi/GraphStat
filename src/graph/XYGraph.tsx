@@ -7,6 +7,7 @@ import { defaultAxis, formatFor } from './defaults';
 import { symbolPath, type GraphEvents } from './ColumnGraph';
 import { Frame, Grid, RightYAxis, XAxisNumeric, YAxis, dashArray, frameStyle, makeScale, tickFormatter, xLabelBand, yAxisMargin } from './axes';
 import { ErrorBar, GraphTitle, Legend, PageBg, legendHeight, legendWidth, pointFormat, symbolPaint, type LegendItem } from './parts';
+import { loess } from './smooth';
 
 /** A fitted curve for one data set, as points to join. */
 export interface FitCurve {
@@ -278,6 +279,27 @@ export function XYGraph({ graph, table, events, fits = [] }: { graph: Graph; tab
         const t = p.row !== undefined ? table.rowTitles[p.row] : null;
         if (t) labelReqs.push({ x: px(p.x), y: py(p.y), text: String(t), r: f.symbolSize / 2 + 1 });
       });
+    // A smoothed trend line (0.27): local linear regression through this set's points, with a band.
+    if (g.smooth?.on && pts.length >= 4) {
+      const sm = loess(pts.map((p) => p.x), pts.map((p) => p.y), g.smooth.span ?? 0.6, 60, g.smooth.level ?? 0.95).filter((q) => okX(q.x) && okY(q.y));
+      if (sm.length > 1) {
+        if (g.smooth.band !== false) {
+          const inBand = sm.filter((q) => okY(q.lo) && okY(q.hi));
+          if (inBand.length > 1)
+            parts.push(
+              <path
+                key="smooth-band"
+                className="smooth-band"
+                d={`M${inBand.map((q) => `${px(q.x)},${py(q.hi)}`).join('L')}L${[...inBand].reverse().map((q) => `${px(q.x)},${py(q.lo)}`).join('L')}Z`}
+                fill={f.color}
+                fillOpacity={0.18}
+                stroke="none"
+              />,
+            );
+        }
+        parts.push(<path key="smooth-line" className="smooth-line" d={`M${sm.map((q) => `${px(q.x)},${py(q.y)}`).join('L')}`} fill="none" stroke={f.lineColor ?? f.color} strokeWidth={Math.max(2, f.lineWidth)} />);
+      }
+    }
     marks.push(
       <g key={s.id} className="xy-set" onClick={clickDs(s.id)} onContextMenu={ctxDs(s.id)} style={ev ? { cursor: 'pointer' } : undefined} opacity={sel && sel !== s.id ? 0.45 : 1}>
         {parts}

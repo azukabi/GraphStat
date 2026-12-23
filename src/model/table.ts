@@ -467,6 +467,19 @@ export const SAMPLES: { id: string; label: string; description: string; build: (
     },
   },
   {
+    id: 'ddClinics',
+    label: 'Waiting time at twelve clinics, before and after',
+    description: 'Invented waiting times (minutes) at twelve clinics before and after a change to booking. Each row is one clinic. Opens as a dumbbell plot.',
+    build: () => {
+      const t = makeTable('Waiting time', 'raw', [
+        { title: 'Before', values: [[50.1, 43.8, 47.6, 25.2, 44.7, 57.3, 37.2, 26.0, 56.5, 46.3, 29.1, 46.2]] },
+        { title: 'After', values: [[31.2, 38.2, 31.1, 11.3, 38.9, 52.2, 19.0, 18.2, 47.0, 33.1, 19.6, 44.2]] },
+      ]);
+      t.rowTitles = ["Clinic A", "Clinic B", "Clinic C", "Clinic D", "Clinic E", "Clinic F", "Clinic G", "Clinic H", "Clinic I", "Clinic J", "Clinic K", "Clinic L"];
+      return t;
+    },
+  },
+  {
     id: 'skewedCounts',
     label: 'Skewed counts: colonies per plate (Kruskal-Wallis)',
     description: 'Invented colony counts per plate under three conditions, with a few very high plates. Try the Kruskal-Wallis test with Dunn comparisons.',
@@ -884,7 +897,7 @@ export const NESTED_SAMPLES: { id: string; label: string; description: string; b
 ];
 
 /** Samples that open with another graph type than the default one. */
-export const SAMPLE_GRAPH: Record<string, Graph['type']> = { mvSuperplot: 'superplot' };
+export const SAMPLE_GRAPH: Record<string, Graph['type']> = { mvSuperplot: 'superplot', ddClinics: 'dumbbell', mvStages: 'flow' };
 
 export const MULTIVAR_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
   {
@@ -1296,6 +1309,18 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
 
+  {
+    id: 'mvStages',
+    label: 'How ninety people moved between grades',
+    description: 'Invented grades of ninety people at entry, six months and a year. Try the Flow graph to see who moved where.',
+    build: () =>
+      makeMultivarTable('Grades over a year', [
+        { title: "Person", values: ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12", "P13", "P14", "P15", "P16", "P17", "P18", "P19", "P20", "P21", "P22", "P23", "P24", "P25", "P26", "P27", "P28", "P29", "P30", "P31", "P32", "P33", "P34", "P35", "P36", "P37", "P38", "P39", "P40", "P41", "P42", "P43", "P44", "P45", "P46", "P47", "P48", "P49", "P50", "P51", "P52", "P53", "P54", "P55", "P56", "P57", "P58", "P59", "P60", "P61", "P62", "P63", "P64", "P65", "P66", "P67", "P68", "P69", "P70", "P71", "P72", "P73", "P74", "P75", "P76", "P77", "P78", "P79", "P80", "P81", "P82", "P83", "P84", "P85", "P86", "P87", "P88", "P89", "P90"] },
+        { title: "At entry", values: ["Severe", "Severe", "Severe", "Mild", "Mild", "Severe", "Moderate", "Mild", "Severe", "Severe", "Mild", "Severe", "Mild", "Moderate", "Severe", "Moderate", "Moderate", "Mild", "Severe", "Moderate", "Mild", "Severe", "Severe", "Moderate", "Moderate", "Severe", "Mild", "Moderate", "Severe", "Mild", "Mild", "Moderate", "Moderate", "Moderate", "Moderate", "Mild", "Moderate", "Moderate", "Mild", "Severe", "Moderate", "Moderate", "Moderate", "Moderate", "Mild", "Moderate", "Moderate", "Moderate", "Moderate", "Severe", "Severe", "Severe", "Moderate", "Mild", "Moderate", "Moderate", "Mild", "Moderate", "Moderate", "Mild", "Moderate", "Moderate", "Severe", "Mild", "Severe", "Severe", "Moderate", "Mild", "Severe", "Mild", "Moderate", "Moderate", "Moderate", "Moderate", "Moderate", "Mild", "Moderate", "Severe", "Severe", "Mild", "Moderate", "Moderate", "Moderate", "Severe", "Severe", "Moderate", "Moderate", "Severe", "Moderate", "Severe"] },
+        { title: "Six months", values: ["Severe", "Severe", "Severe", "Mild", "Mild", "Moderate", "Moderate", "Mild", "Severe", "Severe", "Mild", "Severe", "Mild", "Mild", "Severe", "Mild", "Moderate", "Moderate", "Severe", "Moderate", "Mild", "Severe", "Severe", "Moderate", "Moderate", "Moderate", "Mild", "Mild", "Severe", "Moderate", "Mild", "Mild", "Moderate", "Mild", "Moderate", "Mild", "Severe", "Mild", "Mild", "Severe", "Mild", "Severe", "Mild", "Moderate", "Mild", "Mild", "Mild", "Moderate", "Severe", "Severe", "Moderate", "Severe", "Mild", "Mild", "Mild", "Mild", "Mild", "Severe", "Moderate", "Mild", "Mild", "Severe", "Moderate", "Mild", "Moderate", "Severe", "Severe", "Mild", "Severe", "Mild", "Moderate", "Mild", "Moderate", "Mild", "Severe", "Moderate", "Moderate", "Moderate", "Moderate", "Mild", "Moderate", "Mild", "Mild", "Severe", "Severe", "Mild", "Moderate", "Severe", "Moderate", "Moderate"] },
+        { title: "One year", values: ["Severe", "Severe", "Moderate", "Mild", "Mild", "Mild", "Mild", "Mild", "Severe", "Severe", "Mild", "Severe", "Mild", "Mild", "Severe", "Mild", "Moderate", "Moderate", "Severe", "Severe", "Mild", "Moderate", "Moderate", "Moderate", "Mild", "Moderate", "Mild", "Moderate", "Moderate", "Moderate", "Mild", "Mild", "Moderate", "Mild", "Mild", "Mild", "Moderate", "Mild", "Mild", "Moderate", "Mild", "Severe", "Mild", "Mild", "Mild", "Mild", "Mild", "Mild", "Moderate", "Severe", "Moderate", "Severe", "Mild", "Mild", "Mild", "Mild", "Mild", "Moderate", "Moderate", "Mild", "Mild", "Moderate", "Moderate", "Mild", "Moderate", "Severe", "Moderate", "Mild", "Moderate", "Mild", "Mild", "Mild", "Moderate", "Mild", "Moderate", "Severe", "Mild", "Mild", "Mild", "Mild", "Moderate", "Moderate", "Mild", "Moderate", "Severe", "Mild", "Moderate", "Severe", "Severe", "Mild"] },
+      ]),
+  },
   {
     id: 'mvPredict',
     label: 'Who improved, and what went with it',

@@ -292,6 +292,8 @@ export const GRAPH_CATALOG: Record<GraphFamily, { label: string; tabs: GraphTab[
           { id: 'aligned', label: 'Aligned dot plot', rawOnly: true },
           { id: 'beforeAfter', label: 'Before-after', rawOnly: true },
           { id: 'slope', label: 'Slope chart (each change coloured up or down, mean in bold)', rawOnly: true },
+          { id: 'dumbbell', label: 'Dumbbell plot (a line from the first column to the last, one row per subject)', rawOnly: true },
+          { id: 'lollipop', label: 'Lollipop chart (a stick to a dot)', rawOnly: false },
           { id: 'stackedDots', label: 'Stacked dot plot', rawOnly: true },
         ],
       },
@@ -461,12 +463,13 @@ export const FOREST_TAB: GraphTab = { id: 'forest', label: 'Forest', plot: 'none
 export const SETS_TAB: GraphTab = { id: 'sets', label: 'Sets', plot: 'none', types: [{ id: 'venn', label: 'Venn diagram (2 or 3 sets)', rawOnly: true }, { id: 'upset', label: 'UpSet plot (any number of sets)', rawOnly: true }] };
 export const RADAR_TAB: GraphTab = { id: 'radar', label: 'Radar', plot: 'none', types: [{ id: 'radar', label: 'Radar chart (each row a shape, each column a spoke)', rawOnly: true }] };
 export const SUPER_TAB: GraphTab = { id: 'superplot', label: 'SuperPlot', plot: 'none', types: [{ id: 'superplot', label: 'SuperPlot (cells coloured by experiment, experiment means on top)', rawOnly: true }] };
+export const FLOW_TAB: GraphTab = { id: 'flow', label: 'Flow', plot: 'none', types: [{ id: 'flow', label: 'Flow between groups (a ribbon for every move from one column to the next)', rawOnly: true }] };
 export const MATRIX_TAB: GraphTab = { id: 'matrix', label: 'Scatterplot matrix', plot: 'none', types: [{ id: 'scatterMatrix', label: 'Scatterplot matrix', rawOnly: true }] };
 
 /** The Change Graph Type tabs for a table. */
 export function catalogFor(table: DataTable): { label: string; tabs: GraphTab[] } {
   const cat = GRAPH_CATALOG[familyOf(table)];
-  return table.kind === 'multivar' ? { label: 'Multiple variables', tabs: [...cat.tabs, BUBBLE_TAB, MATRIX_TAB, PANELS_TAB, HEAT_TAB, FOREST_TAB, SETS_TAB, RADAR_TAB, SUPER_TAB] } : cat;
+  return table.kind === 'multivar' ? { label: 'Multiple variables', tabs: [...cat.tabs, BUBBLE_TAB, MATRIX_TAB, PANELS_TAB, HEAT_TAB, FOREST_TAB, SETS_TAB, RADAR_TAB, SUPER_TAB, FLOW_TAB] } : cat;
 }
 
 export function tabOfType(family: GraphFamily, type: Graph['type']): GraphTab {
@@ -475,6 +478,7 @@ export function tabOfType(family: GraphFamily, type: Graph['type']): GraphTab {
   if (type === 'panels') return PANELS_TAB;
   if (type === 'forest') return FOREST_TAB;
   if (type === 'superplot') return SUPER_TAB;
+  if (type === 'flow') return FLOW_TAB;
   if (type === 'venn' || type === 'upset') return SETS_TAB;
   if (type === 'radar') return family === 'grouped' ? RADAR_GROUPED_TAB : RADAR_TAB;
   if (type === 'heatmap' && family !== 'grouped' && family !== 'contingency') return HEAT_TAB;
@@ -493,6 +497,7 @@ export function typeLabel(type: Graph['type']): string {
   if (type === 'forest') return 'Forest plot';
   if (type === 'venn') return 'Venn diagram';
   if (type === 'upset') return 'UpSet plot';
+  if (type === 'flow') return 'Flow between groups';
   if (type === 'radar') return 'Radar chart';
   for (const f of Object.values(GRAPH_CATALOG)) for (const t of f.tabs) for (const x of t.types) if (x.id === type) return x.label;
   return type;

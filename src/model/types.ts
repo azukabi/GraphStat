@@ -95,6 +95,8 @@ export type ColumnGraphType =
   | 'slope' | 'radar'
   // 0.25
   | 'superplot'
+  // 0.27
+  | 'dumbbell' | 'lollipop' | 'flow'
   // XY family
   | 'xy' | 'xyLine' | 'xyLineOnly' | 'xySpikes' | 'xyArea'
   // survival family
@@ -266,6 +268,10 @@ export interface Graph {
   showLegend?: boolean;
   /** Column graphs (0.26): "n = …" under each group's label. */
   showN?: boolean;
+  /** Dumbbell and lollipop (0.27): the order of the rows. */
+  sortRows?: 'table' | 'value' | 'change';
+  /** XY graphs (0.27): a smoothed trend line through each data set, with a confidence band. */
+  smooth?: { on: boolean; span: number; band: boolean; level: number };
   /** Where the legend goes: at the right of the plot (default) or centred below the graph (0.19). */
   legendPlace?: 'right' | 'bottom';
   heatColors?: string;

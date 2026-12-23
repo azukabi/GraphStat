@@ -5,7 +5,7 @@ import type { DataTable, Graph, Project } from '../model/types';
 import { graphTable } from '../model/table';
 
 /** Graphs with their own kind of axes (or none), left alone. */
-const SPECIAL = new Set<Graph['type']>(['bubble', 'scatterMatrix', 'panels', 'heatmap', 'forest', 'superplot', 'venn', 'upset', 'ridgeline', 'radar', 'pie', 'donut', 'partsBar']);
+const SPECIAL = new Set<Graph['type']>(['bubble', 'scatterMatrix', 'panels', 'heatmap', 'forest', 'superplot', 'venn', 'upset', 'ridgeline', 'radar', 'flow', 'pie', 'donut', 'partsBar']);
 const BAR_TYPES = new Set<Graph['type']>(['bar', 'scatterBar', 'groupedBar', 'stackedBar', 'separatedBar', 'waterfall']);
 
 /** The values a graph shows on its Y axis (and X axis for XY tables), from its table. */

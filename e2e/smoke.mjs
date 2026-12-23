@@ -3002,6 +3002,48 @@ await step('0.27: a decision tree and a random forest', async () => {
   if (!(r2 > 0.5)) throw new Error(`the forest should explain more than half the spread, got: ${r2row}`);
   await shot('426-random-forest');
 });
+await step('0.27: dumbbell, lollipop, flow between groups and a smoothed trend', async () => {
+  const pick = async (tab, label) => {
+    await sendCmd('change.graphType');
+    await win.locator('.cgt-tab', { hasText: tab }).click();
+    await win.locator(`.cgt-icon[aria-label="${label}"]`).first().click();
+    await win.getByRole('button', { name: 'OK', exact: true }).click();
+  };
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="ddClinics"] .gallery-open').click();
+  await win.locator('.grid-wrap').waitFor();
+  await win.locator('.nav-section').nth(2).locator('.nav-item').first().click();
+  await win.locator('.graph-page .dumbbell-graph').waitFor({ timeout: 20000 });
+  const bells = await win.locator('.graph-page .dumbbell-row').count();
+  if (bells !== 12) throw new Error(`expected a line for each of the 12 clinics, got ${bells}`);
+  await shot('427-dumbbell');
+  await pick('Individual values', 'Lollipop chart (a stick to a dot)');
+  await win.locator('.graph-page .lollipop-graph').waitFor();
+  await shot('428-lollipop');
+  // Flow: three columns of grades, ribbons for every move.
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvStages"] .gallery-open').click();
+  await win.locator('.grid-wrap').waitFor();
+  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await win.locator('.graph-page .flow-graph').waitFor({ timeout: 20000 });
+  const ribbons = await win.locator('.graph-page .flow-link').count();
+  if (ribbons < 4) throw new Error(`a flow of three stages should have several ribbons, got ${ribbons}`);
+  await shot('429-flow');
+  // A smoothed trend line with its band, on an XY graph.
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="xyDecay"] .gallery-open').click();
+  await win.locator('.grid-wrap').waitFor();
+  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await win.locator('.graph-page svg').first().waitFor();
+  await sendCmd('change.formatGraph');
+  await win.getByRole('tab', { name: 'Size and layout' }).click();
+  await win.locator('.modal').getByText('Smoothed trend line', { exact: false }).first().click();
+  await win.locator('.modal .smooth-span').selectOption('0.6');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.graph-page .smooth-line').first().waitFor();
+  await win.locator('.graph-page .smooth-band').first().waitFor();
+  await shot('430-smoothed-trend');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

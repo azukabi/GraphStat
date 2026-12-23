@@ -344,6 +344,41 @@ export function GraphTypeIcon({ type }: { type: Graph['type'] }) {
           {[0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => <circle key={`${r}${c}`} cx={13 + c * 9} cy={23 + r * 5} r={1.8} fill={(c + r) % 2 ? '#d5d7de' : '#0057ff'} />))}
         </svg>
       );
+    case 'dumbbell':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          {[8, 16, 24, 32].map((y, i) => (
+            <g key={i}>
+              <line x1={8 + i * 2} x2={34 - i * 3} y1={y} y2={y} stroke="#b7bec6" strokeWidth={2.4} strokeLinecap="round" />
+              <circle cx={8 + i * 2} cy={y} r={3} fill="#0057ff" />
+              <circle cx={34 - i * 3} cy={y} r={3} fill="#ff1e56" />
+            </g>
+          ))}
+        </svg>
+      );
+    case 'lollipop':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          {[[8, 36], [16, 28], [24, 40], [32, 20]].map(([y, x], i) => (
+            <g key={i}>
+              <line x1={8} x2={x} y1={y} y2={y} stroke="#0057ff" strokeWidth={2} strokeOpacity={0.6} />
+              <circle cx={x} cy={y} r={3.4} fill="#0057ff" />
+            </g>
+          ))}
+          <line x1={8} x2={8} y1={2} y2={34} stroke="#1b1b3a" />
+        </svg>
+      );
+    case 'flow':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          <path d="M12,4 C24,4 24,6 36,6 L36,16 C24,16 24,16 12,16 Z" fill="#0057ff" fillOpacity={0.35} />
+          <path d="M12,18 C24,18 24,20 36,20 L36,32 C24,32 24,30 12,30 Z" fill="#ff1e56" fillOpacity={0.35} />
+          <rect x={8} y={4} width={4} height={12} fill="#0057ff" />
+          <rect x={8} y={18} width={4} height={12} fill="#ff1e56" />
+          <rect x={36} y={6} width={4} height={10} fill="#0057ff" />
+          <rect x={36} y={20} width={4} height={12} fill="#ff1e56" />
+        </svg>
+      );
     case 'slope':
       return (
         <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>

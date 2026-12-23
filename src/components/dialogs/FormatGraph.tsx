@@ -475,6 +475,31 @@ function SettingsTab({ draft, setDraft, table }: { draft: Graph; setDraft: (g: G
           </Section>
         </>
       )}
+      {(draft.type === 'dumbbell' || draft.type === 'lollipop') && (
+        <Section title="Order of the rows">
+          <div className="pg">
+            <P label="Sort by:">
+              <Sel
+                className="inp sm sort-rows"
+                value={draft.sortRows ?? 'table'}
+                onChange={(v) => set({ sortRows: v })}
+                options={
+                  draft.type === 'dumbbell'
+                    ? [
+                        { id: 'table' as const, label: 'The order in the table' },
+                        { id: 'value' as const, label: 'The first value, smallest first' },
+                        { id: 'change' as const, label: 'The change, smallest first' },
+                      ]
+                    : [
+                        { id: 'table' as const, label: 'The order in the table' },
+                        { id: 'value' as const, label: 'The value, smallest first' },
+                      ]
+                }
+              />
+            </P>
+          </div>
+        </Section>
+      )}
       {family === 'xy' && (
         <>
           <Section title="For point-to-point connecting lines, at each missing or off-scale Y value:">
@@ -499,6 +524,26 @@ function SettingsTab({ draft, setDraft, table }: { draft: Graph; setDraft: (g: G
                 <PatternSelect value={id.pattern} onChange={(v) => set({ identityLine: { ...id, pattern: v } })} />
               </P>
             </div>
+          </Section>
+          <Section title="Smoothed trend line" checked={!!draft.smooth?.on} onCheck={(v) => set({ smooth: { span: 0.6, band: true, level: 0.95, ...draft.smooth, on: v } })}>
+            <p className="muted">A line that follows the points without assuming any equation (local linear regression). It describes the trend; it does not fit a model, so it has no parameters to report.</p>
+            <div className="pg">
+              <P label="Follows the points:">
+                <Sel
+                  className="inp sm smooth-span"
+                  value={String(draft.smooth?.span ?? 0.6)}
+                  onChange={(v) => set({ smooth: { band: true, level: 0.95, ...draft.smooth, on: true, span: Number(v) } })}
+                  options={[
+                    { id: '0.3', label: 'Closely (wiggly)' },
+                    { id: '0.6', label: 'Moderately' },
+                    { id: '0.9', label: 'Loosely (smooth)' },
+                  ]}
+                />
+              </P>
+            </div>
+            <label className="check-row">
+              <input type="checkbox" className="smooth-band" checked={draft.smooth?.band !== false} onChange={(e) => set({ smooth: { span: 0.6, level: 0.95, ...draft.smooth, on: true, band: e.target.checked } })} /> Shade the 95% confidence band around it
+            </label>
           </Section>
           <Section title="Curves">
             <label className="check-row">
