@@ -546,6 +546,35 @@ function SettingsTab({ draft, setDraft, table }: { draft: Graph; setDraft: (g: G
               <input type="checkbox" className="smooth-band" checked={draft.smooth?.band !== false} onChange={(e) => set({ smooth: { span: 0.6, level: 0.95, ...draft.smooth, on: true, band: e.target.checked } })} /> Shade the 95% confidence band around it
             </label>
           </Section>
+          <Section title="Shade between two data sets">
+            <div className="pg">
+              <P label="From:">
+                <Sel
+                  className="inp sm between-a"
+                  value={draft.fillBetween?.a ?? ''}
+                  onChange={(v) => set({ fillBetween: v ? { b: draft.fillBetween?.b ?? '', ...draft.fillBetween, a: v } : undefined })}
+                  options={[{ id: '', label: 'Off' }, ...draft.dataSetIds.map((id) => ({ id, label: table.dataSets.find((d) => d.id === id)?.title ?? id }))]}
+                />
+              </P>
+              <P label="To:">
+                <Sel
+                  className="inp sm between-b"
+                  value={draft.fillBetween?.b ?? ''}
+                  onChange={(v) => set({ fillBetween: draft.fillBetween?.a ? { ...draft.fillBetween, a: draft.fillBetween.a, b: v } : undefined })}
+                  options={[{ id: '', label: '(pick one)' }, ...draft.dataSetIds.map((id) => ({ id, label: table.dataSets.find((d) => d.id === id)?.title ?? id }))]}
+                />
+              </P>
+              <P label="How solid:">
+                <NumberInput
+                  className="between-opacity"
+                  value={Math.round((draft.fillBetween?.opacity ?? 0.25) * 100)}
+                  min={5}
+                  max={100}
+                  onChange={(v) => v !== null && draft.fillBetween?.a && set({ fillBetween: { ...draft.fillBetween, a: draft.fillBetween.a, b: draft.fillBetween.b, opacity: v / 100 } })}
+                />
+              </P>
+            </div>
+          </Section>
           <Section title="Curves">
             <div className="pg">
               <P label="Bands around a fitted curve:">

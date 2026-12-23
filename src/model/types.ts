@@ -283,6 +283,8 @@ export interface Graph {
   sortRows?: 'table' | 'value' | 'change';
   /** XY graphs (0.27): shade the confidence and prediction bands of fitted curves. */
   fitBands?: 'none' | 'confidence' | 'prediction' | 'both';
+  /** XY graphs (0.29): shade the area between two data sets' lines. */
+  fillBetween?: { a: Id; b: Id; color?: string; opacity?: number };
   /** XY graphs (0.27): a smoothed trend line through each data set, with a confidence band. */
   smooth?: { on: boolean; span: number; band: boolean; level: number };
   /** Where the legend goes: at the right of the plot (default) or centred below the graph (0.19). */
@@ -480,6 +482,10 @@ export interface Layout {
   autoLetters?: boolean;
   /** Resolution used when the page is exported as a picture. */
   dpi?: number;
+  /** One legend for the whole page instead of one in each panel (0.29). */
+  sharedLegend?: boolean;
+  /** Font size of the shared legend. */
+  legendSize?: number;
 }
 
 /** An info sheet: notes and named constants kept with the project (0.13). */

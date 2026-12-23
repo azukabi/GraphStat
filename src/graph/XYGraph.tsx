@@ -367,6 +367,38 @@ export function XYGraph({ graph, table, events, fits = [] }: { graph: Graph; tab
     );
   });
 
+  // The gap between two data sets, shaded (0.29): the two lines meet at the x values they share.
+  let between: ReactNode = null;
+  const fb = g.fillBetween;
+  if (fb && fb.a && fb.b && fb.a !== fb.b) {
+    const sa = sets.find((s) => s.id === fb.a);
+    const sb = sets.find((s) => s.id === fb.b);
+    if (sa && sb) {
+      const pyA = pyOf(sa.id);
+      const pyB = pyOf(sb.id);
+      const okA = okYOf(sa.id);
+      const okB = okYOf(sb.id);
+      const mapB = new Map<number, number>();
+      sb.pts.forEach((p) => Number.isFinite(p.y) && !mapB.has(p.x) && mapB.set(p.x, p.y));
+      const xs: number[] = [];
+      const ya: number[] = [];
+      const yb: number[] = [];
+      sa.pts.forEach((p) => {
+        const other = mapB.get(p.x);
+        if (other === undefined || !okX(p.x) || !okA(p.y) || !okB(other)) return;
+        xs.push(p.x);
+        ya.push(p.y);
+        yb.push(other);
+      });
+      if (xs.length > 1) {
+        const order = xs.map((_x, i) => i).sort((i, j) => xs[i] - xs[j]);
+        const up = order.map((i) => `${px(xs[i]).toFixed(2)},${pyA(ya[i]).toFixed(2)}`);
+        const dn = [...order].reverse().map((i) => `${px(xs[i]).toFixed(2)},${pyB(yb[i]).toFixed(2)}`);
+        between = <path className="fill-between" d={`M${up.join('L')}L${dn.join('L')}Z`} fill={fb.color ?? sa.f.color} fillOpacity={fb.opacity ?? 0.25} stroke="none" />;
+      }
+    }
+  }
+
   const id = g.identityLine;
   let identity: ReactNode = null;
   if (id?.show) {
@@ -391,6 +423,7 @@ export function XYGraph({ graph, table, events, fits = [] }: { graph: Graph; tab
         <YAxis g={g} axis={g.y} H={H} W={W} sc={Y} fmt={fy} ml={ml} onAxis={ev ? () => ev.onAxis?.('y') : undefined} />
         <XAxisNumeric g={g} axis={g.x} H={H} W={W} sc={X} fmt={fx} onAxis={ev ? () => ev.onAxis?.('x') : undefined} />
         <g clipPath={`url(#clip-${g.id})`}>
+          {between}
           {identity}
           {curveMarks}
           {marks}

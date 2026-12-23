@@ -3495,6 +3495,50 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.29: one legend for a page, saved annotations and a shaded gap', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="xyThree"] .gallery-open').click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item').first().click();
+  await win.locator('.graph-wrap svg').first().waitFor();
+  // Shade the gap between two of the curves.
+  await tb('Format graph').click();
+  await win.getByRole('tab', { name: 'Size and layout' }).click();
+  const names = await win.locator('.between-a option').allTextContents();
+  await win.locator('.between-a').selectOption({ label: names[1] });
+  await win.locator('.between-b').selectOption({ label: names[2] });
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.fill-between').waitFor();
+  await shot('484-shade-between');
+  // A note saved and dropped back on.
+  const box = await win.locator('.graph-wrap').boundingBox();
+  await tb('Write text').click();
+  await win.mouse.click(box.x + 110, box.y + 60);
+  await win.locator('.modal textarea').fill('Gap widens here');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.draw-layer text', { hasText: 'Gap widens here' }).waitFor();
+  await sendCmd('graph.annotations');
+  await win.locator('.an-name').fill('Gap note');
+  await win.locator('.an-what').selectOption('all');
+  await win.locator('.an-save').click();
+  await win.locator('.an-row').first().waitFor();
+  const savedName = await win.locator('.an-row').first().locator('.an-rename').inputValue();
+  if (savedName !== 'Gap note') throw new Error(`the annotation kept the wrong name: ${savedName}`);
+  await shot('485-saved-annotations');
+  await win.locator('.an-row').first().locator('.an-place').click();
+  await win.waitForFunction(() => document.querySelectorAll('.draw-layer text').length >= 2, null, { timeout: 8000 });
+  await shot('486-annotation-placed');
+  // One legend for a whole figure page.
+  await sendCmd('insert.layout');
+  await win.locator('.layout-page').waitFor();
+  await win.locator('.layout-paper').selectOption('col2');
+  const addable = await win.locator('.layout-add option').allTextContents();
+  await win.locator('.layout-add').selectOption({ label: addable[1] });
+  if (addable[2]) await win.locator('.layout-add').selectOption({ label: addable[2] });
+  await win.waitForFunction(() => document.querySelectorAll('.layout-item.graph').length >= 1, null, { timeout: 10000 });
+  await win.locator('.layout-shared-legend input').check();
+  await win.locator('.layout-shared .shared-legend').waitFor();
+  await shot('487-one-legend');
+});
 await step('0.29: how a questionnaire behaves', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvSurvey"] .gallery-open').click();

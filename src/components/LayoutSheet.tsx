@@ -7,7 +7,7 @@ import { newId } from '../model/ids';
 import { graphSvg, exportSvg, type ExportFormat } from '../graph/export';
 import { withConstants } from '../graph/liveResults';
 import { matchAxes } from '../graph/matchAxes';
-import { GRID_CHOICES, PAPERS, gridBoxes, isFigure, labelSize, layoutSvg, pageSize, panelLetter } from '../graph/layout';
+import { GRID_CHOICES, PAPERS, gridBoxes, isFigure, labelSize, layoutSvg, pageSize, panelLetter, sharedLegendSvg } from '../graph/layout';
 
 const SNAP = 8;
 const snap = (v: number) => Math.round(v / SNAP) * SNAP;
@@ -52,7 +52,7 @@ function useGraphPictures(layout: Layout) {
         out[it.graphId] = '';
         continue;
       }
-      const { svg, width, height } = graphSvg(g, t);
+      const { svg, width, height } = graphSvg(layout.sharedLegend ? { ...g, showLegend: false } : g, t);
       const sizes = [...svg.matchAll(/font-size="([\d.]+)"/g)].map((m) => Number(m[1])).filter((v) => v > 0);
       FONT_INFO.set(it.graphId, { min: sizes.length ? Math.min(...sizes) : 12, w: width, h: height });
       out[it.graphId] = svg.replace(/width="[\d.]+" height="[\d.]+"( viewBox="[^"]*")?/, `width="100%" height="100%" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet"`);
@@ -60,7 +60,7 @@ function useGraphPictures(layout: Layout) {
     return out;
     // results are read inside graphSvg through the store
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, results, layout.items]);
+  }, [project, results, layout.items, layout.sharedLegend]);
 }
 
 export async function exportLayout(layoutId: Id, format: ExportFormat, dpi = 300) {
@@ -79,6 +79,26 @@ export function printLayout(layoutId: Id) {
   const l = p.layouts?.[layoutId];
   if (!l) return;
   void window.gs.printSvgs({ pages: [{ svg: layoutSvg(p, l).svg, landscape: l.orientation === 'landscape' }] }).then((r) => r !== 'printed' && r !== 'cancelled' && showToast(`Printing failed: ${r}`, 'error'));
+}
+
+/** The page's own legend, drawn over the page in the editor. */
+function SharedLegend({ id }: { id: Id }) {
+  const p = useStore((s) => s.project);
+  const l = p.layouts?.[id];
+  if (!l) return null;
+  const { svg } = sharedLegendSvg(p, l);
+  if (!svg) return null;
+  const { w, h } = pageSize(l);
+  return (
+    <svg
+      className="layout-shared"
+      width={w}
+      height={h}
+      viewBox={`0 0 ${w} ${h}`}
+      style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }}
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
 }
 
 export function LayoutSheet({ id }: { id: Id }) {
@@ -299,6 +319,20 @@ export function LayoutSheet({ id }: { id: Id }) {
           />{' '}
           Panel letters
         </label>
+        <label className="check-row layout-shared-legend" title="Draw one legend for the whole page, at the bottom, instead of a legend in every panel">
+          <input
+            type="checkbox"
+            checked={!!layout.sharedLegend}
+            onChange={(e) => {
+              const on = e.target.checked;
+              changeLayout(id, on ? 'One legend for the page' : 'A legend in each panel', (l) => {
+                l.sharedLegend = on;
+                if (!on) delete l.sharedLegend;
+              });
+            }}
+          />{' '}
+          One legend
+        </label>
         <button className="btn small layout-check" title="Check that every graph on this page uses the same font, text sizes and colours" onClick={() => openDialog({ kind: 'figureCheck', layoutId: id })}>
           Check figure…
         </button>
@@ -443,6 +477,7 @@ export function LayoutSheet({ id }: { id: Id }) {
               }
             }}
           >
+            {layout.sharedLegend && <SharedLegend id={id} />}
             {layout.items.length === 0 && <div className="layout-empty">Drag graphs here from the list on the left, or use Arrange graphs or Add graph above.</div>}
             {layout.items.map((it0) => {
               const it = drag?.id === it0.id ? drag.cur : it0;

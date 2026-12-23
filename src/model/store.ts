@@ -29,6 +29,7 @@ export type Dialog =
   | { kind: 'sheets' }
   | { kind: 'projectCheck' }
   | { kind: 'caption'; sheetId: Id }
+  | { kind: 'annotations'; graphId?: Id }
   | { kind: 'startTemplate' }
   | { kind: 'workflow'; tableId?: Id }
   | { kind: 'analyze'; tableId?: Id; pick?: string }

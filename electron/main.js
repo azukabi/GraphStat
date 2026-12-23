@@ -438,6 +438,7 @@ async function buildMenu() {
         },
         { type: 'separator' },
         item('Figure Caption…', 'graph.caption'),
+        item('Saved Annotations…', 'graph.annotations'),
         item('Match Graphs to This One…', 'change.magic'),
         item('Graph Styles…', 'change.styles'),
         item('Graph Templates…', 'change.templates'),
