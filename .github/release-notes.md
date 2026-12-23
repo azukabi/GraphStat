@@ -1,6 +1,7 @@
-## What's new in 0.26
+## What's new in 0.27
 
-- **One-way ANOVA**, Welch's ANOVA, repeated measures, Kruskal-Wallis and Friedman are now separate entries in Analyze, each with its own example and a help page.
-- **New statistics**: repeated visits with missing readings (MMRM), benchmark and no-effect doses, batch (plate or day) correction, and lab assistants for drug combination synergy, colony formation and wound healing.
-- **Graphs**: letters (a, b, ab) above columns, "n =" under each group, pie of pies, and titles typed over in place with no box.
-- **Reports and files**: export the report as a Word document, a warning when the same data is imported twice, and saved projects open with their results already there.
+- **Dates and times**: date columns in the grid, a date X axis with sensible ticks, dates recognised when you paste or import, and a column of days (or hours) between two dates.
+- **Prediction**: a decision tree you can read as rules, and a random forest with out-of-bag accuracy and variable importance. Both fill in rows whose outcome is blank.
+- **Graphs**: dumbbell and lollipop charts, a flow diagram of how rows move between groups, and a smoothed trend line with a confidence band.
+- **Curve fitting**: confidence and prediction bands around fitted curves, and comparisons pair by pair between data sets with Holm-adjusted P values.
+- **Workflow**: Manage Sheets (rename, duplicate, delete, colour tags, repeat an analysis on other tables) and a Project check page before the work goes out.

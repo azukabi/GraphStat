@@ -3012,7 +3012,7 @@ await step('0.27: dumbbell, lollipop, flow between groups and a smoothed trend',
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="ddClinics"] .gallery-open').click();
   await win.locator('.grid-wrap').waitFor();
-  await win.locator('.nav-section').nth(2).locator('.nav-item').first().click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Waiting time' }).first().click();
   await win.locator('.graph-page .dumbbell-graph').waitFor({ timeout: 20000 });
   const bells = await win.locator('.graph-page .dumbbell-row').count();
   if (bells !== 12) throw new Error(`expected a line for each of the 12 clinics, got ${bells}`);
@@ -3024,7 +3024,7 @@ await step('0.27: dumbbell, lollipop, flow between groups and a smoothed trend',
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvStages"] .gallery-open').click();
   await win.locator('.grid-wrap').waitFor();
-  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Grades over a year' }).first().click();
   await win.locator('.graph-page .flow-graph').waitFor({ timeout: 20000 });
   const ribbons = await win.locator('.graph-page .flow-link').count();
   if (ribbons < 4) throw new Error(`a flow of three stages should have several ribbons, got ${ribbons}`);
@@ -3033,7 +3033,7 @@ await step('0.27: dumbbell, lollipop, flow between groups and a smoothed trend',
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="xyDecay"] .gallery-open').click();
   await win.locator('.grid-wrap').waitFor();
-  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Plasma concentration' }).first().click();
   await win.locator('.graph-page svg').first().waitFor();
   await sendCmd('change.formatGraph');
   await win.getByRole('tab', { name: 'Size and layout' }).click();
@@ -3079,27 +3079,28 @@ await step('0.27: many sheets at once', async () => {
   await analyze('One-way ANOVA (three or more groups)');
   await win.getByRole('button', { name: 'OK', exact: true }).click();
   await win.locator('.res-table').first().waitFor({ timeout: 90000 });
+  const resultsBefore = await win.locator('.nav-section').nth(1).locator('.nav-item').count();
   await sendCmd('sheet.manage');
   await win.locator('.modal .sheets-manage').waitFor();
   await shot('433-manage-sheets');
   // Tick the two data tables, rename them and tag them.
   const rows = win.locator('.modal .sheet-row');
-  const n = await rows.count();
-  for (let i = 0; i < n; i++) {
-    const label = (await rows.nth(i).textContent()) ?? '';
-    if (label.includes('Data table')) await rows.nth(i).locator('input[type=checkbox]').check();
+  for (const name of ['Seedling height', 'Wound closure']) {
+    const row = rows.filter({ hasText: name }).first();
+    await row.locator('input[type=checkbox]').check();
   }
   await win.locator('.modal .sheets-prefix').fill('Study 1 — ');
   await win.locator('.modal .sheets-rename-go').click();
   await win.locator('.modal .tag-btn.tag-blue').click();
-  await win.locator('.modal .sheet-name', { hasText: 'Study 1 —' }).first().waitFor();
+  await win.locator('.modal .sheet-name', { hasText: 'Study 1 — Wound closure' }).first().waitFor();
   await shot('434-sheets-renamed-and-tagged');
   // Repeat the ANOVA on the other table.
-  await win.locator('.modal .sheets-analysis').selectOption({ index: 1 });
+  const anova = win.locator('.modal .sheets-analysis option', { hasText: 'One-way ANOVA of Wound closure' }).first();
+  await win.locator('.modal .sheets-analysis').selectOption(await anova.getAttribute('value'));
   await win.locator('.modal .sheets-repeat-go').click();
   await win.locator('.toast', { hasText: 'run on 1 table' }).waitFor();
   const results = await win.locator('.nav-section').nth(1).locator('.nav-item').count();
-  if (results !== 2) throw new Error(`the analysis should have been repeated, leaving 2 results sheets, not ${results}`);
+  if (results !== resultsBefore + 1) throw new Error(`the analysis should have been repeated once, taking the results from ${resultsBefore} to ${resultsBefore + 1}, not ${results}`);
   await win.locator('.nav-item .nav-tag').first().waitFor();
   await shot('435-repeated-analysis');
 });
