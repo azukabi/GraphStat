@@ -10,7 +10,7 @@ import { analysisDef } from '../../model/analyses';
 import { findSample } from '../../model/gallery';
 import { makeMultivarTable } from '../../model/table';
 import type { AnalysisType, DataTable } from '../../model/types';
-import { ASSAY_ROLES, BlotSettings, KineticsSettings, ProteinSettings, ViabilitySettings, roleColumn, type Role } from './Stage25Forms';
+import { ASSAY_ROLES, BlotSettings, KineticsSettings, ParticleSettings, ProteinSettings, TimecourseSettings, ViabilitySettings, roleColumn, type Role } from './Stage25Forms';
 import { Select } from './Stage24Forms';
 
 interface AssaySpec {
@@ -59,6 +59,22 @@ export const ASSAYS: Partial<Record<AnalysisType, AssaySpec>> = {
     graphName: '',
     defaults: { substrateUnits: 'mM', rateUnits: 'µmol/min', inhibitorUnits: 'µM' },
     textRoles: [],
+  },
+  timecourse: {
+    title: 'Time Course Assistant',
+    intro: 'Paste one row per reading: the subject, its group, the time and the reading. The first reading of each subject is its baseline unless you choose otherwise.',
+    sample: 'mvTimecourse',
+    graphName: 'Area under the curve by group',
+    defaults: { change: 'absolute', baseline: 'first', peak: 'max', compare: 'auto', control: '', timeUnits: 'min', valueUnits: '' },
+    textRoles: ['subject', 'group'],
+  },
+  particles: {
+    title: 'Particle Count Assistant (ImageJ)',
+    intro: 'Paste the Results of Analyze Particles (one row per particle, with Label and Area) or the Summary (one row per image, with Count), and add a Group column.',
+    sample: 'mvParticles',
+    graphName: 'Particles by group',
+    defaults: { compare: 'auto', control: '', minArea: null, maxArea: null, fieldArea: null, areaUnits: '' },
+    textRoles: ['image', 'group'],
   },
 };
 
@@ -317,6 +333,8 @@ export function AssayDialog({ type }: { type: AnalysisType }) {
             {type === 'protein' && <ProteinSettings params={params} set={set} />}
             {type === 'viability' && <ViabilitySettings params={params} set={set} />}
             {type === 'kinetics' && <KineticsSettings params={params} set={set} />}
+            {type === 'timecourse' && <TimecourseSettings params={params} set={set} groups={groups} />}
+            {type === 'particles' && <ParticleSettings params={params} set={set} groups={groups} />}
             <Field label="Table name">
               <input className="inp assay-name" value={name} onChange={(e) => setName(e.target.value)} />
             </Field>

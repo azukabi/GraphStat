@@ -320,6 +320,19 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('The double-reciprocal plot is only for looking at the pattern; the values come from fitting the rates directly.');
       break;
     }
+    case 'timecourse': {
+      const t = values.test as { p: number | null } | null | undefined;
+      out.push(`Each subject's readings were turned into ${values.mode === 'percent' ? 'percent change' : values.mode === 'none' ? 'plain readings' : 'change'} from its own baseline; the area under that curve sums the whole response, the peak gives its size and the time of the peak its speed.`);
+      if (t && typeof t.p === 'number') out.push(t.p < 0.05 ? `The groups differ in area under the curve (P ${t.p < 0.0001 ? '< 0.0001' : `= ${t.p.toPrecision(2)}`}).` : `The groups don't differ clearly in area under the curve (P = ${t.p.toPrecision(2)}).`);
+      break;
+    }
+    case 'particles': {
+      const t = values.test as { p: number | null } | null | undefined;
+      out.push(values.mode === 'summary' ? 'Each row was read as one image with its particle count.' : 'Each row was read as one particle and counted per image (the part of Label before ":" names the image).');
+      if (t && typeof t.p === 'number') out.push(t.p < 0.05 ? `The groups differ in particles per image (P ${t.p < 0.0001 ? '< 0.0001' : `= ${t.p.toPrecision(2)}`}).` : `The groups don't differ clearly in particles per image (P = ${t.p.toPrecision(2)}).`);
+      out.push('Images, not particles, are the repeats here, so N is the number of images.');
+      break;
+    }
     case 'protein': {
       const samples = (values.samples as { volume: number | null; note: string }[] | undefined) ?? [];
       const bad = samples.filter((x) => x.note).length;

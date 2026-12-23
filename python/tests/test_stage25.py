@@ -114,3 +114,35 @@ def test_kinetics_plain_mm():
     V = [100 * s / (2 + s) for s in S]
     r = run("kinetics", mv({"Substrate": S, "Rate": V}), {})
     assert r["values"]["params"]["Km"] == pytest.approx(2, rel=1e-4)
+
+
+def test_timecourse_auc_and_peak():
+    rows = {"Subject": [], "Group": [], "Time": [], "Value": []}
+    for s, g, k in (("m1", "Saline", 0), ("m2", "Saline", 0), ("m3", "Drug", 2), ("m4", "Drug", 3)):
+        for t, rise in ((0, 0), (10, 1), (20, 2), (30, 1)):
+            rows["Subject"].append(s); rows["Group"].append(g); rows["Time"].append(t); rows["Value"].append(50 + rise * k)
+    r = run("timecourse", mv(rows), {})
+    subj = {p["subject"]: p for p in r["values"]["subjects"]}
+    # change for m3: 0, 2, 4, 2 -> trapezoid AUC = 10*(1 + 3 + 3) = 70; peak 4 at 20.
+    assert subj["m3"]["auc"] == pytest.approx(70)
+    assert subj["m3"]["peak"] == pytest.approx(4)
+    assert subj["m3"]["tpeak"] == pytest.approx(20)
+    assert subj["m1"]["auc"] == pytest.approx(0)
+
+
+def test_particles_per_particle_rows_and_size_filter():
+    rows = {"Label": [], "Group": [], "Area": []}
+    for img, g, areas in (("a1.tif:1", "WT", [5, 6, 7, 0.5]), ("a2.tif:1", "WT", [6, 6]), ("b1.tif:1", "KO", [9, 9, 9, 9, 9]), ("b2.tif:1", "KO", [8, 8, 8, 8])):
+        for a in areas:
+            rows["Label"].append(img); rows["Group"].append(g); rows["Area"].append(a)
+    r = run("particles", mv(rows), {"minArea": 1})
+    im = r["values"]["images"]
+    assert im["a1.tif"]["count"] == 3
+    assert im["b1.tif"]["count"] == 5
+    assert r["values"]["mode"] == "particles"
+
+
+def test_particles_summary_rows():
+    r = run("particles", mv({"Slice": ["x1", "x2", "y1", "y2"], "Group": ["A", "A", "B", "B"], "Count": [10, 12, 20, 22], "Total Area": [1, 1, 1, 1]}), {})
+    assert r["values"]["mode"] == "summary"
+    assert r["values"]["images"]["y2"]["count"] == 22

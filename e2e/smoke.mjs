@@ -2657,6 +2657,27 @@ await step('0.25: cell viability (IC50) and enzyme kinetics assistants', async (
   await win.locator('.curves-chart .curves-fit').first().waitFor();
   await shot('388-kinetics');
 });
+await step('0.25: time course and ImageJ particle count assistants', async () => {
+  await sendCmd('analyze.assay:timecourse');
+  await win.locator('.assay-example').click();
+  await win.locator('.assay-preview .muted', { hasText: '120 rows' }).waitFor();
+  await win.locator('.assay-control').selectOption('Air');
+  await win.getByRole('button', { name: 'Create', exact: true }).click();
+  await win.locator('.nav-item', { hasText: 'Area under the curve by group: Time course' }).first().waitFor({ timeout: 60000 });
+  await shot('389-timecourse-auc-graph');
+  await win.locator('.nav-item', { hasText: /^Time course of Time course/ }).first().click();
+  await win.locator('.curves-chart .curves-fit').first().waitFor({ timeout: 60000 });
+  await shot('390-timecourse-results');
+  await sendCmd('analyze.assay:particles');
+  await win.locator('.assay-example').click();
+  await win.locator('.assay-preview .muted', { hasText: 'rows' }).waitFor();
+  await win.getByRole('button', { name: 'Create', exact: true }).click();
+  await win.locator('.nav-item', { hasText: 'Particles by group: Particle counts' }).first().waitFor({ timeout: 60000 });
+  await win.locator('.nav-item', { hasText: /^Particle counts of Particle counts/ }).first().click();
+  await win.locator('.res-tabs .tab', { hasText: 'Each image' }).click();
+  await win.getByText('ctrl_01.tif').first().waitFor({ timeout: 60000 });
+  await shot('391-particles-per-image');
+});
 if (process.env.GS_SAS_FILE) await step('0.24: SAS .sas7bdat import inside the app (GS_SAS_FILE)', async () => {
   const file = path.join(userData, 'sas-check.sas7bdat');
   fs.copyFileSync(process.env.GS_SAS_FILE, file);

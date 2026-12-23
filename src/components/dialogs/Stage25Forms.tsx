@@ -43,6 +43,18 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'rate', label: 'Rate', def: 'Rate' },
     { key: 'inhibitor', label: 'Inhibitor concentration', def: 'Inhibitor', optional: true },
   ],
+  timecourse: [
+    { key: 'subject', label: 'Subject (animal, patient, well)', def: 'Subject' },
+    { key: 'group', label: 'Group', def: 'Group', optional: true },
+    { key: 'time', label: 'Time', def: 'Time' },
+    { key: 'value', label: 'Reading', def: 'Value' },
+  ],
+  particles: [
+    { key: 'image', label: 'Image (Label, Slice or file name)', def: 'Label' },
+    { key: 'group', label: 'Group', def: 'Group', optional: true },
+    { key: 'area', label: 'Area', def: 'Area', optional: true },
+    { key: 'count', label: 'Count (one row per image)', def: 'Count', optional: true },
+  ],
 };
 
 /** The column picked for a role: the saved choice, else a column with the role's usual title. */
@@ -185,6 +197,83 @@ export function KineticsSettings({ params, set }: Pick<Stage11Props, 'params' | 
   );
 }
 
+export function TimecourseSettings({ params, set, groups }: Pick<Stage11Props, 'params' | 'set'> & { groups: string[] }) {
+  return (
+    <>
+      <Field label="Show">
+        <Select
+          className="tc-change"
+          value={str(params.change, 'absolute')}
+          onChange={(v) => set({ change: v })}
+          options={[
+            ['absolute', 'Change from baseline'],
+            ['percent', 'Percent change from baseline'],
+            ['none', 'The readings as they are'],
+          ]}
+        />
+      </Field>
+      <Field label="Baseline">
+        <Select
+          className="tc-baseline"
+          value={str(params.baseline, 'first')}
+          onChange={(v) => set({ baseline: v })}
+          options={[
+            ['first', "Each subject's first reading"],
+            ['until', 'Mean of the readings up to a time'],
+          ]}
+        />
+      </Field>
+      {params.baseline === 'until' && (
+        <Field label="Baseline readings up to time">
+          <NumberInput value={num(params.baselineUntil, 0)} onChange={(v) => set({ baselineUntil: v ?? 0 })} />
+        </Field>
+      )}
+      <Field label="Peak">
+        <Select
+          className="tc-peak"
+          value={str(params.peak, 'max')}
+          onChange={(v) => set({ peak: v })}
+          options={[
+            ['max', 'Highest point (a rise)'],
+            ['min', 'Lowest point (a fall)'],
+          ]}
+        />
+      </Field>
+      <Field label="Time units">
+        <input className="inp tc-tu" value={str(params.timeUnits, 'min')} onChange={(e) => set({ timeUnits: e.target.value })} />
+      </Field>
+      <GroupPick label="Control group" value={str(params.control, '')} groups={groups} onChange={(v) => set({ control: v })} />
+      <Field label="Compare the groups">
+        <Select className="assay-compare" value={str(params.compare, 'auto')} onChange={(v) => set({ compare: v })} options={COMPARE} />
+      </Field>
+    </>
+  );
+}
+
+export function ParticleSettings({ params, set, groups }: Pick<Stage11Props, 'params' | 'set'> & { groups: string[] }) {
+  const opt = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  return (
+    <>
+      <Field label="Smallest particle to count (area)">
+        <NumberInput value={opt(params.minArea)} onChange={(v) => set({ minArea: v })} />
+      </Field>
+      <Field label="Largest particle to count (area)">
+        <NumberInput value={opt(params.maxArea)} onChange={(v) => set({ maxArea: v })} />
+      </Field>
+      <Field label="Area of one image (for particles per unit area)">
+        <NumberInput value={opt(params.fieldArea)} onChange={(v) => set({ fieldArea: v })} />
+      </Field>
+      <Field label="Area units">
+        <input className="inp pa-au" value={str(params.areaUnits, '')} placeholder="for example µm²" onChange={(e) => set({ areaUnits: e.target.value })} />
+      </Field>
+      <GroupPick label="Control group" value={str(params.control, '')} groups={groups} onChange={(v) => set({ control: v })} />
+      <Field label="Compare the groups">
+        <Select className="assay-compare" value={str(params.compare, 'auto')} onChange={(v) => set({ compare: v })} options={COMPARE} />
+      </Field>
+    </>
+  );
+}
+
 function groupsOf(p: Stage11Props, type: AnalysisType, key: string): string[] {
   const role = ASSAY_ROLES[type]?.find((r) => r.key === key);
   const col = role ? roleColumn(role, p.params, p.names) : '';
@@ -234,9 +323,31 @@ function KineticsForm(p: Stage11Props) {
   );
 }
 
+function TimecourseForm(p: Stage11Props) {
+  return (
+    <>
+      <RoleColumns type="timecourse" {...p} />
+      <div className="side-head">Settings</div>
+      <TimecourseSettings params={p.params} set={p.set} groups={groupsOf(p, 'timecourse', 'group')} />
+    </>
+  );
+}
+
+function ParticleForm(p: Stage11Props) {
+  return (
+    <>
+      <RoleColumns type="particles" {...p} />
+      <div className="side-head">Settings</div>
+      <ParticleSettings params={p.params} set={p.set} groups={groupsOf(p, 'particles', 'group')} />
+    </>
+  );
+}
+
 export const STAGE25_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   blot: BlotForm,
   protein: ProteinForm,
   viability: ViabilityForm,
   kinetics: KineticsForm,
+  timecourse: TimecourseForm,
+  particles: ParticleForm,
 };

@@ -346,6 +346,8 @@ async function buildMenu() {
             item('Protein Assay (Bradford or BCA)…', 'analyze.assay:protein'),
             item('Cell Viability (IC50)…', 'analyze.assay:viability'),
             item('Enzyme Kinetics…', 'analyze.assay:kinetics'),
+            item('Time Course…', 'analyze.assay:timecourse'),
+            item('Particle Counts (ImageJ)…', 'analyze.assay:particles'),
           ],
         },
         {

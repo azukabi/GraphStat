@@ -541,6 +541,18 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { substrateUnits: 'mM', rateUnits: 'µmol/min', inhibitorUnits: 'µM' },
   },
   {
+    type: 'timecourse', label: 'Time course (change from baseline, AUC, peak)', group: 'Many variables',
+    description: "Readings of each subject over time: change from the subject's own baseline, the area under it, the peak and the time of the peak, with the groups compared.",
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { change: 'absolute', baseline: 'first', peak: 'max', compare: 'auto', control: '', timeUnits: 'min', valueUnits: '' },
+  },
+  {
+    type: 'particles', label: 'Particle counts per image (ImageJ)', group: 'Many variables',
+    description: 'Results of ImageJ Analyze Particles, one row per particle or one row per image: counts, mean size and covered area per image, then per group.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { compare: 'auto', control: '', minArea: null, maxArea: null, fieldArea: null, areaUnits: '' },
+  },
+  {
     type: 'cochranq', label: "Cochran's Q (several yes/no answers)", group: 'Many variables',
     description: 'Three or more yes/no answers from the same subjects: is the proportion of yes the same in each? With pairwise McNemar tests.',
     minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -845,6 +857,10 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `IC50 of ${table.name}`;
     case 'kinetics':
       return `Kinetics of ${table.name}`;
+    case 'timecourse':
+      return `Time course of ${table.name}`;
+    case 'particles':
+      return `Particle counts of ${table.name}`;
     case 'cochranq':
       return `Cochran's Q of ${table.name}`;
     case 'mh':
@@ -1151,6 +1167,8 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Protein assay (Bradford or BCA)', type: 'protein' },
       { label: 'Cell viability and IC50', type: 'viability' },
       { label: 'Enzyme kinetics (Michaelis-Menten, inhibition)', type: 'kinetics' },
+      { label: 'Time course (change from baseline, AUC, peak)', type: 'timecourse' },
+      { label: 'Particle counts per image (ImageJ)', type: 'particles' },
       { label: 'qPCR relative expression (ΔΔCt)', type: 'qpcr' },
     ],
   },

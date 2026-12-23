@@ -655,3 +655,176 @@ def run_kinetics(data, params):
                  "chart": {"kind": "fitCurves", "logX": False, "xLabel": "1 / substrate", "yLabel": "1 / rate", "series": lb}})
     values = {"params": params_out, "best": best["key"] if best else "mm", "levels": levels}
     return {"tabs": tabs, "values": values}
+
+
+# ---------- time course ----------
+
+TIMECOURSE_COLUMNS = {"subject": "Subject", "group": "Group", "time": "Time", "value": "Value"}
+
+
+def run_timecourse(data, params):
+    """Repeated readings over time (breathing, blood pressure, glucose…): each subject's change
+    from its own baseline, the area under that change, its peak and the time of the peak, then
+    the groups compared on the area and the peak."""
+    found, n, cols = read_columns(data, params, TIMECOURSE_COLUMNS, ["subject", "time", "value"])
+    recs = []
+    for i in range(n):
+        s, t, v = text_at(found, "subject", i), num_at(found, "time", i), num_at(found, "value", i)
+        if not s or t is None or v is None:
+            continue
+        recs.append((s, text_at(found, "group", i) or "All", t, v))
+    if not recs:
+        raise ValueError("No rows with a subject, a time and a value.")
+    mode = params.get("change", "absolute")
+    base_mode = params.get("baseline", "first")
+    base_until = params.get("baselineUntil")
+    peak_dir = params.get("peak", "max")
+    tu = (params.get("timeUnits") or "").strip()
+    vu = (params.get("valueUnits") or "").strip()
+    subjects = ordered(r[0] for r in recs)
+    groups = ordered(r[1] for r in recs)
+    per = []
+    for s in subjects:
+        rs = sorted([r for r in recs if r[0] == s], key=lambda r: r[2])
+        g = rs[0][1]
+        t = np.array([r[2] for r in rs])
+        v = np.array([r[3] for r in rs])
+        if base_mode == "until" and base_until is not None and np.any(t <= float(base_until)):
+            base = float(np.mean(v[t <= float(base_until)]))
+        else:
+            base = float(v[0])
+        if mode == "percent":
+            ch = (v - base) / base * 100.0 if base != 0 else np.full_like(v, np.nan)
+        elif mode == "none":
+            ch = v.copy()
+        else:
+            ch = v - base
+        after = t >= (float(base_until) if base_mode == "until" and base_until is not None else t[0])
+        tt, cc = t[after], ch[after]
+        auc = float(np.trapezoid(cc, tt)) if len(tt) > 1 else None
+        k = int(np.nanargmin(cc) if peak_dir == "min" else np.nanargmax(cc)) if len(cc) else 0
+        per.append({"subject": s, "group": g, "baseline": base, "auc": auc, "peak": float(cc[k]) if len(cc) else None, "tpeak": float(tt[k]) if len(tt) else None,
+                    "t": t.tolist(), "change": ch.tolist(), "n": len(t)})
+    what = {"absolute": "Change from baseline", "percent": "Change from baseline (%)", "none": "Value"}[mode if mode in ("absolute", "percent", "none") else "absolute"]
+    unit_v = f" ({vu})" if vu and mode != "percent" else ""
+    unit_t = f" ({tu})" if tu else ""
+    srows = [row_cells(p["subject"], [p["group"], num(p["baseline"]), num(p["auc"]), num(p["peak"]), num(p["tpeak"]), p["n"]], ["text", "sig4", "sig4", "sig4", "sig4", "int"]) for p in per]
+    tabs = []
+    # Mean course of each group, at the times the subjects share.
+    series = []
+    for g in groups:
+        ps = [p for p in per if p["group"] == g]
+        times = sorted(set(x for p in ps for x in p["t"]))
+        pts = []
+        for x in times:
+            vals = [c for p in ps for tt_, c in zip(p["t"], p["change"]) if tt_ == x and np.isfinite(c)]
+            if vals:
+                sem = float(np.std(vals, ddof=1) / math.sqrt(len(vals))) if len(vals) > 1 else None
+                pts.append({"x": num(x), "y": num(np.mean(vals)), "err": num(sem)})
+        series.append({"name": g, "points": pts, "curve": {"x": [p["x"] for p in pts], "y": [p["y"] for p in pts]}})
+    gauc = {g: [p["auc"] for p in per if p["group"] == g and p["auc"] is not None] for g in groups}
+    gpk = {g: [p["peak"] for p in per if p["group"] == g and p["peak"] is not None] for g in groups}
+    gtp = {g: [p["tpeak"] for p in per if p["group"] == g and p["tpeak"] is not None] for g in groups}
+    compare = params.get("compare", "auto")
+    control = params.get("control") or groups[0]
+    grows = [row("Area under the curve" + (f" ({what.lower()} × time)"), section=True)]
+    grows += summary_rows(groups, gauc)
+    c1, test = compare_groups(groups, gauc, control=control, compare=compare)
+    grows += c1
+    grows.append(row("Peak", section=True))
+    grows += summary_rows(groups, gpk)
+    c2, test_pk = compare_groups(groups, gpk, control=control, compare=compare)
+    grows += c2
+    grows.append(row("Time of the peak", section=True))
+    grows += summary_rows(groups, gtp)
+    tabs.append({"title": "Groups", "columns": ["", "N", "Mean", "SD", "SEM"], "rows": grows,
+                 "chart": {"kind": "fitCurves", "logX": False, "xLabel": f"Time{unit_t}", "yLabel": f"{what}{unit_v} (mean ± SEM)", "refY": 0 if mode != "none" else None, "series": series}})
+    tabs.append({"title": "Each subject", "columns": ["Subject", "Group", "Baseline", "Area under the curve", "Peak", f"Time of the peak{unit_t}", "Readings"], "rows": srows})
+    values = {"subjects": per, "groups": groups, "test": test, "testPeak": test_pk, "table": group_table(groups, gauc), "yTitle": f"Area under the curve",
+              "mode": mode}
+    return {"tabs": tabs, "values": values}
+
+
+# ---------- ImageJ particle counts ----------
+
+PARTICLE_COLUMNS = {"image": "Image", "group": "Group", "area": "Area", "count": "Count"}
+
+
+def run_particles(data, params):
+    """Particles from ImageJ's Analyze Particles: either one row per particle (counted per image)
+    or one row per image with a Count column (the Summary window). Counts, sizes and covered area
+    per image, then per group, with the groups compared on the counts."""
+    vars_, n = variables(data)
+    cols = {**PARTICLE_COLUMNS, **(params.get("columns") or {})}
+    found = {k: _find(vars_, name) for k, name in cols.items()}
+    if found["image"] is None:
+        for alt in ("Label", "Slice", "File", "Field"):
+            found["image"] = _find(vars_, alt)
+            if found["image"] is not None:
+                break
+    if found["image"] is None:
+        raise ValueError('The table needs a column that names the image (Image, Label or Slice).')
+    min_area = params.get("minArea")
+    max_area = params.get("maxArea")
+    field = params.get("fieldArea")
+    au = (params.get("areaUnits") or "").strip()
+    summary_mode = found["count"] is not None and params.get("mode", "auto") != "particles"
+    imgs = {}
+    dropped = 0
+    for i in range(n):
+        name = text_at(found, "image", i)
+        if not name:
+            continue
+        name = name.split(":")[0].strip() if params.get("splitLabel", True) else name
+        g = text_at(found, "group", i) or "All"
+        rec = imgs.setdefault(name, {"group": g, "areas": [], "count": 0, "total": None, "mean": None})
+        if summary_mode:
+            c = num_at(found, "count", i)
+            if c is not None:
+                rec["count"] += c
+            a = num_at(found, "area", i)
+            if a is not None:
+                rec["total"] = (rec["total"] or 0.0) + a
+        else:
+            a = num_at(found, "area", i)
+            if a is not None and ((min_area is not None and a < float(min_area)) or (max_area is not None and a > float(max_area))):
+                dropped += 1
+                continue
+            rec["count"] += 1
+            if a is not None:
+                rec["areas"].append(a)
+    if not imgs:
+        raise ValueError("No images found.")
+    for r in imgs.values():
+        if r["areas"]:
+            r["total"] = float(np.sum(r["areas"]))
+            r["mean"] = float(np.mean(r["areas"]))
+        elif r["total"] is not None and r["count"]:
+            r["mean"] = r["total"] / r["count"]
+        r["density"] = r["count"] / float(field) if field else None
+    groups = ordered(r["group"] for r in imgs.values())
+    u = f" ({au})" if au else ""
+    irows = [row_cells(k, [r["group"], int(r["count"]), num(r["mean"]), num(r["total"])] + ([num(r["density"])] if field else []),
+                       ["text", "int", "sig4", "sig4"] + (["sig4"] if field else [])) for k, r in imgs.items()]
+    metric = "density" if field else "count"
+    gv = {g: [r[metric] for r in imgs.values() if r["group"] == g] for g in groups}
+    gsize = {g: [r["mean"] for r in imgs.values() if r["group"] == g and r["mean"] is not None] for g in groups}
+    compare = params.get("compare", "auto")
+    control = params.get("control") or groups[0]
+    title = f"Particles per {'unit area' if field else 'image'}"
+    grows = [row(title, section=True)] + summary_rows(groups, gv)
+    c1, test = compare_groups(groups, gv, control=control, compare=compare)
+    grows += c1
+    if any(gsize.values()):
+        grows.append(row(f"Mean particle size{u}", section=True))
+        grows += summary_rows(groups, gsize)
+        c2, _ = compare_groups(groups, gsize, control=control, compare=compare)
+        grows += c2
+    notes = []
+    if dropped:
+        notes.append(f"{dropped} particle{'s' if dropped != 1 else ''} outside the size limits {'were' if dropped != 1 else 'was'} left out.")
+    tabs = [{"title": "Groups", "columns": ["", "N images", "Mean", "SD", "SEM"], "rows": grows + [row("Note", nt) for nt in notes]},
+            {"title": "Each image", "columns": ["Image", "Group", "Particles", f"Mean size{u}", f"Total area{u}"] + (["Per unit area"] if field else []), "rows": irows}]
+    values = {"images": {k: {kk: (num(vv) if isinstance(vv, float) else vv) for kk, vv in r.items() if kk != "areas"} for k, r in imgs.items()},
+              "groups": groups, "test": test, "table": group_table(groups, gv), "yTitle": "Particles per unit area" if field else "Particles per image", "mode": "summary" if summary_mode else "particles"}
+    return {"tabs": tabs, "values": values}

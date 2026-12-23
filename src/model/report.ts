@@ -129,6 +129,12 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'kinetics':
       s.push('Rates were fitted to the Michaelis-Menten equation by nonlinear least squares; with an inhibitor, competitive, non-competitive, uncompetitive and mixed models were fitted to all rates together and compared by AICc.');
       break;
+    case 'timecourse':
+      s.push("For each subject, readings were expressed relative to the subject's baseline, and the area under the curve (trapezoidal rule), the peak and the time of the peak were computed; groups were compared by Welch's t test or one-way ANOVA with Dunnett's test against the control.");
+      break;
+    case 'particles':
+      s.push('Particles from ImageJ Analyze Particles were counted per image, with mean particle size and total area; groups were compared on per-image values.');
+      break;
     case 'protein':
       s.push(`Protein concentrations were read from a ${p.model === '4pl' ? 'four-parameter logistic' : p.model === '5pl' ? 'five-parameter logistic' : p.model === 'loglog' ? 'log-log' : 'straight-line'} standard curve fitted to blank-subtracted standards and corrected for dilution.`);
       break;
