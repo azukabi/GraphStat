@@ -141,6 +141,7 @@ ANALYSES = {
     "penalized": "penalized.run_penalized",
     "diagnostic": "diagnostic.run_diagnostic",
     "growth": "growth.run_growth",
+    "circular": "circular.run_circular",
 }
 
 VERSION = "0.29.0"

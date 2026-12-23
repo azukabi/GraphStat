@@ -3495,6 +3495,25 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.30: angles and times of day', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvBearings"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.cc-unit').waitFor();
+  await win.locator('.cc-expected').fill('200');
+  await shot('507-circular-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.rose-chart').waitFor({ timeout: 120000 });
+  const petals = await win.locator('.rose-chart .rose-bar').count();
+  if (petals < 8) throw new Error(`the rose diagram should have petals: ${petals}`);
+  await shot('508-rose-diagram');
+  await win.locator('.tab', { hasText: 'Is there a direction' }).click();
+  await win.locator('.res-table').getByText('pointing towards', { exact: false }).first().waitFor();
+  await shot('509-direction-test');
+  await win.locator('.tab', { hasText: 'Comparing the groups' }).click();
+  await win.locator('.res-table').getByText('Watson-Williams', { exact: false }).first().waitFor();
+  await shot('510-circular-compared');
+});
 await step('0.30: growth curves', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvGrowth"] .gallery-analyze').click();

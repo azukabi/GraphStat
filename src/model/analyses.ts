@@ -883,6 +883,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: {},
   },
   {
+    type: 'circular', label: 'Angles, bearings and times of day', group: 'Many variables',
+    description: 'Readings that run round a circle, where 359 and 1 are close together: the mean direction with its interval, how tightly they cluster, whether there is a preferred direction (Rayleigh), whether it is the one expected, and whether groups point the same way. Drawn as a rose diagram.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { unit: 'degrees', bins: 16, ciLevel: 0.95 },
+  },
+  {
     type: 'growth', label: 'Growth curves: lag, rate and ceiling', group: 'Many variables',
     description: 'Fits a whole growth curve (logistic, Gompertz or Richards) to readings over time: how long nothing happens, how fast it grows at its fastest, the doubling time, and where it levels off. Cultures are compared parameter by parameter.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1103,6 +1109,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Bioequivalence of ${table.name}`;
     case 'survey':
       return `Questionnaire: ${table.name}`;
+    case 'circular':
+      return `Directions in ${table.name}`;
     case 'growth':
       return `Growth curves in ${table.name}`;
     case 'diagnostic':
@@ -1403,6 +1411,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Groups that were not randomised (propensity score)', type: 'propensity' },
       { label: 'Stability and shelf life', type: 'shelflife' },
       { label: 'Bioequivalence (crossover or parallel)', type: 'bioeq' },
+      { label: 'Angles, bearings and times of day', type: 'circular' },
       { label: 'Growth curves: lag, rate and ceiling', type: 'growth' },
       { label: 'How good a diagnostic test is', type: 'diagnostic' },
       { label: 'Choose predictors with a penalty (lasso, ridge, elastic net)', type: 'penalized' },

@@ -29,6 +29,10 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'run', label: 'Run or day', def: 'Run', optional: true },
     { key: 'measured', label: 'Measured', def: 'Measured' },
   ],
+  circular: [
+    { key: 'angle', label: 'Angle, bearing, time or day', def: 'Angle' },
+    { key: 'group', label: 'Group', def: 'Group', optional: true },
+  ],
   growth: [
     { key: 'time', label: 'Time', def: 'Time' },
     { key: 'value', label: 'Reading (density, count or mass)', def: 'Reading' },

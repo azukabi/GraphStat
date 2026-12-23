@@ -9,6 +9,44 @@ import { RoleColumns } from './Stage25Forms';
 const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d);
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
+function CircularForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        For readings that run round a circle: compass bearings, times of day, days of the year, phases. Near the
+        wrap-around the ordinary mean is wrong, so everything here is worked out on the circle itself.
+      </p>
+      <RoleColumns type="circular" {...p} />
+      <div className="side-head">Settings</div>
+      <Field label="The readings are">
+        <Select
+          className="cc-unit"
+          value={str(params.unit, 'degrees')}
+          onChange={(v) => set({ unit: v })}
+          options={[
+            ['degrees', 'Degrees (0 to 360)'],
+            ['radians', 'Radians (0 to 2π)'],
+            ['hours', 'Hours of the day (0 to 24)'],
+            ['days', 'Days of the year (1 to 365)'],
+            ['months', 'Months (1 to 12)'],
+          ]}
+        />
+      </Field>
+      <Field label="Expected direction (leave blank for none)">
+        <NumberInput
+          className="cc-expected"
+          value={num(params.expected, NaN)}
+          onChange={(v) => set({ expected: v === null || !Number.isFinite(v) ? undefined : v })}
+        />
+      </Field>
+      <Field label="Petals in the rose diagram">
+        <NumberInput className="cc-bins" value={num(params.bins, 16)} onChange={(v) => set({ bins: Math.max(4, Math.min(72, Math.round(v ?? 16))) })} min={4} max={72} step={1} />
+      </Field>
+    </>
+  );
+}
+
 function GrowthForm(p: Stage11Props) {
   const { params, set } = p;
   return (
@@ -356,6 +394,7 @@ function ForecastForm(p: Stage11Props) {
 }
 
 export const STAGE29_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
+  circular: CircularForm,
   growth: GrowthForm,
   diagnostic: DiagnosticForm,
   bioeq: BioeqForm,

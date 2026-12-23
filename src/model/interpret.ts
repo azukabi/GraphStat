@@ -316,6 +316,18 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (values.weakest) out.push(`${values.weakest} agrees least with the rest; see its item-rest correlation and what alpha would be without it.`);
       break;
     }
+    case 'circular': {
+      const mean = n(values.mean);
+      const R = n(values.R);
+      const p = n(values.p);
+      const unit = values.unit === 'hours' ? 'hours' : values.unit === 'days' ? 'days' : values.unit === 'radians' ? 'radians' : 'degrees';
+      if (mean !== null) out.push(`The readings point towards ${mean.toPrecision(4)} ${unit} on average.`);
+      if (R !== null) out.push(`They cluster ${R > 0.8 ? 'tightly' : R > 0.5 ? 'fairly tightly' : R > 0.25 ? 'loosely' : 'hardly at all'} around it (R = ${R.toFixed(3)}, where 1 is all in one spot and 0 is spread right round).`);
+      if (p !== null) out.push(p < 0.05 ? `There is a real preferred direction (Rayleigh P = ${p < 1e-4 ? '< 0.0001' : p.toPrecision(3)}).` : `There is no evidence of a preferred direction (Rayleigh P = ${p.toPrecision(3)}); the readings could be spread evenly.`);
+      const cp = n(values.compareP);
+      if (cp !== null) out.push(cp < 0.05 ? `The groups point in different directions (P = ${cp < 1e-4 ? '< 0.0001' : cp.toPrecision(3)}).` : `The groups could all point the same way (P = ${cp.toPrecision(3)}).`);
+      break;
+    }
     case 'growth': {
       const lag = n(values.lag);
       const rate = n(values.rate);
