@@ -3,7 +3,7 @@ import { DataChecksDialog, GraphTemplatesDialog, SearchDialog } from './dialogs/
 import { DatesDialog } from './dialogs/Stage27';
 import { SheetsDialog } from './dialogs/Stage27b';
 import { ProjectCheckDialog } from './dialogs/Stage27c';
-import { AnnotationsDialog } from './dialogs/Stage29';
+import { AnnotationsDialog, WriteupDialog } from './dialogs/Stage29';
 import { CaptionDialog } from './dialogs/Stage28b';
 import { StartTemplateDialog } from './dialogs/Stage28c';
 import { WorkflowDialog } from './dialogs/Stage28d';
@@ -167,6 +167,8 @@ function DialogHost() {
       return <CaptionDialog sheetId={d.sheetId} />;
     case 'annotations':
       return <AnnotationsDialog graphId={d.graphId} />;
+    case 'writeup':
+      return <WriteupDialog />;
     case 'startTemplate':
       return <StartTemplateDialog />;
     case 'workflow':

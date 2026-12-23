@@ -212,6 +212,7 @@ async function buildMenu() {
         item('Export Analysis as Python Script…', 'file.exportPython'),
         item('Export Report as PDF…', 'file.exportReportPdf'),
         item('Export Report as Word (DOCX)…', 'file.exportReportWord'),
+        item('Draft Write-up…', 'file.writeup'),
         item('Export Report as Web Page (HTML)…', 'file.exportReportHtml'),
         item('Export Graph…', 'file.export', 'CmdOrCtrl+E'),
         { type: 'separator' },

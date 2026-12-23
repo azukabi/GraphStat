@@ -3495,6 +3495,24 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.29: a draft write-up of the project', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 120000 });
+  await sendCmd('file.writeup');
+  await win.locator('.wu-text').waitFor();
+  const draft = await win.locator('.wu-text').inputValue();
+  for (const want of ['## Methods', '## Results', 'Figure 1.']) {
+    if (!draft.includes(want)) throw new Error(`the draft is missing ${want}: ${draft.slice(0, 400)}`);
+  }
+  await shot('488-draft-writeup');
+  await win.locator('.wu-figures').uncheck();
+  await win.waitForFunction(() => !document.querySelector('.wu-text').value.includes('Figure captions'), null, { timeout: 8000 });
+  await win.locator('.wu-figures').check();
+  await win.locator('.modal').getByRole('button', { name: 'Cancel', exact: true }).click();
+});
 await step('0.29: one legend for a page, saved annotations and a shaded gap', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="xyThree"] .gallery-open').click();
