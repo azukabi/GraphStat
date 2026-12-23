@@ -67,7 +67,7 @@ export type AnalysisType = 'descriptive' | 'ttest.unpaired' | 'ttest' | 'onesamp
   | 'tree' | 'forest'
   // 0.28
   | 'pk' | 'lod' | 'qc' | 'f2'
-  | 'propensity'
+  | 'propensity' | 'tvcox' | 'landmark' | 'tdroc'
   | 'blot' | 'protein' | 'viability' | 'kinetics' | 'timecourse' | 'particles' | 'emmeans'
   // 0.26
   | 'combo' | 'clonogenic' | 'scratch'

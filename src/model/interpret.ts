@@ -293,6 +293,42 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (r !== null && r0 !== null) out.push(`The correlation is ${r0.toFixed(3)} on its own and ${r.toFixed(3)} after taking out the control variables.${Math.abs(r) < Math.abs(r0) - 0.1 ? ' Part of the link between the two runs through the variables you controlled for.' : ''}`);
       break;
     }
+    case 'tvcox': {
+      const terms = (values.terms as string[] | undefined) ?? [];
+      const hrs = (values.hr as (number | null)[] | undefined) ?? [];
+      const ps = (values.p as (number | null)[] | undefined) ?? [];
+      out.push(`${values.rows ?? ''} periods of follow-up${values.subjects ? ` from ${values.subjects} subjects` : ''} carried ${values.events ?? ''} events.`);
+      terms.forEach((t, i) => {
+        const h = hrs[i];
+        const pv = ps[i];
+        if (typeof h === 'number') {
+          out.push(`${t}: hazard ratio ${h.toPrecision(3)}${typeof pv === 'number' ? `, P = ${pv < 0.0001 ? '< 0.0001' : pv.toPrecision(3)}` : ''}. ${h < 1 ? 'The hazard is lower while this holds.' : 'The hazard is higher while this holds.'}`);
+        }
+      });
+      out.push('A covariate that changes counts only from the moment it changes, so time spent before the change is credited to the state the subject was in then.');
+      break;
+    }
+    case 'landmark': {
+      const levels = (values.levels as string[] | undefined) ?? [];
+      const p = n(values.p);
+      out.push(`The clock was restarted at ${values.landmark}. ${values.kept} subjects were still being followed then and ${values.dropped} were not, so those ${values.dropped} take no part.`);
+      if (p !== null && levels.length === 2) {
+        const hr = n(values.hr);
+        out.push(p < 0.05 ? `From the landmark, ${levels[1]} and ${levels[0]} differ (P = ${p < 0.0001 ? '< 0.0001' : p.toPrecision(3)}${hr !== null ? `, hazard ratio ${hr.toPrecision(3)}` : ''}).` : `From the landmark the two groups do not clearly differ (P = ${p.toPrecision(3)}).`);
+      }
+      out.push('Splitting by a status reached during follow-up without a landmark would have flattered that status, because reaching it takes time that only the longer survivors have.');
+      break;
+    }
+    case 'tdroc': {
+      const aucs = (values.auc as { time: number; auc: number | null }[] | undefined) ?? [];
+      const best = values.best as { time?: number; auc?: number | null } | undefined;
+      if (aucs.length) out.push(`The area under the curve is ${aucs.map((a) => `${a.auc === null ? '?' : a.auc.toFixed(3)} by ${a.time}`).join(', ')}.`);
+      if (best && typeof best.auc === 'number') {
+        out.push(best.auc > 0.7 ? `The marker separates the two groups best at ${best.time}, where the area is ${best.auc.toFixed(3)}: a clear signal.` : best.auc > 0.6 ? `The marker carries some information (best area ${best.auc.toFixed(3)}), but not enough to decide on its own.` : 'The marker is close to no better than a coin at these times.');
+      }
+      out.push('Subjects whose follow-up ended before the time asked about are allowed for by weighting, not dropped.');
+      break;
+    }
     case 'propensity': {
       const bad0 = Number(values.badBefore ?? 0);
       const bad1 = Number(values.badAfter ?? 0);

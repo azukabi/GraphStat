@@ -121,6 +121,9 @@ ANALYSES = {
     "qc": "labwork.run_qc",
     "f2": "labwork.run_f2",
     "propensity": "causal.run_propensity",
+    "tvcox": "survextra.run_tvcox",
+    "landmark": "survextra.run_landmark",
+    "tdroc": "survextra.run_tdroc",
 }
 
 VERSION = "0.27.0"

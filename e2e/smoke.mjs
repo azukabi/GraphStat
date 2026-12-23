@@ -3162,6 +3162,38 @@ await step('0.28: groups that were not randomised (propensity score)', async () 
   await win.locator('.res-table').getByText('Effective sample size', { exact: false }).first().waitFor({ timeout: 120000 });
   await shot('445-propensity-weighting');
 });
+await step('0.28: survival with a changing covariate, a landmark and a marker over time', async () => {
+  const fromGallery = async (id) => {
+    await sendCmd('help.samples');
+    await win.locator(`.gallery-item[data-sample="${id}"] .gallery-analyze`).click();
+    await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  };
+  await fromGallery('mvTransplant');
+  await win.locator('.tv-subject').waitFor();
+  await win.locator('.tv-subject').selectOption('Subject');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Hazard ratios', { exact: false }).first().waitFor({ timeout: 120000 });
+  // A transplant halves the hazard in the sample, so its ratio must be well under 1.
+  const hrRow = await win.locator('.res-table tr', { hasText: 'State[Transplanted]' }).first().locator('td, th').allTextContents();
+  const hr = Number((hrRow[1] ?? '').trim());
+  if (!(hr > 0.1 && hr < 0.8)) throw new Error(`the transplant should lower the hazard: ${hrRow.join(' | ')}`);
+  await shot('446-time-varying-cox');
+
+  await fromGallery('mvLandmark');
+  await win.locator('.lm-status').waitFor();
+  await win.locator('.lm-status').selectOption('Time of response (months)');
+  await win.locator('.lm-time').fill('6');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Landmark time', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.res-chart svg, .graph-page svg').first().waitFor();
+  await shot('447-landmark-analysis');
+
+  await fromGallery('mvMarker');
+  await win.locator('.roc-direction').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Area under the curve at each time', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('448-time-dependent-roc');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

@@ -26,7 +26,7 @@ export const SAMPLE_ANALYSIS: Record<string, AnalysisType> = {
   mvCochran: 'cochranq', mvStrata: 'mh', mvDiary: 'glmm', mvChildren: 'partialcorr', mvFish: 'modelcomp',
   mvMissed: 'mmrm', mvBench: 'bmd', mvPlates: 'batchfix',
   mvPredict: 'tree', mvYieldRuns: 'forest', xyThree: 'nonlin',
-  mvProgramme: 'propensity', mvPk: 'pk', mvCalib: 'lod', mvControl: 'qc', mvRelease: 'f2',
+  mvTransplant: 'tvcox', mvLandmark: 'landmark', mvMarker: 'tdroc', mvProgramme: 'propensity', mvPk: 'pk', mvCalib: 'lod', mvControl: 'qc', mvRelease: 'f2',
   mvCombo: 'combo', mvClono: 'clonogenic', mvScratch: 'scratch',
   mvBlot: 'blot', mvProtein: 'protein', mvViability: 'viability', mvKinetics: 'kinetics', mvTimecourse: 'timecourse', mvParticles: 'particles', mvYield: 'emmeans',
 };

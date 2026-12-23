@@ -643,6 +643,24 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { method: 'match', caliper: 0.2, ratio: 1, estimand: 'att', trim: 0.01 },
   },
   {
+    type: 'tvcox', label: 'Cox model with a covariate that changes (time-varying)', group: 'Many variables',
+    description: 'A Cox model whose rows are periods of follow-up, so a covariate that changes part way through counts only from the moment it changes.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { ciLevel: 0.95 },
+  },
+  {
+    type: 'landmark', label: 'Landmark survival analysis', group: 'Many variables',
+    description: 'Survival measured from a chosen landmark time, among the subjects still being followed then, with the status as it stood at that moment.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: {},
+  },
+  {
+    type: 'tdroc', label: 'Time-dependent ROC (a marker against survival)', group: 'Many variables',
+    description: 'How well a marker measured at the start tells apart the subjects who have the event by a chosen time from those who do not, with censoring allowed for by weighting.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { higherIsWorse: true },
+  },
+  {
     type: 'bmd', label: 'Benchmark dose and no-effect dose', group: 'Many variables',
     description: 'The dose that shifts the response by a set amount, with its lower confidence limit, beside the highest dose you tested that does not differ from the control.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -971,6 +989,12 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Partial correlation of ${table.name}`;
     case 'modelcomp':
       return `Model comparison of ${table.name}`;
+    case 'tvcox':
+      return `Time-varying Cox of ${table.name}`;
+    case 'landmark':
+      return `Landmark analysis of ${table.name}`;
+    case 'tdroc':
+      return `Marker over time of ${table.name}`;
     case 'propensity':
       return `Matched groups of ${table.name}`;
     case 'mmrm':
@@ -1240,6 +1264,9 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Partial correlation', type: 'partialcorr' },
       { label: 'Repeated visits with missing readings (MMRM)', type: 'mmrm' },
       { label: 'Groups that were not randomised (propensity score)', type: 'propensity' },
+      { label: 'Cox model with a covariate that changes (time-varying)', type: 'tvcox' },
+      { label: 'Landmark survival analysis', type: 'landmark' },
+      { label: 'Time-dependent ROC (a marker against survival)', type: 'tdroc' },
       { label: 'Benchmark dose and no-effect dose', type: 'bmd' },
       { label: 'Batch (plate or day) correction', type: 'batchfix' },
       { label: 'Decision tree you can read', type: 'tree' },

@@ -206,10 +206,118 @@ function PropensityForm(p: Stage11Props) {
   );
 }
 
+function names2(p: Stage11Props) {
+  return p.names;
+}
+
+function TvCoxForm(p: Stage11Props) {
+  const { params, set, names, levels } = p;
+  const start = str(params.start, names[0] ?? '');
+  const stop = str(params.stop, names[1] ?? '');
+  const event = str(params.event, names[2] ?? '');
+  const skip = [start, stop, event, str(params.subject, '')];
+  const all = names.filter((n) => !skip.includes(n));
+  const chosen = (params.predictors as string[] | undefined) ?? all;
+  const evLevels = levels[event] ?? [];
+  return (
+    <>
+      <p className="muted">
+        One row for each period of follow-up: the time it starts, the time it ends, whether the event
+        happened at the end, and the covariates as they stood over that period. A subject whose treatment
+        changes has two rows, and the change counts only from the moment it happened.
+      </p>
+      <VarPick label="Period starts at" value={start} names={names2(p)} onChange={(v) => set({ start: v, predictors: undefined })} />
+      <VarPick label="Period ends at" value={stop} names={names2(p)} onChange={(v) => set({ stop: v, predictors: undefined })} />
+      <VarPick label="Event at the end of the period" value={event} names={names2(p)} onChange={(v) => set({ event: v, predictors: undefined, eventCode: undefined })} />
+      {evLevels.length > 0 && (
+        <Field label="Which value means the event happened">
+          <Select className="tv-event-code" value={str(params.eventCode, evLevels.includes('1') ? '1' : evLevels[evLevels.length - 1])} onChange={(v) => set({ eventCode: v })} options={evLevels.map((l) => [l, l])} />
+        </Field>
+      )}
+      <Field label="Subject identifier (optional, for counting subjects)">
+        <Select className="tv-subject" value={str(params.subject, '')} onChange={(v) => set({ subject: v || undefined, predictors: undefined })} options={[['', 'None'], ...names.map((n) => [n, n] as [string, string])]} />
+      </Field>
+      <div className="side-head">Covariates</div>
+      {all.map((n) => (
+        <div key={n} className="pred-row">
+          <Check checked={chosen.includes(n)} onChange={(v) => set({ predictors: all.filter((x) => (x === n ? v : chosen.includes(x))) })}>
+            {n}
+          </Check>
+        </div>
+      ))}
+    </>
+  );
+}
+
+function LandmarkForm(p: Stage11Props) {
+  const { params, set, names } = p;
+  const time = str(params.time, names[0] ?? '');
+  const event = str(params.event, names[1] ?? '');
+  return (
+    <>
+      <p className="muted">
+        A status reached during follow-up cannot be used to split subjects from time zero: those who live
+        longer have more time in which to reach it. Starting the clock at a landmark, with the status as it
+        stood then, avoids that.
+      </p>
+      <VarPick label="Time to the event or to the end of follow-up" value={time} names={names} onChange={(v) => set({ time: v })} />
+      <VarPick label="Event (or censored)" value={event} names={names} onChange={(v) => set({ event: v, eventCode: undefined })} />
+      <VarPick label="Group" value={str(params.group, names[2] ?? '')} names={names} onChange={(v) => set({ group: v })} />
+      <Field label="Time the status was reached (optional)">
+        <Select className="lm-status" value={str(params.statusTime, '')} onChange={(v) => set({ statusTime: v || undefined })} options={[['', 'Use the group column as it stands'], ...names.map((n) => [n, n] as [string, string])]} />
+      </Field>
+      <Field label="Landmark time (blank for the median event time)">
+        <NumberInput className="lm-time" allowEmpty placeholder="median event time" value={typeof params.landmark === 'number' ? params.landmark : null} onChange={(v) => set({ landmark: v ?? undefined })} />
+      </Field>
+      <p className="muted small">Subjects whose follow-up ended before the landmark cannot take part, and are counted separately in the results.</p>
+    </>
+  );
+}
+
+function TdRocForm(p: Stage11Props) {
+  const { params, set, names } = p;
+  const horizons = (params.horizons as number[] | undefined) ?? [];
+  return (
+    <>
+      <p className="muted">How well a marker measured at the start separates the subjects who have the event by a chosen time from those who do not.</p>
+      <VarPick label="Time to the event or to the end of follow-up" value={str(params.time, names[0] ?? '')} names={names} onChange={(v) => set({ time: v })} />
+      <VarPick label="Event (or censored)" value={str(params.event, names[1] ?? '')} names={names} onChange={(v) => set({ event: v, eventCode: undefined })} />
+      <VarPick label="Marker" value={str(params.marker, names[2] ?? '')} names={names} onChange={(v) => set({ marker: v })} />
+      <Field label="Direction">
+        <Select
+          className="roc-direction"
+          value={params.higherIsWorse === false ? 'low' : 'high'}
+          onChange={(v) => set({ higherIsWorse: v === 'high' })}
+          options={[
+            ['high', 'A higher marker means a higher risk'],
+            ['low', 'A lower marker means a higher risk'],
+          ]}
+        />
+      </Field>
+      <Field label="Times to look at (separated by commas; blank for the quartiles of the event times)">
+        <input
+          className="inp roc-horizons"
+          value={horizons.join(', ')}
+          onChange={(e) => {
+            const v = e.target.value
+              .split(',')
+              .map((x) => Number(x.trim()))
+              .filter((x) => Number.isFinite(x) && x > 0);
+            set({ horizons: v.length ? v : undefined });
+          }}
+        />
+      </Field>
+    </>
+  );
+}
+
 export const STAGE28_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   pk: PkForm,
   lod: LodForm,
   qc: QcForm,
   f2: F2Form,
   propensity: PropensityForm,
+  tvcox: TvCoxForm,
+  landmark: LandmarkForm,
+  tdroc: TdRocForm,
 };

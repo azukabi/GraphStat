@@ -117,6 +117,15 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'partialcorr':
       s.push(`${p.method === 'spearman' ? 'Spearman' : 'Pearson'} partial correlation was computed from the residuals of both variables on the control variables, with a t test and a Fisher z confidence interval.`);
       break;
+    case 'tvcox':
+      s.push('A Cox proportional hazards model was fitted to follow-up written as periods (start, stop, event), so that a covariate changing during follow-up contributes only from the time of the change. The partial likelihood was maximised by Newton-Raphson with Breslow\'s handling of tied event times, and hazard ratios are reported with Wald confidence intervals.');
+      break;
+    case 'landmark':
+      s.push(`Survival was measured from a landmark at ${typeof p.landmark === 'number' ? p.landmark : 'the median event time'}. Subjects whose event or censoring came before the landmark were excluded, groups were defined by the status as it stood at the landmark, and the two groups were compared from that point by the Kaplan-Meier method with the logrank test.`);
+      break;
+    case 'tdroc':
+      s.push('The ability of the marker to identify the subjects who had the event by each time was summarised by a time-dependent ROC curve of the cumulative/dynamic kind. Censoring before the time in question was allowed for by weighting each subject by the inverse of the Kaplan-Meier estimate of remaining under follow-up, and the area under each curve was obtained by the trapezoidal rule.');
+      break;
     case 'propensity':
       s.push(
         `The chance of being in the treated group was modelled by logistic regression on the background variables. Rows were then ${p.method === 'weight' ? `weighted by the propensity score (${p.estimand === 'ate' ? 'inverse probability of treatment, averaged over everyone' : p.estimand === 'overlap' ? 'overlap weights' : 'weights towards the treated group'})` : `matched one to one on the logit of the score by nearest neighbour, within a caliper of ${typeof p.caliper === 'number' ? p.caliper : 0.2} standard deviations${p.replace ? ', controls reusable' : ' and without replacement'}`}. Balance was judged by the standardised difference of each variable before and after, taking 0.1 as the limit, and the outcome was compared in the balanced sample with a robust standard error.`,

@@ -262,7 +262,7 @@ export function BiplotChart({ scores, loadings, names, proportion }: { scores: n
 const SERIES = ['#0057ff', '#ff1e56', '#00b37e', '#8a2be2', '#ff8a00', '#00b4d8'];
 
 export type SpecChartData =
-  | { kind: 'curves'; yLabel?: string; xRange?: (number | null)[]; yRange?: (number | null)[]; curves: { title: string; x: (number | null)[]; y: (number | null)[] }[]; points?: { title: string; x: (number | null)[]; y: (number | null)[] }[] }
+  | { kind: 'curves'; yLabel?: string; xLabel?: string; xRange?: (number | null)[]; yRange?: (number | null)[]; curves: { title: string; x: (number | null)[]; y: (number | null)[] }[]; points?: { title: string; x: (number | null)[]; y: (number | null)[] }[] }
   | { kind: 'lines'; lines: { title: string; slope: number | null; intercept: number | null; x: (number | null)[]; y: (number | null)[] }[] }
   | { kind: 'histogram'; centers: number[]; width: number; yLabel?: string; xLabel?: string; sets: { title: string; y: number[] }[]; density?: { title: string; x: number[]; y: number[] }[] }
   | { kind: 'qq'; sets: { title: string; z: number[]; y: number[]; mean: number; sd: number }[] }
@@ -325,7 +325,7 @@ export function SpecChart({ spec, xTitle }: { spec: SpecChartData; xTitle: strin
     if (!xs.length || !ys.length) return null;
     const { x, y } = linScales(xs, ys, false, spec.xRange, spec.yRange);
     return (
-      <Chart className="spec-chart" x={x} y={y} xTitle={xTitle} yTitle={spec.yLabel ?? 'Y'}>
+      <Chart className="spec-chart" x={x} y={y} xTitle={spec.xLabel ?? xTitle} yTitle={spec.yLabel ?? 'Y'}>
         {(spec.points ?? []).map((p, i) =>
           p.x.map((xv, j) => (fin(xv) && fin(p.y[j]) ? <circle key={`${i}-${j}`} cx={x(xv)} cy={y(p.y[j] as number)} r={3} fill={SERIES[i % SERIES.length]} fillOpacity={0.55} /> : null)),
         )}
