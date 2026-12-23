@@ -380,6 +380,13 @@ export function runCommand(cmd: string) {
   if (cmd === 'data.dates') return openDialog({ kind: 'dates', tableId });
   if (cmd === 'sheet.manage') return openDialog({ kind: 'sheets' });
   if (cmd === 'view.check') return openDialog({ kind: 'projectCheck' });
+  if (cmd === 'graph.caption') {
+    // The caption is written for the graph or figure page that is open.
+    const id = useStore.getState().active;
+    const p = useStore.getState().project;
+    if (!id || (!p.graphs[id] && !p.layouts?.[id])) return showToast('Open a graph or a figure page first.');
+    return openDialog({ kind: 'caption', sheetId: id });
+  }
   if (cmd.startsWith('data.tool:')) return openDialog({ kind: 'dataTools', tool: cmd.slice('data.tool:'.length) as 'formula' | 'bin' | 'reshape' | 'merge', tableId });
   if (cmd.startsWith('table.quick:')) return quickTransformTable(tableId, cmd.slice('table.quick:'.length) as QuickOp);
   if (cmd === 'view.history') return openDialog({ kind: 'history' });

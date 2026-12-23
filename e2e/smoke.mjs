@@ -3225,6 +3225,27 @@ await step('0.28: drawing a box around points on a graph finds their rows', asyn
   if (!lit) throw new Error('the rows the points came from should be lit up in the table');
   await shot('451-rows-lit-up');
 });
+await step('0.28: a first draft of the figure caption', async () => {
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Column' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Two groups: enzyme activity').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('t tests');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 90000 });
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Enzyme activity' }).first().click();
+  await win.locator('.graph-wrap svg').first().waitFor();
+  await sendCmd('graph.caption');
+  const text = await win.locator('.cap-text').inputValue();
+  if (!/n = /.test(text)) throw new Error(`the caption should count the values: ${text}`);
+  if (!/P/.test(text)) throw new Error(`the caption should carry the test result: ${text}`);
+  await shot('452-figure-caption');
+  await win.locator('.cap-place').click();
+  await win.locator('.graph-wrap .drawing').first().waitFor();
+  await shot('453-caption-on-graph');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

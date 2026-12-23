@@ -3,6 +3,7 @@ import { DataChecksDialog, GraphTemplatesDialog, SearchDialog } from './dialogs/
 import { DatesDialog } from './dialogs/Stage27';
 import { SheetsDialog } from './dialogs/Stage27b';
 import { ProjectCheckDialog } from './dialogs/Stage27c';
+import { CaptionDialog } from './dialogs/Stage28b';
 import { DataToolsDialog } from './dialogs/DataTools';
 import { openDialog, sheetKind, useStore } from '../model/store';
 import { SheetNotes } from './SheetNotes';
@@ -156,6 +157,8 @@ function DialogHost() {
       return <SheetsDialog />;
     case 'projectCheck':
       return <ProjectCheckDialog />;
+    case 'caption':
+      return <CaptionDialog sheetId={d.sheetId} />;
     case 'shortcuts':
       return <ShortcutsDialog />;
     case 'graphStyles':
