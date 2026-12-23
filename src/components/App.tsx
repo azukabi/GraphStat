@@ -25,6 +25,7 @@ import { CommandPalette, CvdBanner, CvdFilters, PlateDialog, WhichTestDialog } f
 import { CleaningDialog, PasteDialog, VersionsDialog } from './dialogs/Stage22';
 import { AuditDialog, HelpDialog, TourDialog } from './dialogs/Stage23';
 import { ElisaDialog, GalleryDialog } from './dialogs/Stage24';
+import { AssayDialog } from './dialogs/Stage25';
 import { discardRecovery, openPath, recover, recoverable, save, startAutosave } from '../file/io';
 
 function Welcome() {
@@ -153,6 +154,8 @@ function DialogHost() {
       return <PlateDialog />;
     case 'elisa':
       return <ElisaDialog />;
+    case 'assay':
+      return <AssayDialog type={d.type} />;
     case 'gallery':
       return <GalleryDialog />;
     case 'whichTest':

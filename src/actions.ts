@@ -334,6 +334,7 @@ export function runCommand(cmd: string) {
   if (cmd === 'analyze.whichTest') return openDialog({ kind: 'whichTest' });
   if (cmd === 'data.plate') return openDialog({ kind: 'plate' });
   if (cmd === 'analyze.elisa') return openDialog({ kind: 'elisa' });
+  if (cmd.startsWith('analyze.assay:')) return openDialog({ kind: 'assay', type: cmd.slice(14) as AnalysisType });
   if (cmd === 'help.samples') return openDialog({ kind: 'gallery' });
   if (cmd === 'data.pasteSpecial') return openDialog({ kind: 'pasteSpecial' });
   if (cmd === 'data.clean') return openDialog({ kind: 'cleaning', tableId });
@@ -1066,11 +1067,21 @@ export function graphResultTable(analysisId: Id) {
  * the results are in, a "Concentration by group" table with its graph and a t test or ANOVA.
  */
 export function addElisa(table: DataTable, params: Record<string, unknown>, opts: { groupGraph: boolean }) {
+  const units = typeof params.units === 'string' && params.units.trim() ? ` (${params.units.trim()})` : '';
+  return addAssay('elisa', table, params, { groupGraph: opts.groupGraph, graphName: 'Concentration by group', yTitle: `Concentration${units}` });
+}
+
+/**
+ * Adds a lab assay's table and runs its analysis (0.24 ELISA, 0.25 other helpers). With groupGraph,
+ * the group results become a table and graph of their own, with a t test or ANOVA on them.
+ * The Y title comes from yTitle, else from the result's values.yTitle.
+ */
+export function addAssay(type: AnalysisType, table: DataTable, params: Record<string, unknown>, opts: { groupGraph: boolean; graphName: string; yTitle?: string }) {
   edit(`New table ${table.name}`, (p) => {
     p.tables[table.id] = table;
     p.order.push(table.id);
   });
-  const aid = addAnalysis('elisa', table.id, table.dataSets.map((d) => d.id), params);
+  const aid = addAnalysis(type, table.id, table.dataSets.map((d) => d.id), params);
   if (!opts.groupGraph) return aid;
   let done = false;
   const unsub = useStore.subscribe((s) => {
@@ -1088,15 +1099,18 @@ export function addElisa(table: DataTable, params: Record<string, unknown>, opts
       const st = useStore.getState();
       const nt = Object.values(st.project.tables).find((x) => !before.has(x.id));
       if (!nt) return;
-      const units = typeof params.units === 'string' && params.units.trim() ? ` (${params.units.trim()})` : '';
-      const name = uniqueName(`Concentration by group: ${table.name}`);
+      const name = uniqueName(`${opts.graphName}: ${table.name}`);
       const g = Object.values(st.project.graphs).find((x) => x.tableId === nt.id);
+      const yTitle = opts.yTitle ?? (typeof r.result?.values?.yTitle === 'string' ? (r.result.values.yTitle as string) : '');
       edit('Name the group table', (p) => {
         p.tables[nt.id].name = name;
         if (g) {
           p.graphs[g.id].name = name;
-          p.graphs[g.id].title = 'Concentration by group';
-          p.graphs[g.id].y.title = `Concentration${units}`;
+          p.graphs[g.id].title = opts.graphName;
+          if (yTitle) {
+            p.graphs[g.id].y.title = yTitle;
+            delete p.graphs[g.id].y.autoTitle;
+          }
         }
       });
       const usable = cols.filter((c) => (c.values?.length ?? 0) >= 2).length;

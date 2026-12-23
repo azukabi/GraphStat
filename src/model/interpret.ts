@@ -296,6 +296,20 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
     case 'modelcomp':
       out.push(`The model with the lowest AICc is ${String(values.best ?? '')}. Models within 2 AICc units of it are about as well supported; Akaike weights give the chance each one is the best of those compared.`);
       break;
+    case 'blot': {
+      const t = values.test as { p: number | null; kind: string } | null | undefined;
+      out.push(`Each lane's target band was divided by its loading control band, then by the mean of the ${String(values.control ?? 'control')} lanes on the same blot, so ${String(values.control ?? 'control')} averages 1.`);
+      if (t && typeof t.p === 'number') out.push(t.p < 0.05 ? `The groups differ (P ${t.p < 0.0001 ? '< 0.0001' : `= ${t.p.toPrecision(2)}`}); see the comparisons for which groups differ from the control.` : `The groups do not differ clearly (P = ${t.p.toPrecision(2)}). Blots often need more biological repeats than lanes suggest.`);
+      for (const nt of (values.notes as string[] | undefined) ?? []) out.push(nt);
+      break;
+    }
+    case 'protein': {
+      const samples = (values.samples as { volume: number | null; note: string }[] | undefined) ?? [];
+      const bad = samples.filter((x) => x.note).length;
+      out.push(`The standard curve fits with R² ${typeof values.r2 === 'number' ? values.r2.toFixed(4) : '–'}. The last columns give the µL of each sample, and of buffer, for ${String(values.targetUg)} µg in a ${String(values.laneVolume)} µL lane.`);
+      if (bad) out.push(`${bad} sample${bad === 1 ? ' has' : 's have'} a note: outside the standards, or too dilute to fit the lane. Dilute less, or concentrate, and measure again.`);
+      break;
+    }
     case 'elisa': {
       const samples = (values.samples as { conc: number | null; note: string }[] | undefined) ?? [];
       const out_ = samples.filter((x) => x.conc === null).length;

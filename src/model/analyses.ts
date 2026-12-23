@@ -517,6 +517,18 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { model: '4pl', weighting: 'none', blank: true, scope: 'plate', cvLimit: 15, compare: 'auto', units: '', ciLevel: 0.95 },
   },
   {
+    type: 'blot', label: 'Western blot band ratios', group: 'Many variables',
+    description: 'Band intensities from ImageJ or any gel software: each target band divided by its loading control, as fold change against the control lanes of the same blot, with group comparisons.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { control: '', log2: false, compare: 'auto' },
+  },
+  {
+    type: 'protein', label: 'Protein assay (Bradford or BCA)', group: 'Many variables',
+    description: 'Read sample protein concentrations off a standard curve, correct for dilution, and work out how many µL to load for the same µg in every lane.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { model: 'linear', units: 'µg/mL', targetUg: 20, laneVolume: 20, ciLevel: 0.95 },
+  },
+  {
     type: 'cochranq', label: "Cochran's Q (several yes/no answers)", group: 'Many variables',
     description: 'Three or more yes/no answers from the same subjects: is the proportion of yes the same in each? With pairwise McNemar tests.',
     minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -813,6 +825,10 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Mediation of ${table.name}`;
     case 'elisa':
       return `Standard curve of ${table.name}`;
+    case 'blot':
+      return `Band ratios of ${table.name}`;
+    case 'protein':
+      return `Protein assay of ${table.name}`;
     case 'cochranq':
       return `Cochran's Q of ${table.name}`;
     case 'mh':
@@ -1079,8 +1095,6 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Quantile regression', type: 'quantreg' },
       { label: 'Multiple imputation (MICE) regression', type: 'mice' },
       { label: 'Repeated-measures correlation', type: 'rmcorr' },
-      { label: 'qPCR relative expression (ΔΔCt)', type: 'qpcr' },
-      { label: 'Standard curve assay (ELISA)', type: 'elisa' },
       { label: 'Meta-analysis', type: 'meta' },
       { label: 'Compare two ROC curves (paired)', type: 'rocCompare' },
       { label: 'Competing risks (cumulative incidence)', type: 'cmprisk' },
@@ -1113,6 +1127,15 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
   },
   { label: 'Curves from equations', items: [{ label: 'Plot a function', type: 'function' }] },
   { label: 'Simulate data', items: [{ label: 'Simulate XY data', type: 'simXY' }, { label: 'Simulate column data', type: 'simColumn' }, { label: 'Simulate 2x2 contingency table', type: 'sim2x2' }, { label: 'Monte Carlo analysis', type: 'montecarlo' }] },
+  {
+    label: 'Lab assays',
+    items: [
+      { label: 'Standard curve assay (ELISA)', type: 'elisa' },
+      { label: 'Western blot band ratios', type: 'blot' },
+      { label: 'Protein assay (Bradford or BCA)', type: 'protein' },
+      { label: 'qPCR relative expression (ΔΔCt)', type: 'qpcr' },
+    ],
+  },
 ];
 
 const RECENT_KEY = 'gs.recentAnalyses';

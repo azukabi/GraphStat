@@ -66,6 +66,7 @@ export type Dialog =
   | { kind: 'help'; page?: string }
   | { kind: 'tour' }
   | { kind: 'elisa' }
+  | { kind: 'assay'; type: import('./types').AnalysisType }
   | { kind: 'gallery' }
   | null;
 

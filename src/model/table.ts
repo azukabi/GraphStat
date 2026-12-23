@@ -1030,6 +1030,32 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvBlot',
+    label: 'Western blot: band intensities on two blots',
+    description: 'Invented band intensities of a target protein and its loading control, 12 lanes on two blots in three groups. Try Western blot band ratios.',
+    build: () =>
+      makeMultivarTable('Western blot', [
+        { title: "Sample", values: ["Lane 1", "Lane 2", "Lane 3", "Lane 4", "Lane 5", "Lane 6", "Lane 7", "Lane 8", "Lane 9", "Lane 10", "Lane 11", "Lane 12"] },
+        { title: "Group", values: ["Control", "Control", "Low dose", "Low dose", "High dose", "High dose", "Control", "Control", "Low dose", "Low dose", "High dose", "High dose"] },
+        { title: "Blot", values: ["1", "1", "1", "1", "1", "1", "2", "2", "2", "2", "2", "2"] },
+        { title: "Target", values: [6394, 6426, 11741, 11799, 24225, 22868, 5148, 4639, 9518, 8813, 13567, 15297] },
+        { title: "Loading control", values: [19472, 20447, 21095, 22473, 20348, 20469, 15458, 15292, 14591, 13152, 16028, 15107] },
+      ]),
+  },
+  {
+    id: 'mvProtein',
+    label: 'Protein assay (BCA): standards and six lysates',
+    description: 'An invented BCA assay: nine standards from 0 to 2000 µg/mL and six lysates in duplicate. Try Protein assay (Bradford or BCA) to get the volume to load.',
+    build: () =>
+      makeMultivarTable('Protein assay', [
+        { title: "Type", values: ["Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Blank", "Blank", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample", "Sample"] },
+        { title: "Sample", values: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "Liver 1", "Liver 1", "Liver 2", "Liver 2", "Kidney 1", "Kidney 1", "Kidney 2", "Kidney 2", "Cells A", "Cells A", "Cells B", "Cells B"] },
+        { title: "Concentration", values: [0, 0, 25, 25, 125, 125, 250, 250, 500, 500, 750, 750, 1000, 1000, 1500, 1500, 2000, 2000, null, null, null, null, null, null, null, null, null, null, null, null, null, null] },
+        { title: "Reading", values: [0.102, 0.101, 0.113, 0.132, 0.245, 0.253, 0.382, 0.389, 0.666, 0.662, 0.913, 0.913, 1.158, 1.165, 1.612, 1.623, 2.024, 2.023, 0.1, 0.097, 1.444, 1.447, 1.67, 1.653, 1.128, 1.119, 1.248, 1.253, 1.058, 1.07, 1.298, 1.307] },
+        { title: "Dilution", values: [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1] },
+      ]),
+  },
+  {
     id: 'mvCochran',
     label: "Three screening tests on 40 people",
     description: "Invented positive or negative results of three tests done on the same 40 people. Try Cochran's Q.",

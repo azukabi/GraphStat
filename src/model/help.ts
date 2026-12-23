@@ -97,7 +97,7 @@ export const HELP_PAGES: HelpPage[] = [
     id: 'elisa',
     title: 'ELISA and other standard curve assays',
     body: [
-      'Analyze > ELISA Assistant takes you from plate readings to concentrations and a group graph in one window.',
+      'Analyze > Lab Assistants > ELISA takes you from plate readings to concentrations and a group graph in one window.',
       '- Paste the readings of each plate, or load the plate reader\'s Excel or CSV file. Several plates can share one layout.',
       '- Mark the wells: choose Standard, Sample or Blank, drag across wells on the plate, then Apply. Standards can be a dilution series (top concentration and fold) or a typed list. Samples get a name, a group and a dilution factor.',
       '- Save the layout to use it again with the next plate.',

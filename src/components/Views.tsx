@@ -492,7 +492,7 @@ export function ResultsSheet({ id }: { id: Id }) {
                     {r.cells.map((c, j) => (
                       <td key={j} className={typeof c === 'number' ? 'num' : ''}>
                         {formatResult(r, c, j)}
-                        {j === 0 && r.stars && <span className="res-stars"> {r.stars}</span>}
+                        {j === starCell(r) && r.stars && <span className="res-stars"> {r.stars}</span>}
                       </td>
                     ))}
                   </tr>
@@ -833,4 +833,10 @@ function GraphContextMenu({ graphId, dsId, row, x, y, onClose }: { graphId: Id; 
       )}
     </div>
   );
+}
+
+/** Stars go beside the row's P value: the first cell formatted as a P value, else the first cell. */
+function starCell(r: { fmts?: string[] }): number {
+  const k = r.fmts?.indexOf('p') ?? -1;
+  return k >= 0 ? k : 0;
 }

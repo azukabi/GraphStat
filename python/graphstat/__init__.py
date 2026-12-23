@@ -6,6 +6,8 @@ import importlib
 # in the background (see warm_up) or when the first analysis needs them.
 
 ANALYSES = {
+    "blot": "assays.run_blot",
+    "protein": "assays.run_protein",
     "descriptive": "descriptive.run",
     "ttest.unpaired": "ttest.run_unpaired",
     "ttest": "ttest.run_ttests",

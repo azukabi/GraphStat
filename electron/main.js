@@ -338,7 +338,14 @@ async function buildMenu() {
         item('Recalculate All Analyses', 'analyze.recalcAll', 'CmdOrCtrl+Shift+R'),
         item('Power and Sample Size…', 'analyze.power'),
         item('Which Test?…', 'analyze.whichTest'),
-        item('ELISA Assistant (Standard Curve)…', 'analyze.elisa'),
+        {
+          label: 'Lab Assistants',
+          submenu: [
+            item('ELISA (Standard Curve)…', 'analyze.elisa'),
+            item('Western Blot (Band Ratios)…', 'analyze.assay:blot'),
+            item('Protein Assay (Bradford or BCA)…', 'analyze.assay:protein'),
+          ],
+        },
         {
           label: 'Quick Transform to a New Table',
           submenu: [

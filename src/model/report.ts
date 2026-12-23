@@ -120,6 +120,12 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'modelcomp':
       s.push('Candidate models with every combination of the predictors were fitted by maximum likelihood and ranked by the corrected Akaike information criterion (AICc), with Akaike weights and BIC.');
       break;
+    case 'blot':
+      s.push(`Band intensities were normalised to the loading control of each lane and expressed as fold change relative to the mean of the control lanes on the same blot; groups were compared ${p.log2 ? 'on log2 fold change ' : ''}by Welch's t test (two groups) or one-way ANOVA with Dunnett's test against the control.`);
+      break;
+    case 'protein':
+      s.push(`Protein concentrations were read from a ${p.model === '4pl' ? 'four-parameter logistic' : p.model === '5pl' ? 'five-parameter logistic' : p.model === 'loglog' ? 'log-log' : 'straight-line'} standard curve fitted to blank-subtracted standards and corrected for dilution.`);
+      break;
     case 'elisa': {
       const m: Record<string, string> = { '4pl': 'four-parameter logistic', '5pl': 'five-parameter logistic', linear: 'straight-line', loglog: 'log-log straight-line' };
       s.push(`Concentrations were read from a ${m[String(p.model ?? '4pl')] ?? 'four-parameter logistic'} standard curve${p.weighting === 'y2' ? ' weighted by 1/Y²' : ''}, fitted by least squares to the ${p.blank === false ? '' : 'blank-subtracted '}standards${p.scope === 'all' ? '' : ' of each plate'}, and multiplied by each sample's dilution factor; samples outside the range of the standards were not extrapolated.`);

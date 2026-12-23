@@ -737,3 +737,16 @@ legend { font-weight: 600; padding: 0 4px; }
 .gallery-count { font-size: 12px; margin-top: 6px; }
 .welcome-gallery { margin-top: 10px; display: block; margin-left: auto; margin-right: auto; }
 .help-try { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* Lab assistants (0.25) */
+.assay-dialog { display: flex; flex-direction: column; gap: 8px; }
+.assay-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.assay-paste { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+.assay-preview { max-height: 190px; overflow: auto; border: 1px solid var(--line, #d5d9df); border-radius: 6px; }
+.assay-preview table { border-collapse: collapse; font-size: 12px; width: 100%; }
+.assay-preview th, .assay-preview td { padding: 3px 8px; border-bottom: 1px solid #eef0f3; text-align: left; white-space: nowrap; }
+.assay-preview th { position: sticky; top: 0; background: #f5f7fa; }
+.assay-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.assay-imagej summary { cursor: pointer; font-weight: 600; }
+.assay-imagej-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 6px; }
+.assay-imagej-grid textarea { width: 100%; font-size: 12px; }

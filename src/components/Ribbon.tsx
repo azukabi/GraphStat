@@ -609,8 +609,8 @@ export function Ribbon() {
           disabled={!hasTables}
           items={() =>
             recent.length
-              ? [{ head: true, label: 'Recently used' }, ...recent.map((r) => ({ label: `${r.label}…`, cmd: `analyze.pick:${r.type}` })), { sep: true }, { label: 'Analyze Data…', cmd: 'analyze.new' }, { label: 'Which Test?…', cmd: 'analyze.whichTest' }]
-              : [{ label: 'Analyze Data…', cmd: 'analyze.new' }, { label: 'Which Test?…', cmd: 'analyze.whichTest' }]
+              ? [{ head: true, label: 'Recently used' }, ...recent.map((r) => ({ label: `${r.label}…`, cmd: `analyze.pick:${r.type}` })), { sep: true }, { label: 'Analyze Data…', cmd: 'analyze.new' }, { label: 'Which Test?…', cmd: 'analyze.whichTest' }, { sep: true }, { head: true, label: 'Lab assistants' }, { label: 'ELISA (Standard Curve)…', cmd: 'analyze.elisa' }, { label: 'Western Blot…', cmd: 'analyze.assay:blot' }, { label: 'Protein Assay…', cmd: 'analyze.assay:protein' }]
+              : [{ label: 'Analyze Data…', cmd: 'analyze.new' }, { label: 'Which Test?…', cmd: 'analyze.whichTest' }, { sep: true }, { head: true, label: 'Lab assistants' }, { label: 'ELISA (Standard Curve)…', cmd: 'analyze.elisa' }, { label: 'Western Blot…', cmd: 'analyze.assay:blot' }, { label: 'Protein Assay…', cmd: 'analyze.assay:protein' }]
           }
         />
         <Btn icon="exclude" title="Exclude or include the selected values" cmd="edit.exclude" disabled={kind !== 'table'} />

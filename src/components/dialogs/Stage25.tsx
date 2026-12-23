@@ -1,0 +1,311 @@
+// Lab assistants (0.25): paste a table from Excel, ImageJ or any software, say which column is
+// which, and Graph stat makes the table, the analysis and a graph of the groups.
+import { useMemo, useState } from 'react';
+import { Field, Modal } from '../Modal';
+import { closeDialog, showToast } from '../../model/store';
+import { addAssay } from '../../actions';
+import { readImportFile } from '../../file/importData';
+import { parsePasted } from '../../model/paste';
+import { analysisDef } from '../../model/analyses';
+import { findSample } from '../../model/gallery';
+import { makeMultivarTable } from '../../model/table';
+import type { AnalysisType, DataTable } from '../../model/types';
+import { ASSAY_ROLES, BlotSettings, ProteinSettings, roleColumn, type Role } from './Stage25Forms';
+import { Select } from './Stage24Forms';
+
+interface AssaySpec {
+  title: string;
+  intro: string;
+  sample: string;
+  graphName: string;
+  defaults: Record<string, unknown>;
+  /** Roles whose values stay words even when they look like numbers (blot "1", sample "12"). */
+  textRoles: string[];
+}
+
+export const ASSAYS: Partial<Record<AnalysisType, AssaySpec>> = {
+  blot: {
+    title: 'Western Blot Assistant',
+    intro: 'Paste one row per lane: its group, the target band and the loading control band (for example Area from ImageJ). Add a Blot column when lanes come from more than one blot.',
+    sample: 'mvBlot',
+    graphName: 'Fold change by group',
+    defaults: { control: '', log2: false, compare: 'auto' },
+    textRoles: ['sample', 'group', 'blot'],
+  },
+  protein: {
+    title: 'Protein Assay Assistant (Bradford or BCA)',
+    intro: 'Paste one row per well: Type (Standard, Blank or Sample), the sample name, the standard concentration, the reading and the dilution.',
+    sample: 'mvProtein',
+    graphName: '',
+    defaults: { model: 'linear', units: 'µg/mL', targetUg: 20, laneVolume: 20, ciLevel: 0.95 },
+    textRoles: ['type', 'sample'],
+  },
+};
+
+type Cols = { title: string; values: string[] }[];
+
+/** Columns from pasted text; the first row holds the titles when titles is on. */
+export function colsFromText(text: string, titles: boolean): Cols {
+  const p = parsePasted(text);
+  const rows = p.titles ? [p.titles, ...p.rows] : p.rows;
+  if (!rows.length) return [];
+  const head = titles ? rows[0] : rows[0].map((_, j) => `Column ${j + 1}`);
+  const body = titles ? rows.slice(1) : rows;
+  const width = Math.max(head.length, ...body.map((r) => r.length));
+  return Array.from({ length: width }, (_, j) => ({ title: (head[j] ?? '').trim() || `Column ${j + 1}`, values: body.map((r) => (r[j] ?? '').trim()) }));
+}
+
+function colsFromTable(t: DataTable): Cols {
+  return t.dataSets.map((d) => ({
+    title: d.title,
+    values: Array.from({ length: t.rowCount }, (_, i) => {
+      const tx = d.text?.[i];
+      if (tx) return tx;
+      const v = d.sub[0]?.[i];
+      return v === null || v === undefined ? '' : String(v);
+    }),
+  }));
+}
+
+const isNum = (s: string) => s !== '' && Number.isFinite(Number(s.replace(',', '.')));
+
+/**
+ * ImageJ's gel analyzer and Measure give one line per band. Reads the Area column when the
+ * pasted lines have titles, else the last number on each line.
+ */
+export function bandValues(text: string): number[] {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n').filter((l) => l.trim());
+  if (!lines.length) return [];
+  const split = (l: string) => l.split(/\t|,(?=\s*\S)|\s{2,}/).map((x) => x.trim());
+  const head = split(lines[0]);
+  const area = head.findIndex((h) => /^(area|intdens|rawintdens|integrated density)$/i.test(h));
+  const body = head.some((h) => h && !isNum(h)) ? lines.slice(1) : lines;
+  const out: number[] = [];
+  for (const l of body) {
+    const cells = split(l);
+    const pick = area >= 0 ? cells[area] : [...cells].reverse().find(isNum);
+    if (pick !== undefined && isNum(pick)) out.push(Number(pick.replace(',', '.')));
+  }
+  return out;
+}
+
+/** "Control x2, Drug x2" or one name per line; a list shorter than the lanes repeats. */
+export function laneGroups(text: string, lanes: number): string[] {
+  const parts = text.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
+  const list: string[] = [];
+  for (const p of parts) {
+    const m = p.match(/^(.*?)\s*[x×*]\s*(\d+)$/i);
+    if (m && m[1]) for (let k = 0; k < Number(m[2]); k++) list.push(m[1].trim());
+    else list.push(p);
+  }
+  if (!list.length) return [];
+  return Array.from({ length: lanes }, (_, i) => list[i % list.length]);
+}
+
+/** Builds the analysis table: words stay words in the text roles; other columns become numbers where they can. */
+export function buildAssayTable(name: string, cols: Cols, textCols: string[]): DataTable {
+  const n = Math.max(0, ...cols.map((c) => c.values.length));
+  const vars = cols.map((c) => {
+    const vals = Array.from({ length: n }, (_, i) => c.values[i] ?? '');
+    const asText = textCols.includes(c.title) || vals.some((v) => v !== '' && !isNum(v));
+    return { title: c.title, values: vals.map((v) => (v === '' ? null : asText ? v : Number(v.replace(',', '.')))) };
+  });
+  return makeMultivarTable(name, vars);
+}
+
+export function AssayDialog({ type }: { type: AnalysisType }) {
+  const spec = ASSAYS[type];
+  const roles: Role[] = ASSAY_ROLES[type] ?? [];
+  const [cols, setCols] = useState<Cols>([]);
+  const [text, setText] = useState('');
+  const [titles, setTitles] = useState(true);
+  const [params, setParams] = useState<Record<string, unknown>>(() => ({ ...(spec?.defaults ?? {}) }));
+  const [name, setName] = useState(() => analysisDef(type)?.label.replace(/ \(.*\)$/, '') ?? 'Assay');
+  const [groupGraph, setGroupGraph] = useState(true);
+  // ImageJ lanes (blot)
+  const [tBands, setTBands] = useState('');
+  const [lBands, setLBands] = useState('');
+  const [groupsText, setGroupsText] = useState('');
+  const [blotName, setBlotName] = useState('1');
+  const names = cols.map((c) => c.title);
+  const set = (p: Record<string, unknown>) => setParams((x) => ({ ...x, ...p }));
+
+  const groups = useMemo(() => {
+    const r = roles.find((x) => x.key === 'group');
+    const col = r ? cols.find((c) => c.title === roleColumn(r, params, names)) : undefined;
+    return col ? [...new Set(col.values.filter(Boolean))] : [];
+  }, [cols, params, names, roles]);
+
+  if (!spec) return null;
+
+  const usePaste = (t: string) => {
+    setText(t);
+    setCols(colsFromText(t, titles));
+  };
+  const loadFile = async () => {
+    const picked = await window.gs.importPick();
+    if (!picked) return;
+    try {
+      const f = readImportFile(picked.name, picked.bytes);
+      const grid = f.sheets[0]?.grid ?? [];
+      usePaste(grid.map((r) => r.join('\t')).join('\n'));
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : String(e), 'error');
+    }
+  };
+  const loadExample = () => {
+    const s = findSample(spec.sample);
+    if (!s) return;
+    const c = colsFromTable(s.build());
+    setCols(c);
+    setText([c.map((x) => x.title).join('\t'), ...Array.from({ length: c[0]?.values.length ?? 0 }, (_, i) => c.map((x) => x.values[i]).join('\t'))].join('\n'));
+  };
+  const addLanes = () => {
+    const tv = bandValues(tBands);
+    const lv = bandValues(lBands);
+    if (!tv.length || !lv.length) return showToast('Paste the target bands and the loading control bands.', 'error');
+    if (tv.length !== lv.length) return showToast(`${tv.length} target bands but ${lv.length} loading control bands: each lane needs both.`, 'error');
+    const gs = laneGroups(groupsText, tv.length);
+    if (!gs.length) return showToast('Type the group of each lane, for example "Control x2, Drug x2".', 'error');
+    const base: Cols = cols.length ? cols : ['Sample', 'Group', 'Blot', 'Target', 'Loading control'].map((t) => ({ title: t, values: [] }));
+    const byRole = (k: string) => {
+      const r = roles.find((x) => x.key === k)!;
+      return base.findIndex((c) => c.title === (roleColumn(r, params, base.map((b) => b.title)) || r.def));
+    };
+    const next = base.map((c) => ({ ...c, values: [...c.values] }));
+    const start = next[0]?.values.length ?? 0;
+    const put = (k: string, vals: string[]) => {
+      let j = byRole(k);
+      if (j < 0) {
+        next.push({ title: roles.find((x) => x.key === k)!.def, values: Array(start).fill('') });
+        j = next.length - 1;
+      }
+      next[j].values.push(...vals);
+    };
+    put('sample', tv.map((_, i) => `Blot ${blotName || '1'} lane ${i + 1}`));
+    put('group', gs);
+    put('blot', tv.map(() => blotName || '1'));
+    put('target', tv.map(String));
+    put('loading', lv.map(String));
+    const len = Math.max(...next.map((c) => c.values.length));
+    next.forEach((c) => {
+      while (c.values.length < len) c.values.push('');
+    });
+    setCols(next);
+    setTBands('');
+    setLBands('');
+    setBlotName(String((Number(blotName) || 1) + 1));
+    showToast(`Added ${tv.length} lanes.`);
+  };
+
+  const ok = () => {
+    const missing = roles.filter((r) => !r.optional && !roleColumn(r, params, names));
+    if (!cols.length) return showToast('Paste your table first, or load a file or the example.', 'error');
+    if (missing.length) return showToast(`Pick the column for: ${missing.map((r) => r.label).join(', ')}.`, 'error');
+    const textCols = spec.textRoles.map((k) => roleColumn(roles.find((r) => r.key === k)!, params, names)).filter(Boolean);
+    const table = buildAssayTable(name.trim() || 'Assay', cols, textCols);
+    const columns = Object.fromEntries(roles.map((r) => [r.key, roleColumn(r, params, names)]));
+    addAssay(type, table, { ...params, columns }, { groupGraph: groupGraph && !!spec.graphName, graphName: spec.graphName });
+    closeDialog();
+  };
+
+  const preview = cols.length ? Math.min(8, cols[0].values.length) : 0;
+  return (
+    <Modal title={spec.title} onOk={ok} okLabel="Create" onCancel={closeDialog} width={820}>
+      <div className="assay-dialog">
+        <p className="muted">{spec.intro}</p>
+        <div className="assay-tools">
+          <button className="btn" onClick={loadFile}>
+            Load from a file…
+          </button>
+          <button className="btn assay-example" onClick={loadExample}>
+            Use the example
+          </button>
+          <label className="check-row">
+            <input type="checkbox" checked={titles} onChange={(e) => { setTitles(e.target.checked); if (text) setCols(colsFromText(text, e.target.checked)); }} /> First row holds the column titles
+          </label>
+        </div>
+        <textarea className="inp assay-paste" rows={5} placeholder="Paste here (Ctrl+V) from Excel, ImageJ or any table" value={text} onChange={(e) => usePaste(e.target.value)} />
+        {type === 'blot' && (
+          <details className="assay-imagej">
+            <summary>Or add lanes from ImageJ results</summary>
+            <div className="assay-imagej-grid">
+              <Field label="Target bands (paste the Results)">
+                <textarea className="inp ij-target" rows={4} value={tBands} onChange={(e) => setTBands(e.target.value)} />
+              </Field>
+              <Field label="Loading control bands">
+                <textarea className="inp ij-loading" rows={4} value={lBands} onChange={(e) => setLBands(e.target.value)} />
+              </Field>
+              <Field label="Group of each lane, in order">
+                <textarea className="inp ij-groups" rows={4} placeholder="Control x2, Low dose x2, High dose x2" value={groupsText} onChange={(e) => setGroupsText(e.target.value)} />
+              </Field>
+            </div>
+            <div className="assay-tools">
+              <Field label="Blot">
+                <input className="inp ij-blot" style={{ width: 60 }} value={blotName} onChange={(e) => setBlotName(e.target.value)} />
+              </Field>
+              <button className="btn ij-add" onClick={addLanes}>
+                Add these lanes
+              </button>
+              <span className="muted small">Uses the Area column, or the last number on each line. Add each blot in turn.</span>
+            </div>
+          </details>
+        )}
+        {preview > 0 && (
+          <div className="assay-preview">
+            <table>
+              <thead>
+                <tr>
+                  {cols.map((c, j) => (
+                    <th key={j}>{c.title}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {Array.from({ length: preview }, (_, i) => (
+                  <tr key={i}>
+                    {cols.map((c, j) => (
+                      <td key={j}>{c.values[i]}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="muted small">{cols[0].values.length} rows</div>
+          </div>
+        )}
+        <div className="assay-cols">
+          <div>
+            <div className="side-head">Which column is which</div>
+            {roles.map((r) => {
+              const v = roleColumn(r, params, names);
+              return (
+                <Field key={r.key} label={r.label}>
+                  <Select
+                    className={`role-${r.key}`}
+                    value={v}
+                    onChange={(x) => set({ columns: { ...((params.columns as Record<string, string>) ?? {}), [r.key]: x } })}
+                    options={[...(r.optional || !v ? ([['', r.optional ? '(none)' : '(pick a column)']] as [string, string][]) : []), ...names.map((nm) => [nm, nm] as [string, string])]}
+                  />
+                </Field>
+              );
+            })}
+          </div>
+          <div>
+            <div className="side-head">Settings</div>
+            {type === 'blot' && <BlotSettings params={params} set={set} groups={groups} />}
+            {type === 'protein' && <ProteinSettings params={params} set={set} />}
+            <Field label="Table name">
+              <input className="inp assay-name" value={name} onChange={(e) => setName(e.target.value)} />
+            </Field>
+            {spec.graphName && (
+              <label className="check-row">
+                <input type="checkbox" checked={groupGraph} onChange={(e) => setGroupGraph(e.target.checked)} /> Also make a graph of the groups, with a test
+              </label>
+            )}
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+}

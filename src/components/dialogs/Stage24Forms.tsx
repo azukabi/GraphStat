@@ -75,7 +75,7 @@ function ElisaForm({ params, set }: Stage11Props) {
   return (
     <div className="form elisa-form">
       <p className="muted">
-        Fits a standard curve to the Standard wells, reads each sample's concentration off it and multiplies it by the dilution. The table needs the columns Type (Blank, Standard or Sample), Concentration, Dilution, Sample, Group and Reading; Analyze &gt; ELISA Assistant makes it for you.
+        Fits a standard curve to the Standard wells, reads each sample's concentration off it and multiplies it by the dilution. The table needs the columns Type (Blank, Standard or Sample), Concentration, Dilution, Sample, Group and Reading; Analyze &gt; Lab Assistants &gt; ELISA makes it for you.
       </p>
       <ElisaSettings params={params} set={set} />
     </div>
