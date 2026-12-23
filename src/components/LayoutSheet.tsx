@@ -1,6 +1,6 @@
 // Layout pages (0.13): arrange graphs, text and pictures on one page, then print or export the page.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { edit, setActive, showToast, useStore } from '../model/store';
+import { edit, openDialog, setActive, showToast, useStore } from '../model/store';
 import type { Id, Layout, LayoutItem } from '../model/types';
 import { graphTable } from '../model/table';
 import { newId } from '../model/ids';
@@ -285,18 +285,22 @@ export function LayoutSheet({ id }: { id: Id }) {
         >
           Picture…
         </button>
-        <button
-          className="btn small layout-letters"
-          title="Label the graphs A, B, C… from top left, row by row"
-          onClick={() =>
-            changeLayout(id, 'Panel letters', (l) => {
-              const gs = l.items.filter((x) => x.kind === 'graph');
-              const on = gs.some((x) => !x.label);
-              [...gs].sort((a, b) => (Math.abs(a.y - b.y) > 20 ? a.y - b.y : a.x - b.x)).forEach((x, i) => (x.label = on ? panelLetter(l, i) : undefined));
-            })
-          }
-        >
-          A B C
+        <label className="check-row layout-letters" title="Label the graphs A, B, C… from top left, row by row; the letters follow when graphs are added, moved or removed">
+          <input
+            type="checkbox"
+            checked={!!layout.autoLetters}
+            onChange={(e) => {
+              const on = e.target.checked;
+              changeLayout(id, on ? 'Panel letters on' : 'Panel letters off', (l) => {
+                l.autoLetters = on;
+                if (!on) l.items.forEach((x) => x.kind === 'graph' && delete x.label);
+              });
+            }}
+          />{' '}
+          Panel letters
+        </label>
+        <button className="btn small layout-check" title="Check that every graph on this page uses the same font, text sizes and colours" onClick={() => openDialog({ kind: 'figureCheck', layoutId: id })}>
+          Check figure…
         </button>
         <select
           className="inp sm layout-letter-style"

@@ -1,3 +1,4 @@
+import { SuperPlot } from './SuperPlot';
 import type { DataTable, Graph } from '../model/types';
 import { ColumnGraph, type Bracket, type GraphEvents } from './ColumnGraph';
 import { XYGraph, type FitCurve } from './XYGraph';
@@ -25,6 +26,7 @@ export function AnyGraph({ graph, table, events, brackets, fits }: { graph: Grap
   if (graph.type === 'ridgeline' && (table.kind === 'column' || table.kind === 'multivar') && table.yFormat === 'raw') return <RidgeGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'slope' && (table.kind === 'column' || table.kind === 'multivar')) return <SlopeGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'radar' && (table.kind === 'grouped' || table.kind === 'multivar')) return <RadarGraph graph={graph} table={table} events={events} />;
+  if (graph.type === 'superplot' && table.kind === 'multivar') return <SuperPlot graph={graph} table={table} events={events} />;
   if (graph.type === 'forest' && table.kind === 'multivar') return <ForestGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'heatmap' && table.kind === 'multivar') {
     // Text columns (categories) have no values to colour.

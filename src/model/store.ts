@@ -6,6 +6,7 @@ import type { AnalysisResult, Id, Project, SheetKind } from './types';
 import { newId } from './ids';
 import { refreshFormulas } from './dataTools';
 import { syncAutoTitles } from './units';
+import { syncPanelLetters } from '../graph/figureCheck';
 
 enablePatches();
 
@@ -67,6 +68,7 @@ export type Dialog =
   | { kind: 'tour' }
   | { kind: 'elisa' }
   | { kind: 'assay'; type: import('./types').AnalysisType }
+  | { kind: 'figureCheck'; layoutId: Id }
   | { kind: 'gallery' }
   | null;
 
@@ -149,6 +151,7 @@ export function edit(label: string, recipe: (p: Draft<Project>) => void) {
     // Formula columns (0.19) follow the columns they are computed from, in the same undo step.
     for (const t of Object.values(p.tables)) if (t.dataSets.some((d) => d.formula)) refreshFormulas(t as Project['tables'][string]);
     syncAutoTitles(p.graphs as Project['graphs'], p.tables as Project['tables']);
+    if (p.layouts) syncPanelLetters(p.layouts as NonNullable<Project['layouts']>);
   });
   if (!patches.length) return;
   set((s) => ({

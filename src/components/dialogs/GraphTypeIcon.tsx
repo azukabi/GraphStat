@@ -371,6 +371,17 @@ export function GraphTypeIcon({ type }: { type: Graph['type'] }) {
           <path d="M4,32C16,32 22,18 28,18C34,18 36,32 44,32Z" fill="#00b37e" fillOpacity={0.8} />
         </svg>
       );
+    case 'superplot':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          {[[12, 20, '#0057ff'], [15, 24, '#ff1e56'], [10, 17, '#00b37e'], [33, 12, '#0057ff'], [36, 9, '#ff1e56'], [31, 14, '#00b37e'], [14, 26, '#0057ff'], [34, 7, '#ff1e56']].map(([x, y, c], i) => (
+            <circle key={i} cx={x as number} cy={y as number} r={1.6} fill={c as string} fillOpacity={0.5} />
+          ))}
+          <circle cx={13} cy={21} r={3.2} fill="#0057ff" stroke="#fff" />
+          <circle cx={35} cy={10} r={3.2} fill="#ff1e56" stroke="#fff" />
+          <line x1={4} x2={44} y1={33} y2={33} stroke="#999" />
+        </svg>
+      );
     case 'forest':
       return (
         <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>

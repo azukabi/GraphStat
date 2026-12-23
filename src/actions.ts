@@ -9,7 +9,7 @@ import { showSheetNotes } from './components/SheetNotes';
 import { readImportFile } from './file/importData';
 import { runOnce } from './stats/engine';
 import { closeDialog, deleteSheet, edit, emptyProject, loadProject, openDialog, redo, selectDrawing, selectedIds, setActive, setSnap, setTool, showToast, undo, useStore, type DrawTool } from './model/store';
-import type { AnalysisType, DataTable, Drawing, Id, Project } from './model/types';
+import type { AnalysisType, DataTable, Drawing, Graph, Id, Project } from './model/types';
 import UTIF from 'utif';
 import { copyGraphImage, graphSvg } from './graph/export';
 import { drawingBox } from './graph/drawings';
@@ -21,14 +21,15 @@ import { ANALYSES, analysisDef, analysisName, appliesTo } from './model/analyses
 import { newId } from './model/ids';
 import { exportLayout, printLayout } from './components/LayoutSheet';
 import { buildReportHtml } from './file/report';
-import { makeContingencyTable, makeGroupedTable, makeMultivarTable, makeTable, makeXYTable, graphTable, canShareGraph, formatHasN } from './model/table';
+import { makeContingencyTable, makeGroupedTable, makeMultivarTable, makeTable, makeXYTable, graphTable, canShareGraph, formatHasN, SAMPLE_GRAPH } from './model/table';
 import { importPrismBytes, openWithDialog, save } from './file/io';
 import { forgetResults } from './stats/engine';
 import { cvdReport } from './components/dialogs/Stage21';
 import { findSample } from './model/gallery';
 
-export function addTable(table: DataTable) {
+export function addTable(table: DataTable, graphType?: Graph['type']) {
   const graph = makeGraph(table);
+  if (graphType) graph.type = graphType;
   // Survival analysis runs by itself, as soon as there is a survival table.
   const auto = ANALYSES.filter((a) => a.automatic && appliesTo(a, table));
   edit(`New table ${table.name}`, (p) => {
@@ -473,7 +474,7 @@ export function runCommand(cmd: string) {
       const graphsNow = p.order.filter((g) => p.graphs[g]);
       edit('New layout', (d) => {
         d.layouts ??= {};
-        d.layouts[lid] = { id: lid, name: uniqueName('Layout 1'), orientation: 'portrait', items: [] };
+        d.layouts[lid] = { id: lid, name: uniqueName('Layout 1'), orientation: 'portrait', items: [], autoLetters: true };
         d.order.push(lid);
       });
       setActive(lid);
@@ -1136,6 +1137,6 @@ export function openSample(id: string, analyze: boolean) {
   if (!s) return;
   const t = s.build();
   t.name = uniqueName(t.name);
-  addTable(t);
+  addTable(t, SAMPLE_GRAPH[id]);
   if (analyze && s.analysis) runCommand(`analyze.pick:${s.analysis}`);
 }

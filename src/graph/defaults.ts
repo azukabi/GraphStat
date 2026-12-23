@@ -454,12 +454,13 @@ export const HEAT_TAB: GraphTab = { id: 'heat', label: 'Heat Map', plot: 'heat',
 export const FOREST_TAB: GraphTab = { id: 'forest', label: 'Forest', plot: 'none', types: [{ id: 'forest', label: 'Forest plot', rawOnly: true }] };
 export const SETS_TAB: GraphTab = { id: 'sets', label: 'Sets', plot: 'none', types: [{ id: 'venn', label: 'Venn diagram (2 or 3 sets)', rawOnly: true }, { id: 'upset', label: 'UpSet plot (any number of sets)', rawOnly: true }] };
 export const RADAR_TAB: GraphTab = { id: 'radar', label: 'Radar', plot: 'none', types: [{ id: 'radar', label: 'Radar chart (each row a shape, each column a spoke)', rawOnly: true }] };
+export const SUPER_TAB: GraphTab = { id: 'superplot', label: 'SuperPlot', plot: 'none', types: [{ id: 'superplot', label: 'SuperPlot (cells coloured by experiment, experiment means on top)', rawOnly: true }] };
 export const MATRIX_TAB: GraphTab = { id: 'matrix', label: 'Scatterplot matrix', plot: 'none', types: [{ id: 'scatterMatrix', label: 'Scatterplot matrix', rawOnly: true }] };
 
 /** The Change Graph Type tabs for a table. */
 export function catalogFor(table: DataTable): { label: string; tabs: GraphTab[] } {
   const cat = GRAPH_CATALOG[familyOf(table)];
-  return table.kind === 'multivar' ? { label: 'Multiple variables', tabs: [...cat.tabs, BUBBLE_TAB, MATRIX_TAB, PANELS_TAB, HEAT_TAB, FOREST_TAB, SETS_TAB, RADAR_TAB] } : cat;
+  return table.kind === 'multivar' ? { label: 'Multiple variables', tabs: [...cat.tabs, BUBBLE_TAB, MATRIX_TAB, PANELS_TAB, HEAT_TAB, FOREST_TAB, SETS_TAB, RADAR_TAB, SUPER_TAB] } : cat;
 }
 
 export function tabOfType(family: GraphFamily, type: Graph['type']): GraphTab {
@@ -467,6 +468,7 @@ export function tabOfType(family: GraphFamily, type: Graph['type']): GraphTab {
   if (type === 'scatterMatrix') return MATRIX_TAB;
   if (type === 'panels') return PANELS_TAB;
   if (type === 'forest') return FOREST_TAB;
+  if (type === 'superplot') return SUPER_TAB;
   if (type === 'venn' || type === 'upset') return SETS_TAB;
   if (type === 'radar') return family === 'grouped' ? RADAR_GROUPED_TAB : RADAR_TAB;
   if (type === 'heatmap' && family !== 'grouped' && family !== 'contingency') return HEAT_TAB;

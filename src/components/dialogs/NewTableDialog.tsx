@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Modal } from '../Modal';
 import { closeDialog } from '../../model/store';
-import { MULTIVAR_SAMPLES, NESTED_SAMPLES, makeMultivarTable, makeNestedTable, CONTINGENCY_SAMPLES, GROUPED_SAMPLES, PARTS_SAMPLES, makePartsTable, SAMPLES, SURVIVAL_SAMPLES, XY_SAMPLES, makeContingencyTable, makeGroupedTable, makeSurvivalTable, makeTable, makeXYTable, Y_FORMAT_LABELS } from '../../model/table';
+import { SAMPLE_GRAPH, MULTIVAR_SAMPLES, NESTED_SAMPLES, makeMultivarTable, makeNestedTable, CONTINGENCY_SAMPLES, GROUPED_SAMPLES, PARTS_SAMPLES, makePartsTable, SAMPLES, SURVIVAL_SAMPLES, XY_SAMPLES, makeContingencyTable, makeGroupedTable, makeSurvivalTable, makeTable, makeXYTable, Y_FORMAT_LABELS } from '../../model/table';
 import type { YFormat } from '../../model/types';
 import { addTable, uniqueName } from '../../actions';
 
@@ -38,7 +38,7 @@ export function NewTableDialog() {
     if (mode === 'sample') {
       const t = samples.find((s) => s.id === sample)!.build();
       t.name = uniqueName(t.name);
-      addTable(t);
+      addTable(t, SAMPLE_GRAPH[sample]);
     } else if (kind === 'contingency') {
       addTable(makeContingencyTable(uniqueName('Contingency 1'), ['Group 1', 'Group 2'], null));
     } else if (kind === 'nested') {

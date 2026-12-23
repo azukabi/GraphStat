@@ -81,6 +81,8 @@ export type ColumnGraphType =
   | 'ridgeline' | 'venn' | 'upset'
   // 0.24
   | 'slope' | 'radar'
+  // 0.25
+  | 'superplot'
   // XY family
   | 'xy' | 'xyLine' | 'xyLineOnly' | 'xySpikes' | 'xyArea'
   // survival family
@@ -297,6 +299,8 @@ export interface Graph {
   /** Heat map graphs (0.20): colour map, value labels and optional scaling of each row or column to z scores. */
   heat?: { map?: string; values?: boolean; scale?: 'none' | 'row' | 'column'; cell?: number; cluster?: 'none' | 'rows' | 'columns' | 'both' };
   /** Forest plot graphs (0.20) from a multiple variables table: the label, estimate and limit columns (data set positions). */
+  /** SuperPlot (0.25): column indexes of the condition, experiment and value, and options. */
+  superplot?: { condition: number; experiment: number; value: number; link: boolean; test: boolean };
   forest?: { label: number | null; est: number; lo: number; hi: number; log?: boolean; ref?: number };
   /** 5 for graphs made by version 0.5 or later. */
   schema?: number;
@@ -417,6 +421,8 @@ export interface Layout {
   heightMm?: number;
   /** How the panel letters look (0.22). */
   letterStyle?: 'upper' | 'lower' | 'paren' | 'upperParen';
+  /** Panel letters follow the graphs as they are added, moved or removed (0.25). */
+  autoLetters?: boolean;
   /** Resolution used when the page is exported as a picture. */
   dpi?: number;
 }

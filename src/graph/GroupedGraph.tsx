@@ -84,7 +84,6 @@ export function GroupedGraph({ graph, table, events, brackets = [] }: { graph: G
   const gap = Math.max(14, bw * 0.8);
   const W = nGroups * (groupW + gap);
   const groupX0 = (r: number) => r * (groupW + gap) + gap / 2;
-  const horiz0 = g.direction === 'horizontal';
   const Y = makeScale(g.y, ext, [H, 0], true, anyBars);
   const fy = tickFormatter(g.y, Y.ticks, Y.log);
   const py = (v: number) => Y.s(v) as number;
@@ -102,7 +101,7 @@ export function GroupedGraph({ graph, table, events, brackets = [] }: { graph: G
   const placed: { x1: number; x2: number; yy: number; label: string }[] = [];
   const st = g.stars;
   const starFs = st?.fontSize ?? 14;
-  const canBracket = !stacked && !horiz0;
+  const canBracket = !stacked;
   if (canBracket && brackets.length) {
     const dist = st?.distance ?? 8;
     // Top of each bar or point cloud, by position along the axis.
@@ -247,6 +246,18 @@ export function GroupedGraph({ graph, table, events, brackets = [] }: { graph: G
     );
   });
 
+  const stColor = st?.color ?? fsx.color;
+  const stW = st?.lineWidth ?? 1;
+  const stStyle = st?.style ?? 'bracket';
+  const bracketMarks = placed.map((b, i) => (
+    <g key={`br${i}`} className="sig-bracket" stroke={stColor} fill="none">
+      <path d={stStyle === 'line' ? `M${b.x1},${b.yy}H${b.x2}` : stStyle === 'lineTicks' ? `M${b.x1},${b.yy + 3}V${b.yy - 3}M${b.x1},${b.yy}H${b.x2}M${b.x2},${b.yy + 3}V${b.yy - 3}` : `M${b.x1},${b.yy + 5}V${b.yy}H${b.x2}V${b.yy + 5}`} strokeWidth={stW} />
+      <text x={(b.x1 + b.x2) / 2} y={b.yy - 3} {...uprightText(horiz, (b.x1 + b.x2) / 2, b.yy - 3)} fontSize={starFs} fill={stColor} stroke="none">
+        {b.label}
+      </text>
+    </g>
+  ));
+
   if (horiz && rows.length > 0) {
     return (
       <HorizontalLayout
@@ -261,10 +272,12 @@ export function GroupedGraph({ graph, table, events, brackets = [] }: { graph: G
           <>
             {g.baseline !== 'hide' && anyBars && !Y.log && baseY > 0.5 && baseY < H - 0.5 && <line className="baseline" x1={0} x2={W} y1={baseY} y2={baseY} stroke={fsx.color} strokeWidth={fsx.width * 0.8} />}
             {marks}
+            {bracketMarks}
           </>
         }
         legendItems={legendItems}
         legendW={legendW}
+        extraRight={extraTop}
         events={ev}
         onLegend={ev ? clickDs : undefined}
       />
@@ -281,14 +294,7 @@ export function GroupedGraph({ graph, table, events, brackets = [] }: { graph: G
         <Frame g={g} W={W} H={H} />
         <YAxis g={g} axis={g.y} H={H} W={W} sc={Y} fmt={fy} ml={ml} onAxis={ev ? () => ev.onAxis?.('y') : undefined} />
         {marks}
-        {placed.map((b, i) => (
-          <g key={`br${i}`} className="sig-bracket" stroke={fsx.color} fill="none">
-            <path d={`M${b.x1},${b.yy + 5}V${b.yy}H${b.x2}V${b.yy + 5}`} strokeWidth={1} />
-            <text x={(b.x1 + b.x2) / 2} y={b.yy - 3} textAnchor="middle" fontSize={starFs} fill={fsx.color} stroke="none">
-              {b.label}
-            </text>
-          </g>
-        ))}
+        {bracketMarks}
         <g onDoubleClick={() => ev?.onAxis?.('x')} style={ev ? { cursor: 'pointer' } : undefined} className="x-axis">
           <rect x={0} y={H + 2} width={W} height={mb - 4} fill="transparent" />
           {ev && <AxisHandle g={g} x={W} y={H + frameStyle(g).offset} dir="h" length={W} />}

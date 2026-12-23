@@ -2,14 +2,15 @@
 // which, and Graph stat makes the table, the analysis and a graph of the groups.
 import { useMemo, useState } from 'react';
 import { Field, Modal } from '../Modal';
-import { closeDialog, showToast } from '../../model/store';
+import { closeDialog, edit, showToast, useStore } from '../../model/store';
+import { checkFigure, makeConsistent } from '../../graph/figureCheck';
 import { addAssay } from '../../actions';
 import { readImportFile } from '../../file/importData';
 import { parsePasted } from '../../model/paste';
 import { analysisDef } from '../../model/analyses';
 import { findSample } from '../../model/gallery';
 import { makeMultivarTable } from '../../model/table';
-import type { AnalysisType, DataTable } from '../../model/types';
+import type { AnalysisType, DataTable, Graph, Id, Layout } from '../../model/types';
 import { ASSAY_ROLES, BlotSettings, KineticsSettings, ParticleSettings, ProteinSettings, TimecourseSettings, ViabilitySettings, roleColumn, type Role } from './Stage25Forms';
 import { Select } from './Stage24Forms';
 
@@ -346,6 +347,53 @@ export function AssayDialog({ type }: { type: AnalysisType }) {
           </div>
         </div>
       </div>
+    </Modal>
+  );
+}
+
+/** Figure check (0.25): differences in font, text sizes and colours between the graphs of a page. */
+export function FigureCheckDialog({ layoutId }: { layoutId: Id }) {
+  const layout = useStore((s) => s.project.layouts?.[layoutId]);
+  const graphs = useStore((s) => s.project.graphs);
+  const issues = useMemo(() => (layout ? checkFigure(layout, graphs) : []), [layout, graphs]);
+  if (!layout) return null;
+  const fix = () => {
+    edit('Make the figure consistent', (p) => {
+      const l = p.layouts?.[layoutId];
+      if (l) makeConsistent(l as Layout, p.graphs as Record<string, Graph>);
+    });
+    showToast('Every graph on the page now uses the same font, sizes and colours.');
+  };
+  return (
+    <Modal title={`Check figure: ${layout.name}`} onOk={closeDialog} okLabel="Close" onCancel={closeDialog} width={620}>
+      {issues.length === 0 ? (
+        <p className="chk-ok figure-ok">Every graph on this page uses the same font, text sizes, colour scheme and frame.</p>
+      ) : (
+        <>
+          <table className="res-table figure-issues">
+            <thead>
+              <tr>
+                <th>Setting</th>
+                <th>Most graphs</th>
+                <th>Different</th>
+              </tr>
+            </thead>
+            <tbody>
+              {issues.map((is) => (
+                <tr key={is.what}>
+                  <td>{is.what}</td>
+                  <td>{is.common}</td>
+                  <td>{is.odd.map((o) => `${o.graph}: ${o.value}`).join('; ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <button className="btn figure-fix" onClick={fix}>
+            Make them all like most graphs
+          </button>
+        </>
+      )}
+      <p className="muted small">Panels of one figure read best with one font, the same text sizes and one set of colours.</p>
     </Modal>
   );
 }

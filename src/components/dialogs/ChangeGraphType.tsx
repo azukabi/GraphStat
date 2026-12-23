@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { forestSpec } from '../../graph/ForestGraph';
+import { superSpec } from '../../graph/SuperPlot';
 import { graphTable } from '../../model/table';
 import { Modal } from '../Modal';
 import { closeDialog, edit, showToast, useStore } from '../../model/store';
@@ -130,6 +131,36 @@ export function ForestChoice({ draft, setDraft, table }: { draft: Graph; setDraf
   );
 }
 
+export function SuperChoice({ draft, setDraft, table }: { draft: Graph; setDraft: (g: Graph) => void; table: DataTable }) {
+  const s = superSpec(draft, table);
+  const set = (patch: Partial<NonNullable<Graph['superplot']>>) => setDraft({ ...draft, superplot: { ...s, ...patch } });
+  const pick = (label: string, cls: string, value: number, onChange: (v: number) => void) => (
+    <label className="bubble-pick">
+      {label}{' '}
+      <select className={`inp ${cls}`} value={value} onChange={(e) => onChange(Number(e.target.value))}>
+        {table.dataSets.map((d, i) => (
+          <option key={d.id} value={i}>
+            {d.title}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  return (
+    <div className="bubble-choice super-choice">
+      {pick('Condition:', 'super-condition', s.condition, (v) => set({ condition: v }))}
+      {pick('Experiment:', 'super-experiment', s.experiment, (v) => set({ experiment: v }))}
+      {pick('Value:', 'super-value', s.value, (v) => set({ value: v }))}
+      <label className="bubble-pick">
+        <input type="checkbox" checked={s.link} onChange={(e) => set({ link: e.target.checked })} /> Join each experiment's means
+      </label>
+      <label className="bubble-pick">
+        <input type="checkbox" className="super-test" checked={s.test} onChange={(e) => set({ test: e.target.checked })} /> Test the experiment means
+      </label>
+    </div>
+  );
+}
+
 export function BubbleChoice({ draft, setDraft, table }: { draft: Graph; setDraft: (g: Graph) => void; table: DataTable }) {
   const b = bubbleSpec(draft, table);
   const set = (patch: Partial<NonNullable<Graph['bubble']>>) => setDraft({ ...draft, bubble: { ...b, ...patch } });
@@ -255,6 +286,7 @@ export function ChangeGraphTypeDialog({ graphId }: { graphId: Id }) {
           <div className="bold">{typeLabel(draft.type)}</div>
           {draft.type === 'bubble' && <BubbleChoice draft={draft} setDraft={setDraft} table={table} />}
           {draft.type === 'forest' && <ForestChoice draft={draft} setDraft={setDraft} table={table} />}
+          {draft.type === 'superplot' && <SuperChoice draft={draft} setDraft={setDraft} table={table} />}
           {tabOfType(family, draft.type).plot !== 'none' && (
             <div className="cgt-plot">
               <span className="bold">Plot:</span>

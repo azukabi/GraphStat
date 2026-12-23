@@ -1079,7 +1079,6 @@ await step('info sheet constants, layout page with four graphs', async () => {
   await win.locator('.layout-page').waitFor();
   await win.locator('.layout-arrange').selectOption('2x2');
   await win.waitForFunction(() => document.querySelectorAll('.layout-item.graph').length === 4, null, { timeout: 10000 });
-  await win.locator('.layout-letters').click();
   await win.locator('.layout-text').click();
   await win.locator('.layout-textedit').fill('Figure 1. Run by {Experimenter}');
   await win.locator('.layout-scroll').click({ position: { x: 5, y: 5 } });
@@ -2256,7 +2255,6 @@ await step('0.22: paste with preview, check warnings with a fix, cleaning steps,
   await win.locator('.layout-arrange').selectOption('1x2');
   await win.waitForFunction(() => document.querySelectorAll('.layout-item.graph').length === 2, null, { timeout: 10000 });
   await win.locator('.layout-letter-style').selectOption('paren');
-  await win.locator('.layout-letters').click();
   await win.locator('.layout-letter', { hasText: '(a)' }).waitFor();
   await win.locator('.layout-textsize').waitFor();
   await shot('337-figure-page');
@@ -2704,6 +2702,72 @@ await step('0.25: adjusted means and contrasts, sample size for repeated measure
   await win.locator('.modal select').first().selectOption('rmanova');
   await win.locator('.power-table').getByText('Sphericity (epsilon)').waitFor({ timeout: 30000 });
   await win.locator('.modal').getByRole('button', { name: 'Close', exact: true }).click();
+});
+await step('0.25: panel letters follow the graphs, figure check', async () => {
+  for (const label of ['Two groups: enzyme activity', 'Three groups: plant height']) {
+    await menuPick('New sheet', 'New Data Table');
+    await win.locator('.kind', { hasText: 'Column' }).first().click();
+    await win.getByText('Start with sample data').click();
+    await win.getByText(label).click();
+    await win.getByRole('button', { name: 'Create' }).click();
+    await win.locator('.grid-wrap').waitFor();
+  }
+  // Give the last graph another colour scheme, so the figure check has something to find.
+  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await win.locator('.graph-page svg').first().waitFor();
+  await tb('Color scheme').click();
+  await win.getByRole('menuitem', { name: 'Colorblind safe 1 (Okabe-Ito)' }).click();
+  await sendCmd('insert.layout');
+  await win.locator('.layout-page').waitFor();
+  await win.locator('.layout-arrange').selectOption('1x2');
+  await win.waitForFunction(() => document.querySelectorAll('.layout-item.graph').length === 2, null, { timeout: 10000 });
+  await win.locator('.layout-letter', { hasText: 'B' }).first().waitFor();
+  await shot('396-auto-panel-letters');
+  await win.locator('.layout-check').click();
+  await win.locator('.figure-issues td', { hasText: 'Colour scheme' }).waitFor();
+  await shot('397-figure-check');
+  await win.locator('.figure-fix').click();
+  await win.locator('.figure-ok').waitFor();
+  await win.getByRole('button', { name: 'Close', exact: true }).click();
+});
+await step('0.25: SuperPlot, brackets on horizontal grouped graphs', async () => {
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Multiple variables' }).click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Cell speed in four experiments (SuperPlot)').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await win.locator('.graph-page svg.superplot .super-exp-means circle').first().waitFor();
+  const n = await win.locator('.graph-page svg.superplot .super-exp-means circle').count();
+  if (n !== 8) throw new Error(`expected 8 experiment means, got ${n}`);
+  await win.locator('.graph-page .super-note', { hasText: 'Paired t test on experiment means, n = 4' }).waitFor();
+  await win.locator('.graph-page .sig-bracket').first().waitFor();
+  await shot('398-superplot');
+  await tb('Format graph').click();
+  await win.locator('.modal .super-choice').waitFor();
+  await win.locator('.modal .super-test').uncheck();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.graph-page .sig-bracket').waitFor({ state: 'detached' });
+  // Brackets now also show on horizontal grouped graphs.
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Grouped' }).click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Two-way ANOVA: diet and mouse strain').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('Two-way ANOVA');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-tabs .tab', { hasText: 'Multiple comparisons' }).click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item').last().click();
+  await win.locator('.graph-page .sig-bracket').first().waitFor({ timeout: 30000 });
+  await tb('Format graph').click();
+  await win.getByRole('tab', { name: 'Size and layout' }).click();
+  await win.locator('.modal').getByLabel('Horizontal').check();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.graph-page svg.horizontal-graph').waitFor();
+  await win.locator('.graph-page .sig-bracket').first().waitFor();
+  await shot('399-horizontal-grouped-brackets');
 });
 if (process.env.GS_SAS_FILE) await step('0.24: SAS .sas7bdat import inside the app (GS_SAS_FILE)', async () => {
   const file = path.join(userData, 'sas-check.sas7bdat');
