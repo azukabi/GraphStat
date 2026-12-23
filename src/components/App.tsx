@@ -4,6 +4,7 @@ import { DatesDialog } from './dialogs/Stage27';
 import { SheetsDialog } from './dialogs/Stage27b';
 import { ProjectCheckDialog } from './dialogs/Stage27c';
 import { CaptionDialog } from './dialogs/Stage28b';
+import { StartTemplateDialog } from './dialogs/Stage28c';
 import { DataToolsDialog } from './dialogs/DataTools';
 import { openDialog, sheetKind, useStore } from '../model/store';
 import { SheetNotes } from './SheetNotes';
@@ -59,6 +60,9 @@ function Welcome() {
             Open project…
           </button>
         </div>
+        <button className="btn welcome-template" onClick={() => openDialog({ kind: 'startTemplate' })}>
+          Start from a template
+        </button>
         <button className="btn welcome-gallery" onClick={() => openDialog({ kind: 'gallery' })}>
           Browse the sample data gallery
         </button>
@@ -159,6 +163,8 @@ function DialogHost() {
       return <ProjectCheckDialog />;
     case 'caption':
       return <CaptionDialog sheetId={d.sheetId} />;
+    case 'startTemplate':
+      return <StartTemplateDialog />;
     case 'shortcuts':
       return <ShortcutsDialog />;
     case 'graphStyles':

@@ -788,3 +788,9 @@ legend { font-weight: 600; padding: 0 4px; }
 .grid-row.picked .g-num { background: #ffe9a8; font-weight: 600; }
 .point-label { pointer-events: none; }
 .cap-text { width: 100%; resize: vertical; font: inherit; line-height: 1.45; }
+
+.tpl-list { display: grid; gap: 8px; max-height: 420px; overflow: auto; }
+.tpl-item { text-align: left; background: #fff; border: 1px solid #d6dbe1; border-radius: 6px; padding: 8px 10px; font: inherit; cursor: pointer; }
+.tpl-item:hover { border-color: #9fb6b3; }
+.tpl-item.picked { border-color: var(--accent, #0f766e); box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15); }
+.tpl-item .tpl-name { font-weight: 600; }

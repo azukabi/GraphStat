@@ -50,7 +50,23 @@ function run(type: string, data: unknown, params: unknown): Promise<AnalysisResu
 // Each analysis remembers the exact inputs it last ran on. When the table or
 // the parameters change (including by undo), it runs again.
 const lastInputs = new Map<Id, string>();
+// 0.28: on a very large table, building the input and writing it out as a string costs real time,
+// and it was done on every change anywhere in the project. The project is never changed in place,
+// so a table object that is the same object cannot hold different numbers: when the table, the
+// chosen data sets and the parameters are all the same objects as last time, the work is skipped.
+const lastSeen = new Map<Id, { table: unknown; params: unknown; sets: Id[] }>();
 let timer: ReturnType<typeof setTimeout> | null = null;
+
+function unchanged(a: Analysis, table: DataTable): boolean {
+  const seen = lastSeen.get(a.id);
+  return (
+    !!seen &&
+    seen.table === table &&
+    seen.params === a.params &&
+    seen.sets.length === a.dataSetIds.length &&
+    seen.sets.every((id, i) => id === a.dataSetIds[i])
+  );
+}
 
 export function scheduleRecalc(delay = 250) {
   if (timer) clearTimeout(timer);
@@ -60,6 +76,7 @@ export function scheduleRecalc(delay = 250) {
 /** Run every analysis again, even when nothing changed (0.20: Analyze > Recalculate All). */
 export function recalcAll() {
   lastInputs.clear();
+  lastSeen.clear();
   scheduleRecalc(0);
 }
 
@@ -86,6 +103,8 @@ async function recalc() {
   for (const a of list) {
     const table = project.tables[a.tableId];
     if (!table || a.type === 'batchSummary') continue;
+    if (unchanged(a, table) && useStore.getState().results[a.id]?.status !== 'stale') continue;
+    lastSeen.set(a.id, { table, params: a.params, sets: a.dataSetIds });
     const data = analysisInput(table, a.dataSetIds);
     const key = JSON.stringify([a.type, data, a.params]);
     if (lastInputs.get(a.id) === key && useStore.getState().results[a.id]?.status !== 'stale') continue;
@@ -103,6 +122,7 @@ async function recalc() {
 
 export function forgetResults() {
   lastInputs.clear();
+  lastSeen.clear();
 }
 
 let lastProject: Project | null = null;

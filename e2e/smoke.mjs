@@ -1824,8 +1824,22 @@ await step('0.18: a 100,000-row table scrolls, analyzes and graphs quickly', asy
   await win.locator('.res-tabs .tab', { hasText: 'Cleaned data' }).click();
   await win.locator('.res-more').waitFor();
   const tOut = Date.now() - t3;
-  console.log(`  (100k rows: import ${tImport} ms, scroll ${tScroll} ms, t test ${tTest} ms, outliers ${tOut} ms, graph ${tGraph} ms)`);
+  // 0.28: with the big table's analyses already done, work on a small table must not wait for them
+  // to be built and compared again.
+  const t5 = Date.now();
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Column' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Two groups: enzyme activity').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('t tests');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('P value').first().waitFor({ timeout: 60000 });
+  const tSmall = Date.now() - t5;
+  console.log(`  (100k rows: import ${tImport} ms, scroll ${tScroll} ms, t test ${tTest} ms, outliers ${tOut} ms, graph ${tGraph} ms, small table beside it ${tSmall} ms)`);
   if (tTest > 20000 || tGraph > 15000 || tScroll > 5000) throw new Error('too slow with 100,000 rows');
+  if (tSmall > 15000) throw new Error(`a small table beside a big one should still be quick: ${tSmall} ms`);
 });
 await step('0.19: meta-analysis, GLM, two ROC curves, competing risks', async () => {
   const sample = async (label) => {
@@ -3245,6 +3259,19 @@ await step('0.28: a first draft of the figure caption', async () => {
   await win.locator('.cap-place').click();
   await win.locator('.graph-wrap .drawing').first().waitFor();
   await shot('453-caption-on-graph');
+});
+await step('0.28: starting from a template', async () => {
+  await sendCmd('file.new');
+  await win.locator('.welcome, .nav-project').first().waitFor();
+  await sendCmd('file.startTemplate');
+  await win.locator('.tpl-item[data-template="doseResponse"]').click();
+  await shot('454-templates');
+  await win.getByRole('button', { name: 'Start', exact: true }).click();
+  await win.locator('.nav-item', { hasText: 'Dose-response' }).first().waitFor();
+  // The table, the curve fit and the graph are all there, with nothing in them yet.
+  const sheets = await win.locator('.nav-item').allTextContents();
+  if (!sheets.some((t) => /Nonlinear|curve/i.test(t))) throw new Error(`the template should set up the curve fit: ${sheets.join(', ')}`);
+  await shot('455-template-started');
 });
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');

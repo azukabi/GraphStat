@@ -191,6 +191,7 @@ async function buildMenu() {
       label: 'File',
       submenu: [
         item('New Project', 'file.new', 'CmdOrCtrl+N'),
+        item('New Project from Template…', 'file.startTemplate'),
         item('New Project from Template…', 'file.fromTemplate'),
         item('Open…', 'file.open', 'CmdOrCtrl+O'),
         {

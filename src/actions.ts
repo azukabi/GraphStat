@@ -380,6 +380,7 @@ export function runCommand(cmd: string) {
   if (cmd === 'data.dates') return openDialog({ kind: 'dates', tableId });
   if (cmd === 'sheet.manage') return openDialog({ kind: 'sheets' });
   if (cmd === 'view.check') return openDialog({ kind: 'projectCheck' });
+  if (cmd === 'file.startTemplate') return openDialog({ kind: 'startTemplate' });
   if (cmd === 'graph.caption') {
     // The caption is written for the graph or figure page that is open.
     const id = useStore.getState().active;
