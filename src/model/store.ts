@@ -26,7 +26,7 @@ export type Dialog =
   | { kind: 'newTable' }
   | { kind: 'dataTools'; tool: 'formula' | 'bin' | 'reshape' | 'merge'; tableId: Id | null }
   | { kind: 'analyze'; tableId?: Id; pick?: string }
-  | { kind: 'params'; analysisId?: Id; draft?: { type: string; tableId: Id; dataSetIds: Id[]; also?: Id[] } }
+  | { kind: 'params'; analysisId?: Id; draft?: { type: string; tableId: Id; dataSetIds: Id[]; also?: Id[]; params?: Record<string, unknown> } }
   | { kind: 'graphType'; graphId: Id }
   | { kind: 'formatGraph'; graphId: Id; dataSetId?: Id; tab?: 'appearance' | 'sets' | 'settings' | 'annotations' | 'colors' | 'stars' }
   | { kind: 'pairwise'; graphId: Id; tab?: 'appearance' | 'comparisons' }

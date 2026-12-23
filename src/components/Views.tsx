@@ -579,7 +579,14 @@ export function GraphSheet({ id }: { id: Id }) {
               const wrap = e.currentTarget.getBoundingClientRect();
               const r = el.getBoundingClientRect();
               const key = el.getAttribute('data-edit')!;
-              setLabelEdit({ key, left: r.left - wrap.left, top: r.top - wrap.top, width: r.width, height: r.height, value: labelValue(graph, table, key) });
+              // The text is typed over in place, in the label's own font and size, with no box around it.
+              const cs = getComputedStyle(el);
+              const m = (el as SVGGraphicsElement).getScreenCTM?.();
+              const scale = m ? Math.hypot(m.a, m.b) || 1 : 1;
+              const fontSize = parseFloat(el.getAttribute('font-size') || cs.fontSize) * scale;
+              const vertical = /rotate\(\s*-?90/.test(el.getAttribute('transform') || '') || r.height > r.width * 1.5;
+              el.classList.add('gs-editing');
+              setLabelEdit({ key, left: r.left - wrap.left, top: r.top - wrap.top, width: r.width, height: r.height, value: labelValue(graph, table, key), fontSize, fontWeight: cs.fontWeight, fontFamily: cs.fontFamily, fontStyle: cs.fontStyle, vertical, el });
             }}
             onClick={(e) => {
               // With the Select tool, a click on the graph outside its data selects the whole graph, to resize it.
@@ -629,6 +636,12 @@ interface LabelEditState {
   width: number;
   height: number;
   value: string;
+  fontSize: number;
+  fontWeight: string;
+  fontFamily: string;
+  fontStyle: string;
+  vertical: boolean;
+  el: Element;
 }
 
 
@@ -668,37 +681,45 @@ function LabelEditor({ graphId, state, onClose }: { graphId: Id; state: LabelEdi
   const finish = (save: boolean) => {
     if (done.current) return;
     done.current = true;
-    if (save && v !== state.value) applyLabel(graphId, state.key, v.trim());
+    state.el.classList.remove('gs-editing');
+    // Clearing the text removes the label.
+    if (save && v.trim() !== state.value) applyLabel(graphId, state.key, v.trim());
     onClose();
   };
-  const vertical = state.height > state.width * 1.5;
-  const w = Math.max(140, vertical ? state.height : state.width + 40);
+  const long = state.vertical ? state.height : state.width;
+  const w = Math.max(60, long + 60, v.length * state.fontSize * 0.62 + 24);
+  const h = state.fontSize * 1.4;
+  const cx = state.left + state.width / 2;
+  const cy = state.top + state.height / 2;
   return (
-    <div
+    <input
+      autoFocus
       className="label-editor"
-      style={{ left: vertical ? state.left + state.width / 2 - w / 2 + 40 : state.left + state.width / 2 - w / 2, top: vertical ? state.top + state.height / 2 - 14 : state.top - 4, width: w }}
+      aria-label="Label text"
+      value={v}
+      spellCheck={false}
+      style={{
+        left: cx - w / 2,
+        top: cy - h / 2,
+        width: w,
+        height: h,
+        fontSize: state.fontSize,
+        fontWeight: state.fontWeight,
+        fontFamily: state.fontFamily,
+        fontStyle: state.fontStyle,
+        transform: state.vertical ? 'rotate(-90deg)' : undefined,
+      }}
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
-    >
-      <input
-        autoFocus
-        className="inp"
-        aria-label="Label text"
-        value={v}
-        placeholder="Empty: delete this label"
-        onFocus={(e) => e.currentTarget.select()}
-        onChange={(e) => setV(e.target.value)}
-        onKeyDown={(e) => {
-          e.stopPropagation();
-          if (e.key === 'Enter') finish(true);
-          if (e.key === 'Escape') finish(false);
-        }}
-        onBlur={() => finish(true)}
-      />
-      <button className="btn small" title="Delete this label" onMouseDown={(e) => e.preventDefault()} onClick={() => { setV(''); applyLabel(graphId, state.key, ''); done.current = true; onClose(); }}>
-        Delete
-      </button>
-    </div>
+      onFocus={(e) => e.currentTarget.select()}
+      onChange={(e) => setV(e.target.value)}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') finish(true);
+        if (e.key === 'Escape') finish(false);
+      }}
+      onBlur={() => finish(true)}
+    />
   );
 }
 

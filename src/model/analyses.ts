@@ -1026,6 +1026,8 @@ export function migrateAnalysis(a: { type: string; params: Record<string, unknow
 export interface AnalyzeItem {
   label: string;
   type?: AnalysisType;
+  /** Settings this entry starts with (0.26), such as the Welch or Kruskal-Wallis form of one-way ANOVA. */
+  params?: Record<string, unknown>;
 }
 export interface AnalyzeGroup {
   label: string;
@@ -1064,7 +1066,11 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
     kind: 'column',
     items: [
       { label: 'Two groups: t tests, Mann-Whitney or Wilcoxon', type: 'ttest' },
-      { label: 'One-way ANOVA, Kruskal-Wallis or Friedman', type: 'anova1' },
+      { label: 'One-way ANOVA (three or more groups)', type: 'anova1', params: { test: 'ordinary', posttest: 'tukey' } },
+      { label: "Welch's ANOVA (groups with unequal spread)", type: 'anova1', params: { test: 'welch', posttest: 'gamesHowell' } },
+      { label: 'Repeated measures one-way ANOVA', type: 'anova1', params: { test: 'rm', posttest: 'tukey' } },
+      { label: 'Kruskal-Wallis test (nonparametric)', type: 'anova1', params: { test: 'kruskal', posttest: 'dunn' } },
+      { label: 'Friedman test (nonparametric, matched)', type: 'anova1', params: { test: 'friedman', posttest: 'dunn' } },
       { label: 'Bayesian t test (Bayes factor)', type: 'bayesT' },
       { label: 'Bayesian one-way ANOVA (Bayes factor)', type: 'bayesAnova' },
       { label: 'Compare with a hypothetical value', type: 'onesample' },

@@ -467,8 +467,8 @@ legend { font-weight: 600; padding: 0 4px; }
 .graph-wrap svg { overflow: visible; }
 .graph-wrap .gs-edit { cursor: text; }
 .graph-wrap .gs-edit:hover { text-decoration: underline dotted; }
-.label-editor { line-height: normal; position: absolute; z-index: 30; display: flex; gap: 4px; background: #fff; border: 1px solid #2c6bb3; border-radius: 4px; padding: 3px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
-.label-editor .inp { flex: 1; min-width: 0; }
+.label-editor { position: absolute; z-index: 30; margin: 0; padding: 0; border: none; outline: none; background: transparent; box-shadow: none; color: #000; text-align: center; line-height: 1.2; transform-origin: center center; caret-color: #000; }
+.graph-wrap .gs-editing { visibility: hidden; }
 .graph-wrap.drop-target { outline: 3px dashed #2d6cdf; outline-offset: 4px; }
 .axis-handle { opacity: 0; transition: opacity 0.12s; }
 .y-axis:hover .axis-handle, .x-axis:hover .axis-handle, .cat-x-axis:hover .axis-handle, .axis-handle.dragging { opacity: 1; }
@@ -598,7 +598,6 @@ legend { font-weight: 600; padding: 0 4px; }
 :root[data-theme='dark'] .fmt-tile,
 :root[data-theme='dark'] .import-preview,
 :root[data-theme='dark'] .inp,
-:root[data-theme='dark'] .label-editor,
 :root[data-theme='dark'] .magic-list,
 :root[data-theme='dark'] .pop,
 :root[data-theme='dark'] .recent-item,

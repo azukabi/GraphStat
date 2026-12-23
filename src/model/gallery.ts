@@ -14,7 +14,7 @@ export interface GalleryItem {
 
 /** The analysis each example was written for. Examples meant for a graph have none. */
 export const SAMPLE_ANALYSIS: Record<string, AnalysisType> = {
-  twoGroups: 'ttest', threeGroups: 'anova1', reaction: 'freq', pstack: 'pstack', summary: 'ttest',
+  twoGroups: 'ttest', threeGroups: 'anova1', fourGroups: 'anova1', doseControl: 'anova1', unequalSpread: 'anova1', rmThree: 'anova1', skewedCounts: 'anova1', panelScores: 'anova1', reaction: 'freq', pstack: 'pstack', summary: 'ttest',
   xyLine: 'linreg', xyDose: 'nonlin', xySchild: 'schild', xyDecay: 'nonlin', xyResponse: 'auc', xyLogistic: 'logistic',
   grDiet: 'anova2', gr3way: 'anova3', grRM: 'anova2', grGenes: 'multit',
   ctVaccine: 'contingency', ctCase: 'contingency', ctPaired: 'contingency', ctDiag: 'contingency', ctTrend: 'contingency',
@@ -25,6 +25,17 @@ export const SAMPLE_ANALYSIS: Record<string, AnalysisType> = {
   mvVisits: 'rmcorr', mvLeaves: 'manova', mvOrdinal: 'ordinal', mvZeros: 'zeroinfl', mvMediation: 'mediation', mvSurvey: 'factor', mvElisa: 'elisa',
   mvCochran: 'cochranq', mvStrata: 'mh', mvDiary: 'glmm', mvChildren: 'partialcorr', mvFish: 'modelcomp',
   mvBlot: 'blot', mvProtein: 'protein', mvViability: 'viability', mvKinetics: 'kinetics', mvTimecourse: 'timecourse', mvParticles: 'particles', mvYield: 'emmeans',
+};
+
+/** Examples meant for one form of an analysis (0.26): the Analyze Data entry to pick, by its name. */
+export const SAMPLE_PICK: Record<string, string> = {
+  threeGroups: 'One-way ANOVA (three or more groups)',
+  fourGroups: 'One-way ANOVA (three or more groups)',
+  doseControl: 'One-way ANOVA (three or more groups)',
+  unequalSpread: "Welch's ANOVA (groups with unequal spread)",
+  rmThree: 'Repeated measures one-way ANOVA',
+  skewedCounts: 'Kruskal-Wallis test (nonparametric)',
+  panelScores: 'Friedman test (nonparametric, matched)',
 };
 
 type S = { id: string; label: string; description: string; build: () => DataTable };

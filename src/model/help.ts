@@ -61,6 +61,20 @@ export const HELP_PAGES: HelpPage[] = [
     tryIt: ['twoGroups', 'threeGroups', 'grDiet', 'ctVaccine', 'svTwo'],
   },
   {
+    id: 'anova1',
+    title: 'One-way ANOVA and its relatives',
+    body: [
+      'Use these when one factor splits your values into three or more groups, such as treatments or doses. Put each group in its own column of a Column table, then Analyze Data > Compare groups.',
+      '- One-way ANOVA: different subjects in each group, values roughly normal with similar spread. Tukey compares every pair; Dunnett compares each group with a control.',
+      "- Welch's ANOVA: the same, but the spread differs between groups. Games-Howell compares the pairs.",
+      '- Repeated measures one-way ANOVA: the same subject in every column, one subject per row.',
+      '- Kruskal-Wallis test: skewed values or ranks, different subjects; Dunn compares the pairs.',
+      '- Friedman test: skewed values or scores, the same subject in every column.',
+      'Each example below opens a table and the matching test, ready to run.',
+    ],
+    tryIt: ['fourGroups', 'doseControl', 'unequalSpread', 'rmThree', 'skewedCounts', 'panelScores'],
+  },
+  {
     id: 'pvalues',
     title: 'P values and confidence intervals',
     body: [

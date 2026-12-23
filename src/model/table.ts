@@ -411,6 +411,91 @@ export const SAMPLES: { id: string; label: string; description: string; build: (
       ]),
   },
   {
+    id: 'fourGroups',
+    label: 'Four treatments: wound closure (one-way ANOVA)',
+    description: 'Invented % wound closure after 24 h with four treatments, eight wells each. Try One-way ANOVA with Tukey comparisons.',
+    build: () => {
+      const t = makeTable('Wound closure', 'raw', [
+        { title: 'Untreated', values: [[47.6, 47.9, 36.2, 40.9, 30.6, 55.1, 46, 45.3]] },
+        { title: 'Growth factor', values: [[57, 67.6, 60.7, 57.2, 62.4, 61.2, 80.9, 66]] },
+        { title: 'Inhibitor', values: [[31.6, 18.9, 26.2, 30.6, 39.5, 34.8, 32, 32.5]] },
+        { title: 'Both', values: [[63.4, 51.7, 46.7, 42.1, 44.7, 42.6, 49.1, 53.7]] },
+      ]);
+      return t;
+    },
+  },
+  {
+    id: 'doseControl',
+    label: 'Control and three doses: tumour volume (compare with control)',
+    description: 'Invented tumour volumes (mm³) in a control group and three doses. Try One-way ANOVA comparing each dose with the control (Dunnett).',
+    build: () => {
+      const t = makeTable('Tumour volume', 'raw', [
+        { title: 'Control', values: [[818, 732, 935, 895, 824, 852, 781]] },
+        { title: 'Low dose', values: [[832, 630, 652, 751, 749, 790, 894]] },
+        { title: 'Mid dose', values: [[680, 585, 600, 619, 707, 548, 609]] },
+        { title: 'High dose', values: [[474, 448, 364, 399, 479, 474, 372]] },
+      ]);
+      return t;
+    },
+  },
+  {
+    id: 'unequalSpread',
+    label: "Unequal spread: enzyme release by four strains (Welch's ANOVA)",
+    description: "Invented enzyme release (U/L) by four bacterial strains whose spread differs a lot. Try Welch's ANOVA with Games-Howell comparisons.",
+    build: () => {
+      const t = makeTable('Enzyme release', 'raw', [
+        { title: 'Strain W', values: [[11.1, 14.7, 13.5, 15, 14.9, 14.9, 14.1, 12.5, 14.5, 13.9]] },
+        { title: 'Strain X', values: [[17.8, 14.5, 13.1, 17.2, 20.9, 15.8, 17.5, 16, 15.7, 17.4]] },
+        { title: 'Strain Y', values: [[17.7, 34.2, 17.1, 40.8, 32.8, 24.7, 30.1, 22.2, 31.7, 16.8]] },
+        { title: 'Strain Z', values: [[36.1, 13.7, 20.3, -0.2, 16.3, 17.9, 11.4, 5.7, 17.6, 25.3]] },
+      ]);
+      return t;
+    },
+  },
+  {
+    id: 'rmThree',
+    label: 'Same animals at three times: grip strength (repeated measures)',
+    description: 'Invented grip strength (g) of the same eight mice before, 1 week and 4 weeks after an injury. Each row is one mouse. Try Repeated measures one-way ANOVA.',
+    build: () => {
+      const t = makeTable('Grip strength', 'raw', [
+        { title: 'Before', values: [[142.1, 118, 108.8, 129.1, 131.5, 107.5, 121.9, 125.7]] },
+        { title: 'Week 1', values: [[117.5, 91.6, 85.5, 95.1, 94.5, 79.9, 88.7, 101.2]] },
+        { title: 'Week 4', values: [[139.6, 110.7, 99.6, 122.9, 121.2, 96.9, 100.6, 117]] },
+      ]);
+      t.rowTitles = ["Mouse 1", "Mouse 2", "Mouse 3", "Mouse 4", "Mouse 5", "Mouse 6", "Mouse 7", "Mouse 8"];
+      return t;
+    },
+  },
+  {
+    id: 'skewedCounts',
+    label: 'Skewed counts: colonies per plate (Kruskal-Wallis)',
+    description: 'Invented colony counts per plate under three conditions, with a few very high plates. Try the Kruskal-Wallis test with Dunn comparisons.',
+    build: () => {
+      const t = makeTable('Colonies per plate', 'raw', [
+        { title: 'Medium A', values: [[6, 3, 1, 24, 6, 2, 4, 1, 2]] },
+        { title: 'Medium B', values: [[11, 5, 12, 10, 7, 10, 7, 10, 7]] },
+        { title: 'Medium C', values: [[14, 17, 18, 10, 14, 19, 76, 16, 17]] },
+      ]);
+      return t;
+    },
+  },
+  {
+    id: 'panelScores',
+    label: 'Scored by the same panel: taste of four recipes (Friedman)',
+    description: 'Invented 1 to 10 scores given by the same ten tasters to four recipes. Each row is one taster. Try the Friedman test.',
+    build: () => {
+      const t = makeTable('Taste scores', 'raw', [
+        { title: 'Recipe 1', values: [[7, 4, 5, 5, 5, 5, 4, 2, 5, 7]] },
+        { title: 'Recipe 2', values: [[9, 5, 6, 6, 5, 4, 7, 5, 6, 7]] },
+        { title: 'Recipe 3', values: [[5, 2, 4, 4, 6, 5, 5, 3, 4, 5]] },
+        { title: 'Recipe 4', values: [[8, 6, 10, 6, 8, 6, 8, 4, 7, 8]] },
+      ]);
+      t.rowTitles = ["Taster 1", "Taster 2", "Taster 3", "Taster 4", "Taster 5", "Taster 6", "Taster 7", "Taster 8", "Taster 9", "Taster 10"];
+      return t;
+    },
+  },
+
+  {
     id: 'reaction',
     label: 'Frequency distribution: reaction times',
     description: 'Reaction time (ms) of 60 volunteers. Try Frequency distribution to draw a histogram.',

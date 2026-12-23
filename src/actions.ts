@@ -25,7 +25,7 @@ import { makeContingencyTable, makeGroupedTable, makeMultivarTable, makeTable, m
 import { importPrismBytes, openWithDialog, save } from './file/io';
 import { forgetResults } from './stats/engine';
 import { cvdReport } from './components/dialogs/Stage21';
-import { findSample } from './model/gallery';
+import { findSample, SAMPLE_PICK } from './model/gallery';
 
 export function addTable(table: DataTable, graphType?: Graph['type']) {
   const graph = makeGraph(table);
@@ -1166,5 +1166,5 @@ export function openSample(id: string, analyze: boolean) {
   const t = s.build();
   t.name = uniqueName(t.name);
   addTable(t, SAMPLE_GRAPH[id]);
-  if (analyze && s.analysis) runCommand(`analyze.pick:${s.analysis}`);
+  if (analyze && s.analysis) runCommand(`analyze.pick:${SAMPLE_PICK[id] ?? s.analysis}`);
 }

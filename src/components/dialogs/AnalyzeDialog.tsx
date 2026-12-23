@@ -34,6 +34,8 @@ export function AnalyzeDialog({ tableId: initialTable, pick }: { tableId?: Id; p
   };
   const [selKey, setSelKey] = useState<string>(() => {
     if (pick) {
+      // A pick can also name an entry, such as "Kruskal-Wallis test (nonparametric)".
+      for (const g of ANALYZE_TREE) for (const i of g.items) if (i.label === pick && i.type) return keyOf(g.label, i);
       // Prefer the entry in the group of this table's kind, then any entry with that analysis.
       const g = ANALYZE_TREE.find((x) => x.kind === table?.kind && x.items.some((i) => i.type === pick)) ?? ANALYZE_TREE.find((x) => x.items.some((i) => i.type === pick));
       const it = g?.items.find((i) => i.type === pick);
@@ -80,7 +82,7 @@ export function AnalyzeDialog({ tableId: initialTable, pick }: { tableId?: Id; p
   const next = () => {
     if (problem || !selItem || !def) return;
     noteAnalysisUsed(selItem);
-    openDialog({ kind: 'params', draft: { type: def.type, tableId, dataSetIds: pickedList, also: alsoList.length ? alsoList : undefined } });
+    openDialog({ kind: 'params', draft: { type: def.type, tableId, dataSetIds: pickedList, also: alsoList.length ? alsoList : undefined, params: selItem.params } });
   };
 
   const q = search.trim().toLowerCase();

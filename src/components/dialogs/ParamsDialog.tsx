@@ -66,7 +66,7 @@ const ALPHA: [string, string][] = [
   ['0.001', '0.001'],
 ];
 
-export function ParamsDialog({ analysisId, draft }: { analysisId?: Id; draft?: { type: string; tableId: Id; dataSetIds: Id[]; also?: Id[] } }) {
+export function ParamsDialog({ analysisId, draft }: { analysisId?: Id; draft?: { type: string; tableId: Id; dataSetIds: Id[]; also?: Id[]; params?: Record<string, unknown> } }) {
   const project = useStore((s) => s.project);
   const existing = analysisId ? project.analyses[analysisId] : null;
   const type = (existing?.type ?? draft?.type) as AnalysisType;
@@ -74,7 +74,7 @@ export function ParamsDialog({ analysisId, draft }: { analysisId?: Id; draft?: {
   const tableId = existing?.tableId ?? draft!.tableId;
   const table = project.tables[tableId];
   const dsIds = existing?.dataSetIds ?? draft!.dataSetIds;
-  const [params, setParams] = useState<Params>({ ...def.defaults, ...(existing?.params ?? {}) });
+  const [params, setParams] = useState<Params>({ ...def.defaults, ...(draft?.params ?? {}), ...(existing?.params ?? {}) });
   const set: Setter = (patch) => setParams((p) => ({ ...p, ...patch }));
   const names = dsIds.map((id) => table?.dataSets.find((d) => d.id === id)?.title ?? '?');
   const summary = table?.yFormat !== 'raw';
