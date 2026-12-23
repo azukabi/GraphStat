@@ -25,9 +25,14 @@ export function detectDelimiter(text: string): string {
   for (const d of ['\t', ',', ';', '|']) {
     const counts = lines.map((l) => splitLine(l, d).length);
     if (!counts.length) continue;
-    const first = counts[0];
-    const consistent = counts.filter((c) => c === first).length;
-    const score = first > 1 ? consistent * 100 + first : 0;
+    // Instrument files open with a few lines of header that hold no delimiter at all, so judge a
+    // delimiter by the width most of its lines agree on, not by the width of the first line.
+    const tally = new Map<number, number>();
+    for (const c of counts) if (c > 1) tally.set(c, (tally.get(c) ?? 0) + 1);
+    let width = 0;
+    let consistent = 0;
+    for (const [c, n] of tally) if (n > consistent || (n === consistent && c > width)) ((consistent = n), (width = c));
+    const score = width > 1 ? consistent * 100 + width : 0;
     if (score > bestScore) {
       bestScore = score;
       best = d;

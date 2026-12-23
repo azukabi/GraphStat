@@ -3320,6 +3320,30 @@ await step('0.28: stability and shelf life', async () => {
   if (!(life > 10 && life < 35)) throw new Error(`the shelf life of the sample should be a couple of years: ${cells.join(' | ')}`);
   await shot('459-shelf-life');
 });
+await step('0.28: reading a plate reader file', async () => {
+  const file = path.join(userData, 'reader export.csv');
+  fs.writeFileSync(
+    file,
+    'Reader export\nDate,2026-03-04\nRead 450\n,1,2,3,4,5,6\n' +
+      'A,0.071,0.185,0.402,0.778,1.204,1.455\n' +
+      'B,0.069,0.190,0.398,0.769,1.210,1.449\n' +
+      'C,0.512,0.515,0.498,0.880,0.874,0.869\n' +
+      'D,0.330,0.336,0.341,0.251,0.248,0.260\n',
+  );
+  await saveTo(file);
+  await sendCmd('file.import');
+  await win.locator('.import-as-plate').waitFor();
+  const hint = await win.locator('.check-row', { hasText: 'instrument file' }).first().textContent();
+  if (!/4 × 6 wells/.test(hint ?? '')) throw new Error(`the plate should be read as 4 x 6: ${hint}`);
+  await win.locator('.import-as-plate').check();
+  await shot('460-plate-import');
+  await win.locator('.modal').getByRole('button', { name: 'Import', exact: true }).click();
+  await win.locator('.nav-item', { hasText: 'reader export' }).first().waitFor();
+  await win.getByText('Well', { exact: true }).first().waitFor();
+  const cellTexts = await win.locator('.grid-row').first().locator('.g-cell').allTextContents();
+  if (!cellTexts.some((t) => t.trim() === 'A1')) throw new Error(`the first row should be well A1: ${cellTexts.join(' | ')}`);
+  await shot('461-plate-rows');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

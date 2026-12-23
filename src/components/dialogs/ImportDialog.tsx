@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Field, Modal } from '../Modal';
 import { closeDialog, showToast, useStore } from '../../model/store';
 import { gridToColumns, guessPlan, type ImportedFile, type ImportPlan } from '../../file/importData';
-import { makeTable } from '../../model/table';
+import { makeMultivarTable, makeTable } from '../../model/table';
+import { describePlates, findKinetic, findPlates, kineticColumns, wellColumns } from '../../file/plateRead';
 import { duplicateTable, gridToVariables, tableFromGrid } from '../../file/importTables';
 import { addTable, uniqueName } from '../../actions';
 
@@ -18,24 +19,36 @@ export function ImportDialog({ file }: { file: ImportedFile }) {
   const filled = file.sheets.filter((s) => s.grid.length > 0);
   const [allSheets, setAllSheets] = useState(false);
   const result = useMemo(() => gridToColumns(sheet.grid, plan), [sheet, plan]);
+  // A plate reader or another instrument writes the plate's own shape, not a table: offer to read it.
+  const instrument = useMemo(() => {
+    const plates = findPlates(sheet.grid);
+    const kinetic = plates.length ? null : findKinetic(sheet.grid);
+    return { plates, kinetic, found: plates.length > 0 || kinetic !== null };
+  }, [sheet]);
+  const [asPlate, setAsPlate] = useState(false);
+  const plateCols = useMemo(
+    () => (!instrument.found ? [] : instrument.kinetic ? kineticColumns(instrument.kinetic) : wellColumns(instrument.plates)),
+    [instrument],
+  );
   const baseName = file.name.replace(/\.[^.]+$/, '');
 
   const chooseSheet = (i: number) => {
     setSheetIndex(i);
     setPlan(guessPlan(file.sheets[i].grid));
+    setAsPlate(false);
   };
 
   // Multiple variables: every column with content, numbers as numbers and the rest as text.
   const vars = useMemo(() => (asVars ? gridToVariables(sheet.grid, plan) : []), [asVars, sheet, plan]);
-  const canImport = asVars ? vars.length > 0 : result.columns.length > 0;
+  const canImport = asPlate ? plateCols.length > 0 : asVars ? vars.length > 0 : result.columns.length > 0;
 
   // The same file imported twice makes two tables that look alike: say so before it happens.
   const tables = useStore((st) => st.project.tables);
   const already = useMemo(() => {
-    if (allSheets || !canImport) return null;
+    if (allSheets || asPlate || !canImport) return null;
     const t = tableFromGrid('check', sheet.grid, asVars, plan).table;
     return t ? (duplicateTable(tables, t) ?? null) : null;
-  }, [allSheets, canImport, sheet, asVars, plan, tables]);
+  }, [allSheets, asPlate, canImport, sheet, asVars, plan, tables]);
 
   const create = () => {
     if (allSheets && filled.length > 1) {
@@ -57,6 +70,17 @@ export function ImportDialog({ file }: { file: ImportedFile }) {
       return;
     }
     if (!canImport) return;
+    if (asPlate) {
+      const t = makeMultivarTable(uniqueName(baseName), plateCols);
+      addTable(t);
+      closeDialog();
+      showToast(
+        instrument.kinetic
+          ? `Read ${instrument.kinetic.wells.length} wells at ${instrument.kinetic.times.length} times: ${t.rowCount} rows.`
+          : `Read ${instrument.plates.length} plate${instrument.plates.length === 1 ? '' : 's'}: ${t.rowCount} wells, one row each.`,
+      );
+      return;
+    }
     const name = uniqueName(file.sheets.length > 1 ? `${baseName} – ${sheet.name}` : baseName);
     if (asVars) {
       const t = tableFromGrid(name, sheet.grid, true, plan).table!;
@@ -102,21 +126,36 @@ export function ImportDialog({ file }: { file: ImportedFile }) {
             </select>
           </Field>
         )}
-        <label className="check-row">
-          <input type="radio" className="import-as-column" checked={!asVars} onChange={() => setAsVars(false)} /> Column table: each column becomes a data set; cells with text are left blank
-        </label>
-        <label className="check-row">
-          <input type="radio" className="import-as-vars" checked={asVars} onChange={() => (setAsVars(true), setLink(false))} /> Multiple variables table: each column is a variable and each row a case; text such as group names is kept
-        </label>
-        <label className="check-row">
-          <input type="checkbox" checked={plan.titlesInFirstRow} onChange={(e) => setPlan({ ...plan, titlesInFirstRow: e.target.checked })} /> The first row holds column titles
-        </label>
-        <label className="check-row">
-          <input type="checkbox" checked={plan.rowTitlesInFirstColumn} onChange={(e) => setPlan({ ...plan, rowTitlesInFirstColumn: e.target.checked })} /> The first column holds row titles
-        </label>
-        <label className="check-row">
-          <input type="checkbox" checked={plan.decimalComma} onChange={(e) => setPlan({ ...plan, decimalComma: e.target.checked })} /> Numbers use a decimal comma (3,7 means 3.7)
-        </label>
+        {instrument.found && !allSheets && (
+          <label className="check-row">
+            <input
+              type="checkbox"
+              className="import-as-plate"
+              checked={asPlate}
+              onChange={(e) => (setAsPlate(e.target.checked), e.target.checked && setLink(false))}
+            />{' '}
+            This looks like an instrument file. {describePlates(instrument.plates, instrument.kinetic)} Read it as one row per well.
+          </label>
+        )}
+        {!asPlate && (
+          <>
+          <label className="check-row">
+            <input type="radio" className="import-as-column" checked={!asVars} onChange={() => setAsVars(false)} /> Column table: each column becomes a data set; cells with text are left blank
+          </label>
+          <label className="check-row">
+            <input type="radio" className="import-as-vars" checked={asVars} onChange={() => (setAsVars(true), setLink(false))} /> Multiple variables table: each column is a variable and each row a case; text such as group names is kept
+          </label>
+          <label className="check-row">
+            <input type="checkbox" checked={plan.titlesInFirstRow} onChange={(e) => setPlan({ ...plan, titlesInFirstRow: e.target.checked })} /> The first row holds column titles
+          </label>
+          <label className="check-row">
+            <input type="checkbox" checked={plan.rowTitlesInFirstColumn} onChange={(e) => setPlan({ ...plan, rowTitlesInFirstColumn: e.target.checked })} /> The first column holds row titles
+          </label>
+          <label className="check-row">
+            <input type="checkbox" checked={plan.decimalComma} onChange={(e) => setPlan({ ...plan, decimalComma: e.target.checked })} /> Numbers use a decimal comma (3,7 means 3.7)
+          </label>
+          </>
+        )}
         {file.path && !asVars && !allSheets && (
           <label className="check-row">
             <input type="checkbox" className="link-file" checked={link} onChange={(e) => setLink(e.target.checked)} /> Link to the file: import it again whenever it changes, and update analyses and graphs
@@ -146,7 +185,9 @@ export function ImportDialog({ file }: { file: ImportedFile }) {
           </table>
         </div>
         <p className={canImport ? 'muted' : 'warn'}>
-          {asVars
+          {asPlate
+            ? `Will import ${plateCols.length} columns and ${plateCols[0]?.values.length ?? 0} rows: ${plateCols.map((c) => c.title).join(', ')}`
+            : asVars
             ? vars.length
               ? `Will import ${vars.length} variable${vars.length === 1 ? '' : 's'}: ${vars.slice(0, 6).map((v) => v.title).join(', ')}${vars.length > 6 ? '…' : ''}`
               : 'Nothing was found to import. Check the options above.'
