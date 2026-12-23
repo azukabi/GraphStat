@@ -804,3 +804,10 @@ legend { font-weight: 600; padding: 0 4px; }
 .wf-item .wf-steps { margin: 4px 0 0 18px; }
 .wf-item .wf-delete { position: absolute; top: 6px; right: 6px; }
 .wf-targets { display: flex; flex-direction: column; gap: 2px; max-height: 150px; overflow: auto; }
+
+/* 0.30: running the project again on new data */
+.reanalyse .re-file { margin: 8px 0; }
+.reanalyse .re-name { font-weight: 600; }
+.reanalyse .re-list { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; }
+.reanalyse .re-list .res-table { width: 100%; }
+.reanalyse .re-list th { position: sticky; top: 0; background: var(--panel); }

@@ -3495,6 +3495,24 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.30: running the project again on new data', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="twoGroups"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 120000 });
+  const fresh = path.join(out, 'repeat-run.csv');
+  fs.writeFileSync(fresh, 'Control,Treated\n21,34\n23,37\n19,31\n24,39\n22,36\n20,33\n');
+  await saveTo(fresh);
+  await sendCmd('file.reanalyse');
+  await win.locator('.reanalyse').waitFor();
+  await win.locator('.re-pick').click();
+  await win.locator('.re-name').waitFor();
+  await shot('515-run-again-dialog');
+  await win.getByRole('button', { name: 'Run again', exact: true }).click();
+  await win.locator('.re-row').first().waitFor({ timeout: 120000 });
+  await shot('516-what-changed');
+});
 await step('0.30: rates with the population behind them', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvRates"] .gallery-analyze').click();
