@@ -2,10 +2,10 @@
 
 Statistics and scientific graphing for Windows, macOS and Linux. Enter data in typed tables, run analyses, and make publication-quality graphs that update by themselves when the data changes. Works fully offline.
 
-**Version 0.24**
+**Version 0.25**
 
 - **Data tables:** column, XY, grouped, contingency, survival, parts of whole, nested and multiple variables.
-- **Analyses:** t tests, ANOVA, nonparametric tests, regression and curve fitting, survival, mixed models, Bayes factors, qPCR, ELISA standard curves and more, with plain-language notes and a guide to choosing a test.
+- **Analyses:** t tests, ANOVA, nonparametric tests, regression and curve fitting, survival, mixed models, Bayes factors, qPCR, ELISA, western blot, cell viability (IC50), enzyme kinetics and more, with plain-language notes and a guide to choosing a test.
 - **Graphs:** many graph types, with full formatting, significance stars and drawing tools. Graphs update when the data changes.
 - **Files:** opens and saves its own `.gstat` projects, and imports data from CSV, Excel, other stats files and Prism files (data tables only).
 - **Export:** PNG, TIFF, PDF and SVG graphs, plus full reports as PDF.

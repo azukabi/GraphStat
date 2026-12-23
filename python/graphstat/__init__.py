@@ -110,7 +110,7 @@ ANALYSES = {
     "cmprisk": "stage19.run_cmprisk",
 }
 
-VERSION = "0.24.0"
+VERSION = "0.25.0"
 
 
 def run(analysis_type, data, params):
