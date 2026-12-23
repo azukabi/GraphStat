@@ -123,6 +123,18 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'bmd':
       s.push(`The benchmark dose was taken from ${p.kind === 'quantal' ? 'a log-logistic model with a background rate fitted by maximum likelihood, with the lower confidence limit from the profile likelihood' : 'an exponential dose-response model fitted by least squares, with confidence limits by the delta method'}, at a benchmark response of ${typeof p.bmr === 'number' ? p.bmr : 0.1}. The highest dose without a clear effect was found by comparing each dose with the control (${p.kind === 'quantal' ? "Fisher's exact test" : "Dunnett's test"}).`);
       break;
+    case 'pk':
+      s.push(`Pharmacokinetic parameters were derived without a compartment model: the area under the concentration-time curve by the ${p.trapezoid === 'linear' ? 'linear' : 'linear-up, logarithmic-down'} trapezoidal rule, the terminal rate constant by log-linear regression of the final points (chosen by adjusted R², at least ${typeof p.tailPoints === 'number' ? p.tailPoints : 3}), and the area extrapolated to infinity as the last measured concentration divided by that rate.`);
+      break;
+    case 'lod':
+      s.push(`The limits of detection and quantification were taken as ${typeof p.kLod === 'number' ? p.kLod : 3.3} and ${typeof p.kLoq === 'number' ? p.kLoq : 10} times ${p.basis === 'blank' ? 'the standard deviation of the blank readings' : p.basis === 'intercept' ? 'the standard error of the intercept' : 'the residual standard deviation of the calibration line'}, divided by the slope of the calibration line.`);
+      break;
+    case 'qc':
+      s.push(`Control readings were plotted against the mean and the 1, 2 and 3 SD limits, and judged by the run rules ${(Array.isArray(p.rules) ? (p.rules as string[]) : ['1-3s', '1-2s', '2-2s', 'R-4s', '4-1s', '10x']).join(', ')}.`);
+      break;
+    case 'f2':
+      s.push('Profiles were compared by the similarity factor f2, using at most one time point at which both profiles exceeded 85% released; f2 of 50 or more was taken as similar.');
+      break;
     case 'tree':
       s.push(`A classification and regression tree was grown by recursive binary splitting, choosing at each step the split that most reduced ${p.task === 'regress' ? 'the within-node variance' : 'the Gini impurity'}, to a maximum depth of ${typeof p.depth === 'number' ? p.depth : 3} with at least ${typeof p.minLeaf === 'number' ? p.minLeaf : 5} rows in a leaf${typeof p.folds === 'number' && p.folds >= 2 ? `; performance on unseen rows was estimated by ${p.folds}-fold cross-validation` : ''}.`);
       break;

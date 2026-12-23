@@ -116,6 +116,10 @@ ANALYSES = {
     "batchfix": "stage26.run_batch",
     "tree": "trees.run_tree",
     "forest": "trees.run_forest",
+    "pk": "labwork.run_pk",
+    "lod": "labwork.run_lod",
+    "qc": "labwork.run_qc",
+    "f2": "labwork.run_f2",
 }
 
 VERSION = "0.27.0"

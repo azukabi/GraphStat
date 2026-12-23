@@ -65,6 +65,8 @@ export type AnalysisType = 'descriptive' | 'ttest.unpaired' | 'ttest' | 'onesamp
   | 'elisa' | 'cochranq' | 'mh' | 'glmm' | 'partialcorr' | 'modelcomp'
   | 'mmrm' | 'bmd' | 'batchfix'
   | 'tree' | 'forest'
+  // 0.28
+  | 'pk' | 'lod' | 'qc' | 'f2'
   | 'blot' | 'protein' | 'viability' | 'kinetics' | 'timecourse' | 'particles' | 'emmeans'
   // 0.26
   | 'combo' | 'clonogenic' | 'scratch'

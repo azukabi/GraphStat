@@ -85,6 +85,28 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'batch', label: 'Batch (plate, day, run)', def: 'Batch' },
     { key: 'value', label: 'Reading', def: 'Value' },
   ],
+  pk: [
+    { key: 'subject', label: 'Subject (patient, animal)', def: 'Subject', optional: true },
+    { key: 'group', label: 'Group', def: 'Group', optional: true },
+    { key: 'time', label: 'Time after the dose', def: 'Time' },
+    { key: 'conc', label: 'Concentration', def: 'Concentration' },
+    { key: 'dose', label: 'Dose given', def: 'Dose', optional: true },
+  ],
+  lod: [
+    { key: 'conc', label: 'Standard concentration (0 for a blank)', def: 'Concentration' },
+    { key: 'signal', label: 'Signal or reading', def: 'Signal' },
+    { key: 'type', label: 'Type (Blank or Standard)', def: 'Type', optional: true },
+  ],
+  qc: [
+    { key: 'label', label: 'Run or date', def: 'Run', optional: true },
+    { key: 'level', label: 'Control level', def: 'Level', optional: true },
+    { key: 'value', label: 'Reading', def: 'Value' },
+  ],
+  f2: [
+    { key: 'time', label: 'Time', def: 'Time' },
+    { key: 'ref', label: 'Reference (% released)', def: 'Reference' },
+    { key: 'test', label: 'Test (% released)', def: 'Test' },
+  ],
   particles: [
     { key: 'image', label: 'Image (Label, Slice or file name)', def: 'Label' },
     { key: 'group', label: 'Group', def: 'Group', optional: true },

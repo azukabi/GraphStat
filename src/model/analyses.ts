@@ -559,6 +559,30 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { measure: 'viability', nameA: '', nameB: '', units: 'µM' },
   },
   {
+    type: 'pk', label: 'Pharmacokinetics (no model)', group: 'Many variables',
+    description: 'Cmax, Tmax, the area under the concentration-time curve, the half-life from the tail, and the clearance and volume a dose implies, for each subject.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { trapezoid: 'linlog', tailPoints: 3 },
+  },
+  {
+    type: 'lod', label: 'Detection and quantification limits', group: 'Many variables',
+    description: 'The lowest amount a method can see and the lowest it can measure, worked out from the calibration line and the noise around it.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { basis: 'residual', kLod: 3.3, kLoq: 10 },
+  },
+  {
+    type: 'qc', label: 'Quality control chart (Levey-Jennings)', group: 'Many variables',
+    description: 'Every reading of a control against its mean and the 1, 2 and 3 SD lines, with the run rules that say when the method has drifted.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { rules: ['1-3s', '1-2s', '2-2s', 'R-4s', '4-1s', '10x'] },
+  },
+  {
+    type: 'f2', label: 'Release profile similarity (f2)', group: 'Many variables',
+    description: 'Are two dissolution or release profiles alike? The similarity factor f2 and the difference factor f1, with the usual rule about points above 85%.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: {},
+  },
+  {
     type: 'clonogenic', label: 'Colony formation (clonogenic assay)', group: 'Many variables',
     description: 'Plating efficiency and surviving fraction at each dose, a linear-quadratic survival curve with SF2 and the dose leaving 10%, and a test of whether the groups differ.',
     minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -915,6 +939,14 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Time course of ${table.name}`;
     case 'particles':
       return `Particle counts of ${table.name}`;
+    case 'pk':
+      return `Pharmacokinetics of ${table.name}`;
+    case 'lod':
+      return `Detection limits of ${table.name}`;
+    case 'qc':
+      return `Control chart of ${table.name}`;
+    case 'f2':
+      return `Profile similarity of ${table.name}`;
     case 'combo':
       return `Drug combination of ${table.name}`;
     case 'clonogenic':
@@ -1254,6 +1286,10 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Time course (change from baseline, AUC, peak)', type: 'timecourse' },
       { label: 'Particle counts per image (ImageJ)', type: 'particles' },
       { label: 'Drug combination synergy', type: 'combo' },
+      { label: 'Pharmacokinetics (no model)', type: 'pk' },
+      { label: 'Detection and quantification limits', type: 'lod' },
+      { label: 'Quality control chart (Levey-Jennings)', type: 'qc' },
+      { label: 'Release profile similarity (f2)', type: 'f2' },
       { label: 'Colony formation (clonogenic assay)', type: 'clonogenic' },
       { label: 'Wound healing (scratch assay)', type: 'scratch' },
       { label: 'qPCR relative expression (ΔΔCt)', type: 'qpcr' },

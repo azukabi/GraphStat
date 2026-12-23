@@ -107,3 +107,61 @@ export function BarsChart({ spec }: { spec: BarsSpec }) {
     </svg>
   );
 }
+
+export type ControlSpec = { kind: 'control'; title?: string; labels: string[]; values: (number | null)[]; mean: number; sd: number; flags: boolean[] };
+
+const C_W = 460;
+const C_H = 230;
+const C_ML = 54;
+const C_MB = 44;
+
+/** A Levey-Jennings chart: every reading against the mean and the 1, 2 and 3 SD lines. */
+export function ControlChart({ spec }: { spec: ControlSpec }) {
+  const vals = spec.values;
+  const n = vals.length;
+  if (!n || !(spec.sd > 0)) return null;
+  const span = Math.max(3.6, ...vals.map((v) => (v === null ? 0 : Math.abs((v - spec.mean) / spec.sd) + 0.4)));
+  const y = (v: number) => C_H / 2 - ((v - spec.mean) / spec.sd / span) * (C_H / 2);
+  const x = (i: number) => (n === 1 ? C_W / 2 : (i * (C_W - 16)) / (n - 1) + 8);
+  const lines: { z: number; label: string; dash?: string; color: string }[] = [
+    { z: 3, label: '+3 SD', dash: '4 3', color: '#e23b52' },
+    { z: 2, label: '+2 SD', dash: '4 3', color: '#ef8a2b' },
+    { z: 1, label: '+1 SD', dash: '2 4', color: '#b7bec6' },
+    { z: 0, label: 'Mean', color: '#2f7d5a' },
+    { z: -1, label: '−1 SD', dash: '2 4', color: '#b7bec6' },
+    { z: -2, label: '−2 SD', dash: '4 3', color: '#ef8a2b' },
+    { z: -3, label: '−3 SD', dash: '4 3', color: '#e23b52' },
+  ];
+  const pts = vals.map((v, i) => (v === null ? null : `${x(i)},${y(v)}`)).filter((p): p is string => !!p);
+  const step = Math.max(1, Math.ceil(n / 12));
+  return (
+    <svg className="control-chart" xmlns="http://www.w3.org/2000/svg" width={C_ML + C_W + 46} height={C_H + C_MB + 16} fontFamily="Arial, Helvetica, sans-serif" style={{ background: '#fff' }}>
+      <g transform={`translate(${C_ML},8)`}>
+        {lines.map((l) => (
+          <g key={l.z}>
+            <line x1={0} x2={C_W} y1={y(spec.mean + l.z * spec.sd)} y2={y(spec.mean + l.z * spec.sd)} stroke={l.color} strokeDasharray={l.dash} strokeWidth={l.z === 0 ? 1.4 : 1} />
+            <text x={C_W + 4} y={y(spec.mean + l.z * spec.sd) + 4} fontSize={10} fill={l.color}>
+              {l.label}
+            </text>
+            <text x={-6} y={y(spec.mean + l.z * spec.sd) + 4} fontSize={10} textAnchor="end" fill="#5a636c">
+              {(spec.mean + l.z * spec.sd).toPrecision(4)}
+            </text>
+          </g>
+        ))}
+        <polyline points={pts.join(' ')} fill="none" stroke="#2f6fd0" strokeWidth={1.4} />
+        {vals.map((v, i) =>
+          v === null ? null : (
+            <circle key={i} className={spec.flags[i] ? 'qc-flag' : 'qc-point'} cx={x(i)} cy={y(v)} r={spec.flags[i] ? 4.5 : 3} fill={spec.flags[i] ? '#e23b52' : '#2f6fd0'} />
+          ),
+        )}
+        {spec.labels.map((t, i) =>
+          i % step ? null : (
+            <text key={i} x={x(i)} y={C_H + 14} fontSize={9} textAnchor="end" fill="#5a636c" transform={`rotate(-45 ${x(i)} ${C_H + 14})`}>
+              {t}
+            </text>
+          ),
+        )}
+      </g>
+    </svg>
+  );
+}

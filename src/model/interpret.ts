@@ -301,6 +301,36 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (comps.length) out.push(hits.length ? `The groups differ at ${hits.map((c) => `${c.time} (${c.group})`).join(', ')}.` : 'No visit shows a clear difference between the groups.');
       break;
     }
+    case 'pk': {
+      const names = (values.subjects as string[] | undefined) ?? [];
+      const pk = (values.pk as Record<string, Record<string, number | null>> | undefined) ?? {};
+      const halves = names.map((s) => pk[s]?.halfLife).filter((v): v is number => typeof v === 'number');
+      const extrap = names.map((s) => pk[s]?.extrap).filter((v): v is number => typeof v === 'number');
+      if (halves.length) out.push(`The half-life is ${halves.length === 1 ? halves[0].toPrecision(3) : `${Math.min(...halves).toPrecision(3)} to ${Math.max(...halves).toPrecision(3)}`} across ${names.length} subject${names.length === 1 ? '' : 's'}, taken from the straight part of the tail on a log scale.`);
+      const far = extrap.filter((v) => v > 20);
+      if (far.length) out.push(`${far.length} subject${far.length === 1 ? ' has' : 's have'} more than a fifth of the area extrapolated past the last sample, so the AUC to infinity rests heavily on the tail. Sampling for longer would firm it up.`);
+      break;
+    }
+    case 'lod': {
+      const lod = n(values.lod);
+      const loq = n(values.loq);
+      if (lod !== null && loq !== null) out.push(`Anything below ${lod.toPrecision(3)} cannot be told from a blank, and below ${loq.toPrecision(3)} the number is too uncertain to report as a measurement. Report results under the lower figure as "not detected" and between the two as "below the limit of quantification".`);
+      break;
+    }
+    case 'qc': {
+      const levels = (values.levels as Record<string, { flagged?: number; cv?: number | null; n?: number }> | undefined) ?? {};
+      for (const [name, v] of Object.entries(levels)) {
+        const cv = n(v.cv);
+        out.push(`${name}: ${v.n ?? 0} readings, CV ${cv === null ? '—' : `${cv.toFixed(2)}%`}, ${v.flagged ? `${v.flagged} breaking a rule` : 'none breaking a rule'}.`);
+      }
+      if (Object.values(levels).some((v) => (v.flagged ?? 0) > 0)) out.push('A reading that breaks a rule is a reason to look at the run, not by itself proof that the method is wrong: 1-2s goes off by chance about one time in twenty.');
+      break;
+    }
+    case 'f2': {
+      const f2 = n(values.f2);
+      if (f2 !== null) out.push(`f2 is ${f2.toFixed(1)}. Fifty or more is taken as alike; the further above fifty, the closer the two profiles are. f2 says nothing about which batch releases faster, so look at the table as well.`);
+      break;
+    }
     case 'tree': {
       const task = String(values.task ?? 'class');
       const imp = (values.importance as { name: string; share: number | null }[] | undefined) ?? [];

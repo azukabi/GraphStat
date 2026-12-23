@@ -1328,6 +1328,52 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
   },
 
   {
+    id: 'mvPk',
+    label: 'Plasma concentration after a dose, six subjects',
+    description: 'Invented plasma concentrations over 24 hours for six people at two dose levels. Try the Pharmacokinetics assistant.',
+    build: () =>
+      makeMultivarTable('Pharmacokinetics', [
+        { title: "Subject", values: ["S01", "S01", "S01", "S01", "S01", "S01", "S01", "S01", "S01", "S01", "S02", "S02", "S02", "S02", "S02", "S02", "S02", "S02", "S02", "S02", "S03", "S03", "S03", "S03", "S03", "S03", "S03", "S03", "S03", "S03", "S04", "S04", "S04", "S04", "S04", "S04", "S04", "S04", "S04", "S04", "S05", "S05", "S05", "S05", "S05", "S05", "S05", "S05", "S05", "S05", "S06", "S06", "S06", "S06", "S06", "S06", "S06", "S06", "S06", "S06"] },
+        { title: "Group", values: ["100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "100 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg", "200 mg"] },
+        { title: "Time (h)", values: [0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24] },
+        { title: "Concentration (ng/mL)", values: [0.0, 1.285, 1.968, 2.619, 3.011, 2.096, 1.785, 1.517, 1.095, 0.272, 0.0, 0.717, 1.295, 2.098, 2.198, 2.24, 2.032, 1.544, 1.125, 0.386, 0.0, 1.157, 1.748, 2.493, 3.218, 2.748, 2.181, 1.626, 1.142, 0.303, 0.0, 2.161, 3.96, 5.899, 6.696, 5.414, 4.237, 3.692, 2.136, 0.471, 0.0, 2.187, 3.417, 5.075, 5.467, 4.202, 3.439, 2.688, 2.002, 0.361, 0.0, 1.737, 2.879, 4.173, 4.823, 4.164, 3.44, 2.645, 1.745, 0.424] },
+        { title: "Dose (mg)", values: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200] },
+      ]),
+  },
+  {
+    id: 'mvCalib',
+    label: 'Calibration curve with blanks',
+    description: 'Invented standards and four blanks from an assay. Try Detection and quantification limits.',
+    build: () =>
+      makeMultivarTable('Calibration', [
+        { title: "Type", values: ["Blank", "Blank", "Blank", "Blank", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard", "Standard"] },
+        { title: "Concentration (ng/mL)", values: [0, 0, 0, 0, 0.5, 1, 2, 5, 10, 20, 50] },
+        { title: "Signal", values: [0.0037, 0.0022, 0.0119, 0.0036, 0.026, 0.0432, 0.0878, 0.2193, 0.4244, 0.8274, 2.0739] },
+      ]),
+  },
+  {
+    id: 'mvControl',
+    label: 'Daily quality control at two levels',
+    description: 'Invented daily readings of two control materials over forty days, with one wild reading and a small drift. Try the Quality control chart.',
+    build: () =>
+      makeMultivarTable('Quality control', [
+        { title: "Run", values: ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7", "Day 8", "Day 9", "Day 10", "Day 11", "Day 12", "Day 13", "Day 14", "Day 15", "Day 16", "Day 17", "Day 18", "Day 19", "Day 20", "Day 21", "Day 22", "Day 23", "Day 24", "Day 25", "Day 26", "Day 27", "Day 28", "Day 29", "Day 30", "Day 31", "Day 32", "Day 33", "Day 34", "Day 35", "Day 36", "Day 37", "Day 38", "Day 39", "Day 40", "Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7", "Day 8", "Day 9", "Day 10", "Day 11", "Day 12", "Day 13", "Day 14", "Day 15", "Day 16", "Day 17", "Day 18", "Day 19", "Day 20", "Day 21", "Day 22", "Day 23", "Day 24", "Day 25", "Day 26", "Day 27", "Day 28", "Day 29", "Day 30", "Day 31", "Day 32", "Day 33", "Day 34", "Day 35", "Day 36", "Day 37", "Day 38", "Day 39", "Day 40"] },
+        { title: "Level", values: ["Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 1", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2", "Level 2"] },
+        { title: "Value", values: [4.983, 4.993, 5.083, 4.828, 5.136, 4.917, 5.113, 4.907, 5.002, 5.098, 5.023, 5.125, 5.246, 4.973, 4.932, 4.915, 4.885, 4.995, 5.52, 4.781, 4.962, 5.165, 5.044, 4.904, 4.94, 5.092, 5.038, 4.982, 5.12, 5.047, 4.984, 5.019, 5.143, 5.229, 5.017, 5.102, 5.088, 4.934, 5.054, 4.97, 14.833, 14.732, 14.891, 14.882, 14.264, 14.791, 14.943, 15.103, 14.802, 14.598, 14.873, 15.235, 14.872, 14.238, 14.959, 14.809, 14.8, 14.658, 14.808, 14.828, 14.322, 15.059, 14.698, 14.752, 14.666, 15.264, 15.133, 15.28, 14.693, 14.341, 14.699, 15.165, 15.21, 14.512, 15.213, 14.323, 14.76, 14.83, 15.284, 14.174] },
+      ]),
+  },
+  {
+    id: 'mvRelease',
+    label: 'Release profiles of two batches',
+    description: 'Invented percentage released over an hour by a reference batch and a test batch. Try Release profile similarity (f2).',
+    build: () =>
+      makeMultivarTable('Release profiles', [
+        { title: "Time (min)", values: [5, 10, 15, 20, 30, 45, 60] },
+        { title: "Reference", values: [22.4, 41.8, 58.3, 69.9, 84.2, 93.1, 97.4] },
+        { title: "Test", values: [19.8, 38.2, 55.1, 67.4, 82.0, 91.8, 96.7] },
+      ]),
+  },
+  {
     id: 'mvStages',
     label: 'How ninety people moved between grades',
     description: 'Invented grades of ninety people at entry, six months and a year. Try the Flow graph to see who moved where.',

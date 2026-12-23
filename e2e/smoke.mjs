@@ -3116,6 +3116,27 @@ await step('0.27: the project check page', async () => {
   await shot('436-project-check');
   await win.getByRole('button', { name: 'Close' }).click();
 });
+await step('0.28: pharmacokinetics, detection limits, control charts and profile similarity', async () => {
+  const runSample = async (id, waitText, shotName) => {
+    await sendCmd('help.samples');
+    await win.locator(`.gallery-item[data-sample="${id}"] .gallery-analyze`).click();
+    await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+    await win.getByRole('button', { name: 'OK', exact: true }).click();
+    await win.locator('.res-table').getByText(waitText, { exact: false }).first().waitFor({ timeout: 120000 });
+    await shot(shotName);
+  };
+  await runSample('mvPk', 'Half-life', '437-pharmacokinetics');
+  const halfLife = await win.locator('.res-table tr', { hasText: 'Half-life' }).first().textContent();
+  const hours = (halfLife ?? '').match(/\d+(\.\d+)?/g)?.map(Number) ?? [];
+  if (!hours.some((h) => h > 3 && h < 10)) throw new Error(`the half-life of the sample should be about 6 hours: ${halfLife}`);
+  await runSample('mvCalib', 'Limit of detection', '438-detection-limits');
+  await runSample('mvControl', 'Readings that break a rule', '439-control-chart');
+  await win.locator('.graph-page .control-chart, .res-chart .control-chart, .control-chart').first().waitFor();
+  const flagged = await win.locator('.control-chart .qc-flag').count();
+  if (!flagged) throw new Error('the wild reading in the sample should be marked on the chart');
+  await shot('440-control-chart-flags');
+  await runSample('mvRelease', 'Similarity factor', '441-profile-similarity');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

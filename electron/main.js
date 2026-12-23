@@ -356,6 +356,10 @@ async function buildMenu() {
             item('Drug Combination (Synergy)…', 'analyze.assay:combo'),
             item('Colony Formation (Clonogenic)…', 'analyze.assay:clonogenic'),
             item('Wound Healing (Scratch)…', 'analyze.assay:scratch'),
+            item('Pharmacokinetics (No Model)…', 'analyze.assay:pk'),
+            item('Detection and Quantification Limits…', 'analyze.assay:lod'),
+            item('Quality Control Chart…', 'analyze.assay:qc'),
+            item('Release Profile Similarity (f2)…', 'analyze.assay:f2'),
           ],
         },
         {
