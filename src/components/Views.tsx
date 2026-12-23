@@ -1,3 +1,4 @@
+import { tagColor } from './dialogs/Stage27b';
 import { useMemo, useEffect, useRef, useState } from 'react';
 import { reimport } from '../file/links';
 import { graphTable } from '../model/table';
@@ -87,6 +88,7 @@ function NavItem({ id, project, icon }: { id: Id; project: Project; icon: string
         moveSheet(from, id);
       }}
     >
+      {project.tags?.[id] && <span className="nav-tag" style={{ background: tagColor(project.tags[id]) }} title="Colour tag" />}
       <span className={`nav-icon ${icon}`} />
       {renaming !== null ? (
         <input autoFocus className="nav-input" value={renaming} onChange={(e) => setRenaming(e.target.value)} onBlur={commit} onKeyDown={(e) => {

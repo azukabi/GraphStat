@@ -243,6 +243,7 @@ async function buildMenu() {
         item('Search the Project…', 'view.search', 'CmdOrCtrl+Shift+F'),
         { type: 'separator' },
         item('Rename Sheet', 'sheet.rename'),
+        item('Manage Sheets…', 'sheet.manage'),
         item('Delete Sheet', 'sheet.delete'),
         ...(isMac ? [] : [{ type: 'separator' }, item('Preferences…', 'edit.prefs', 'Ctrl+,')]),
       ],

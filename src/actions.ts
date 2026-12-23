@@ -378,6 +378,7 @@ export function runCommand(cmd: string) {
   const graphId = active && p.graphs[active] ? active : null;
   const tableId = active && p.tables[active] ? active : active && p.analyses[active] ? p.analyses[active].tableId : graphId ? p.graphs[graphId].tableId : null;
   if (cmd === 'data.dates') return openDialog({ kind: 'dates', tableId });
+  if (cmd === 'sheet.manage') return openDialog({ kind: 'sheets' });
   if (cmd.startsWith('data.tool:')) return openDialog({ kind: 'dataTools', tool: cmd.slice('data.tool:'.length) as 'formula' | 'bin' | 'reshape' | 'merge', tableId });
   if (cmd.startsWith('table.quick:')) return quickTransformTable(tableId, cmd.slice('table.quick:'.length) as QuickOp);
   if (cmd === 'view.history') return openDialog({ kind: 'history' });

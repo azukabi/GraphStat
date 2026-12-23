@@ -3069,6 +3069,40 @@ await step('0.27: bands around a fitted curve, and chosen comparisons', async ()
   await win.locator('.graph-page .prediction-band').first().waitFor();
   await shot('432-curve-bands');
 });
+await step('0.27: many sheets at once', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="threeGroups"] .gallery-open').click();
+  await win.locator('.grid-wrap').waitFor();
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-open').click();
+  await win.locator('.grid-wrap').waitFor();
+  await analyze('One-way ANOVA (three or more groups)');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 90000 });
+  await sendCmd('sheet.manage');
+  await win.locator('.modal .sheets-manage').waitFor();
+  await shot('433-manage-sheets');
+  // Tick the two data tables, rename them and tag them.
+  const rows = win.locator('.modal .sheet-row');
+  const n = await rows.count();
+  for (let i = 0; i < n; i++) {
+    const label = (await rows.nth(i).textContent()) ?? '';
+    if (label.includes('Data table')) await rows.nth(i).locator('input[type=checkbox]').check();
+  }
+  await win.locator('.modal .sheets-prefix').fill('Study 1 — ');
+  await win.locator('.modal .sheets-rename-go').click();
+  await win.locator('.modal .tag-btn.tag-blue').click();
+  await win.locator('.modal .sheet-name', { hasText: 'Study 1 —' }).first().waitFor();
+  await shot('434-sheets-renamed-and-tagged');
+  // Repeat the ANOVA on the other table.
+  await win.locator('.modal .sheets-analysis').selectOption({ index: 1 });
+  await win.locator('.modal .sheets-repeat-go').click();
+  await win.locator('.toast', { hasText: 'run on 1 table' }).waitFor();
+  const results = await win.locator('.nav-section').nth(1).locator('.nav-item').count();
+  if (results !== 2) throw new Error(`the analysis should have been repeated, leaving 2 results sheets, not ${results}`);
+  await win.locator('.nav-item .nav-tag').first().waitFor();
+  await shot('435-repeated-analysis');
+});
 await step('0.26: a saved project opens with its results already there', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Column' }).first().click();

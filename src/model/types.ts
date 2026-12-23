@@ -477,6 +477,8 @@ export interface Project {
   infos?: Record<Id, InfoSheet>;
   /** Notes on any sheet, by sheet id (0.14). */
   notes?: Record<Id, string>;
+  /** Colour tags on sheets, by sheet id (0.27). */
+  tags?: Record<Id, string>;
   order: Id[]; // Navigator order of every sheet
   /** Named snapshots of the whole project, kept inside the file (0.22). data = the project as JSON, without versions. */
   versions?: ProjectVersion[];

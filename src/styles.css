@@ -758,3 +758,14 @@ legend { font-weight: 600; padding: 0 4px; }
 
 :root[data-theme='dark'] .summary-table th{background:#2a2f38}
 :root[data-theme='dark'] .summary-table .linkish{color:#5fd3bf}
+
+/* 0.27: colour tags on sheets, and the Manage Sheets dialog. */
+.nav-tag { width: 4px; height: 16px; border-radius: 2px; flex: none; margin-right: 4px; }
+.sheets-list { max-height: 260px; overflow: auto; border: 1px solid var(--line, #d5d9df); border-radius: 4px; padding: 4px 6px; }
+.sheet-row { display: flex; align-items: center; gap: 8px; }
+.sheet-row .sheet-name { flex: 1; }
+.sheet-tag { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.sheets-head, .sheets-actions, .sheets-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.sheets-rename label, .sheets-repeat { display: flex; align-items: center; gap: 6px; }
+.sheets-rename .inp.sm { width: 130px; }
+.btn.danger { color: #b3243c; }
