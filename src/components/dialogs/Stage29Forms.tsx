@@ -9,6 +9,39 @@ import { RoleColumns } from './Stage25Forms';
 const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d);
 const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
+function GrowthForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        One row for each reading: when it was taken, what it was, and which culture it came from. The whole curve is
+        fitted, so the lag, the fastest rate and the ceiling all come from the same fit.
+      </p>
+      <RoleColumns type="growth" {...p} />
+      <div className="side-head">Settings</div>
+      <Field label="Curve">
+        <Select
+          className="gw-model"
+          value={str(params.model, 'auto')}
+          onChange={(v) => set({ model: v })}
+          options={[
+            ['auto', 'Pick the one that fits best'],
+            ['logistic', 'Logistic (symmetrical)'],
+            ['gompertz', 'Gompertz (slows down late)'],
+            ['richards', 'Richards (shape of its own)'],
+          ]}
+        />
+      </Field>
+      <Field label="Time is measured in">
+        <input className="inp sm gw-unit" value={str(params.timeUnit, '')} placeholder="h, min, days…" onChange={(e) => set({ timeUnit: e.target.value })} />
+      </Field>
+      <label className="check-row">
+        <input type="checkbox" className="gw-logged" checked={!!params.logged} onChange={(e) => set({ logged: e.target.checked })} /> The readings are already logged
+      </label>
+    </>
+  );
+}
+
 function DiagnosticForm(p: Stage11Props) {
   const { params, set } = p;
   return (
@@ -323,6 +356,7 @@ function ForecastForm(p: Stage11Props) {
 }
 
 export const STAGE29_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
+  growth: GrowthForm,
   diagnostic: DiagnosticForm,
   bioeq: BioeqForm,
   validation: ValidationForm,

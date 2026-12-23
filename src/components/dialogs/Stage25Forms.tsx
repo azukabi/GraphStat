@@ -29,6 +29,11 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'run', label: 'Run or day', def: 'Run', optional: true },
     { key: 'measured', label: 'Measured', def: 'Measured' },
   ],
+  growth: [
+    { key: 'time', label: 'Time', def: 'Time' },
+    { key: 'value', label: 'Reading (density, count or mass)', def: 'Reading' },
+    { key: 'group', label: 'Culture, strain or well', def: 'Culture', optional: true },
+  ],
   diagnostic: [
     { key: 'truth', label: 'The true answer (gold standard)', def: 'Disease' },
     { key: 'test', label: 'The test being judged', def: 'Test' },

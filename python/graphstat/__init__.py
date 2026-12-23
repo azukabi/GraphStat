@@ -140,6 +140,7 @@ ANALYSES = {
     "survey": "survey.run_survey",
     "penalized": "penalized.run_penalized",
     "diagnostic": "diagnostic.run_diagnostic",
+    "growth": "growth.run_growth",
 }
 
 VERSION = "0.29.0"

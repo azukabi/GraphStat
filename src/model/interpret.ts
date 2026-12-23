@@ -316,6 +316,19 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (values.weakest) out.push(`${values.weakest} agrees least with the rest; see its item-rest correlation and what alpha would be without it.`);
       break;
     }
+    case 'growth': {
+      const lag = n(values.lag);
+      const rate = n(values.rate);
+      const dbl = n(values.doubling);
+      const cap = n(values.capacity);
+      const many = (n(values.cultures) ?? 1) > 1;
+      if (lag !== null && rate !== null)
+        out.push(`${many ? 'The first culture' : 'The culture'} sat still for about ${lag.toPrecision(3)} and then grew at up to ${rate.toPrecision(3)} a unit of time${dbl !== null && Number.isFinite(dbl) ? `, a doubling time of ${dbl.toPrecision(3)}` : ''}.`);
+      if (cap !== null) out.push(`It levelled off at about ${cap.toPrecision(3)}.`);
+      out.push(`The ${values.model} curve fitted best of the three, and every reading was used, not only the straight part.`);
+      if (many) out.push('The last tab asks whether the cultures could share one rate, one lag or one ceiling.');
+      break;
+    }
     case 'diagnostic': {
       const se = n(values.sensitivity);
       const sp = n(values.specificity);

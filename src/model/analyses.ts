@@ -883,6 +883,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: {},
   },
   {
+    type: 'growth', label: 'Growth curves: lag, rate and ceiling', group: 'Many variables',
+    description: 'Fits a whole growth curve (logistic, Gompertz or Richards) to readings over time: how long nothing happens, how fast it grows at its fastest, the doubling time, and where it levels off. Cultures are compared parameter by parameter.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { model: 'auto', logged: false, ciLevel: 0.95 },
+  },
+  {
     type: 'diagnostic', label: 'How good a diagnostic test is', group: 'Many variables',
     description: 'One column for the true answer and one for the test. Sensitivity and specificity with exact intervals, likelihood ratios, what a result means at any prevalence, how many patients the next study needs, and a second test compared on the same patients.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1097,6 +1103,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Bioequivalence of ${table.name}`;
     case 'survey':
       return `Questionnaire: ${table.name}`;
+    case 'growth':
+      return `Growth curves in ${table.name}`;
     case 'diagnostic':
       return `Diagnostic test in ${table.name}`;
     case 'penalized':
@@ -1395,6 +1403,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Groups that were not randomised (propensity score)', type: 'propensity' },
       { label: 'Stability and shelf life', type: 'shelflife' },
       { label: 'Bioequivalence (crossover or parallel)', type: 'bioeq' },
+      { label: 'Growth curves: lag, rate and ceiling', type: 'growth' },
       { label: 'How good a diagnostic test is', type: 'diagnostic' },
       { label: 'Choose predictors with a penalty (lasso, ridge, elastic net)', type: 'penalized' },
       { label: 'Check a model on data it has not seen', type: 'modelcheck' },

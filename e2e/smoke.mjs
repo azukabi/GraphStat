@@ -3495,6 +3495,27 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.30: growth curves', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvGrowth"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.gw-model').waitFor();
+  await win.locator('.gw-unit').fill('h');
+  await shot('503-growth-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.curves-chart').first().waitFor({ timeout: 120000 });
+  await win.locator('.res-table').getByText('Wild type', { exact: false }).first().waitFor();
+  const wild = await win.locator('.res-table tr').filter({ hasText: /^Wild type/ }).first().locator('td, th').allTextContents();
+  const lag = Number((wild[1] ?? '').trim());
+  if (!(lag > 0.5 && lag < 4)) throw new Error(`the lag of the wild type looks wrong: ${wild.join(' | ')}`);
+  await shot('504-growth-curves');
+  await win.locator('.tab', { hasText: 'How sure each number is' }).click();
+  await win.locator('.res-table').first().waitFor();
+  await shot('505-growth-intervals');
+  await win.locator('.tab', { hasText: 'Do the cultures differ' }).click();
+  await win.locator('.res-table').getByText('fastest rate', { exact: false }).first().waitFor();
+  await shot('506-growth-compared');
+});
 await step('0.30: how good a diagnostic test is', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvDxTest"] .gallery-analyze').click();
