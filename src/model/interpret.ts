@@ -110,6 +110,15 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (acc !== null && base !== null) out.push(acc > base ? `It puts ${acc.toFixed(0)}% of the rows in the right group, against ${base.toFixed(0)}% for always guessing the commonest choice.` : `It gets ${acc.toFixed(0)}% right, no better than always guessing the commonest choice (${base.toFixed(0)}%).`);
       break;
     }
+    case 'clogit': {
+      const p = n(values.p);
+      const sets = n(values.sets);
+      const dropped = n(values.dropped);
+      if (p !== null) out.push(p < alpha ? `Inside the matched sets, what you compared is linked to being a case (${P(p)}).` : `Inside the matched sets, no link to being a case was found (${P(p)}).`);
+      out.push('Each odds ratio is the odds of being the case in the set, for a one-unit difference. Anything the sets were matched on has no odds ratio here, because it cancels out.');
+      if (dropped) out.push(`${dropped} set${dropped === 1 ? ' was' : 's were'} left out for holding no case or no control; ${sets ?? 0} set${sets === 1 ? '' : 's'} carried the estimate.`);
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);

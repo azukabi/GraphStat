@@ -511,6 +511,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { ciLevel: 0.95 },
   },
   {
+    type: 'clogit', label: 'Matched case-control (conditional logistic)', group: 'Many variables',
+    description: 'For cases matched to controls on age, sex or clinic: odds ratios estimated inside the matched sets, so whatever was matched on cancels out. With matched pairs and one yes/no exposure this is McNemar\'s odds ratio.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { ciLevel: 0.95 },
+  },
+  {
     type: 'zeroinfl', label: 'Zero-inflated count regression', group: 'Many variables',
     description: 'Poisson or negative binomial regression with a separate part for extra zeros. Rate ratios, odds ratios of an extra zero, and AIC against the plain model.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1123,6 +1129,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Ordinal regression of ${table.name}`;
     case 'multinom':
       return `Multinomial regression of ${table.name}`;
+    case 'clogit':
+      return `Matched case-control of ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1481,6 +1489,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Multiple logistic regression', type: 'mlogistic' },
       { label: 'Ordinal logistic regression', type: 'ordinal' },
       { label: 'Multinomial logistic regression (unordered choices)', type: 'multinom' },
+      { label: 'Matched case-control (conditional logistic)', type: 'clogit' },
       { label: 'Poisson regression', type: 'poisson' },
       { label: 'Zero-inflated count regression', type: 'zeroinfl' },
       { label: 'Generalized linear model (GLM)', type: 'glm' },

@@ -47,6 +47,36 @@ function MultinomForm(p: Stage11Props) {
   );
 }
 
+function ClogitForm(p: Stage11Props) {
+  const set = str(p.params.set, p.names[0] ?? '');
+  const out = str(p.params.outcome, p.names.find((x) => x !== set) ?? '');
+  const lev = p.levels[out] ?? [];
+  return (
+    <div className="form clogit-form">
+      <p className="muted">
+        One row per person: which matched set they belong to, whether they are the case or a control, and the things
+        to compare. Whatever the sets were matched on (age, sex, clinic) cancels out, so do not list it here.
+      </p>
+      <VarPick label="Matched set" value={set} names={p.names} onChange={(v) => p.set({ set: v, predictors: undefined })} />
+      <VarPick label="Case or control" value={out} names={p.names.filter((x) => x !== set)} onChange={(v) => p.set({ outcome: v, case: undefined, predictors: undefined })} />
+      {lev.length > 0 && (
+        <Field label="Which value means a case">
+          <select className="inp cl-case" value={str(p.params.case, lev.includes('1') ? '1' : [...lev].sort()[lev.length - 1])} onChange={(e) => p.set({ case: e.target.value })}>
+            {lev.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+      <Predictors {...p} exclude={[set, out]} />
+      <Level params={p.params} set={p.set} />
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
+  clogit: ClogitForm,
 };

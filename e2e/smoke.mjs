@@ -1489,6 +1489,23 @@ await step('0.33: an outcome with three choices', async () => {
   await win.locator('.res-table').getByText('Read it across', { exact: false }).first().waitFor();
   await shot('590-multinomial-confusion');
 });
+await step('0.33: a matched case-control study', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvMatched"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.clogit-form').waitFor();
+  await win.locator('.cl-case').selectOption('Case');
+  await shot('591-matched-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Exposed', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('592-matched-odds');
+  await win.locator('.tab', { hasText: 'How it was fitted' }).click();
+  await win.locator('.res-table').getByText('1 case to 1 control (matched pairs)', { exact: false }).first().waitFor();
+  await shot('593-matched-fit');
+  await win.locator('.tab', { hasText: 'The sets' }).click();
+  await win.locator('.res-table').getByText('1 case to 1 control', { exact: false }).first().waitFor();
+  await shot('594-matched-sets');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

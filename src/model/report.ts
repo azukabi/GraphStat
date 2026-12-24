@@ -81,6 +81,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'multinom':
       s.push(`An outcome with more than two unordered categories was modelled by multinomial logistic regression (maximum likelihood), with ${typeof p.reference === 'string' ? `"${p.reference}"` : 'the first category'} as the reference category. Odds ratios with ${Math.round(100 * Number(p.ciLevel ?? 0.95))}% confidence intervals are reported for each remaining category, and each predictor was also tested across all categories at once with a Wald test.`);
       break;
+    case 'clogit':
+      s.push(`Matched sets were analysed by conditional logistic regression, which conditions on the number of cases in each set so that the matching factors drop out of the likelihood. Odds ratios are reported with ${Math.round(100 * Number(p.ciLevel ?? 0.95))}% confidence intervals from the observed information, and the model was tested against the null by a likelihood ratio test. Sets containing only cases or only controls contribute nothing to the conditional likelihood and were excluded.`);
+      break;
     case 'surveydesign':
       s.push(`Estimates allowed for the survey design: ${p.statistic === 'total' ? 'population totals were estimated by the Horvitz-Thompson estimator' : p.statistic === 'proportion' ? 'shares were estimated by the Hajek (weighted) estimator' : 'means were estimated by the Hajek (weighted) estimator'}, with standard errors obtained by Taylor linearisation between primary sampling units within strata${''}. Degrees of freedom were taken as the number of clusters minus the number of strata, and groups were compared as subpopulations of the same design with a design-based Wald test. The design effect and effective sample size are reported alongside.`);
       break;

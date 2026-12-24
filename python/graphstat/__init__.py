@@ -104,6 +104,7 @@ ANALYSES = {
     "manova": "stage23.run_manova",
     "ordinal": "stage23.run_ordinal",
     "multinom": "multinom.run_multinom",
+    "clogit": "matched.run_clogit",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",
