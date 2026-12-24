@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { breachMap } from '../model/rules';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { Draft } from 'immer';
 import type { DataTable, Id, Project } from '../model/types';
@@ -29,6 +30,7 @@ export function DataGrid({ table }: { table: DataTable }) {
   const nSub = tableSubCount(table);
   // Rows lit up after points were picked on a graph (0.28).
   const picked = useStore((s) => s.picked);
+  const bad = useMemo(() => breachMap(table), [table]);
   const pickedRows = useMemo(() => new Set(picked && picked.tableId === table.id ? picked.rows : []), [picked, table.id]);
   const xy = table.kind === 'xy' || table.kind === 'survival';
   const xErr = xy && Array.isArray(table.xErr);
@@ -747,20 +749,20 @@ export function DataGrid({ table }: { table: DataTable }) {
                   const isActive = r === active.r && c === active.c;
                   const ds = col.ds >= 0 ? table.dataSets[col.ds] : null;
                   const excluded = ds ? isExcluded(ds, col.sub, r) : false;
-                  const rv0 = ds?.range ? ds.sub[col.sub]?.[r] : null;
-                  const outRange = rv0 != null && !!ds?.range && ((ds.range.min != null && rv0 < ds.range.min) || (ds.range.max != null && rv0 > ds.range.max));
+                  // 0.32: every rule a column keeps, not only the allowed range.
+                  const broken = ds ? bad.get(`${ds.id}:${col.sub}:${r}`) : undefined;
                   const isEditing = editing && editing.r === r && editing.c === c;
                   return (
                     <div
                       key={c}
-                      className={`g-cell ${c === 0 ? 'g-rowtitle' : ''} ${inSel ? 'sel' : ''} ${isActive ? 'active' : ''} ${excluded ? 'excluded' : ''} ${outRange ? 'out-of-range' : ''} ${(col.sub === nSub - 1 && c > 0) || col.ds === -2 || col.ds === -3 ? 'ds-end' : ''} ${col.ds === -2 || col.ds === -3 ? 'g-x' : ''}`}
+                      className={`g-cell ${c === 0 ? 'g-rowtitle' : ''} ${inSel ? 'sel' : ''} ${isActive ? 'active' : ''} ${excluded ? 'excluded' : ''} ${broken ? 'out-of-range' : ''} ${(col.sub === nSub - 1 && c > 0) || col.ds === -2 || col.ds === -3 ? 'ds-end' : ''} ${col.ds === -2 || col.ds === -3 ? 'g-x' : ''}`}
                       style={{ left: colX(c), width: colW(c) }}
                       onMouseDown={onCellMouseDown(r, c)}
                       onMouseEnter={() => {
                         if (dragging.current) setActive({ r, c });
                       }}
                       onDoubleClick={() => setEditing({ r, c, text: cellText(r, c) })}
-                      title={excluded ? 'Excluded: kept in the table, ignored by analyses and graphs' : undefined}
+                      title={excluded ? 'Excluded: kept in the table, ignored by analyses and graphs' : broken ? `Breaks a rule of this column: ${broken}` : undefined}
                     >
                       {isEditing ? (
                         <input className="g-input" autoFocus value={editing.text} onChange={(e) => setEditing({ ...editing, text: e.target.value })} onKeyDown={onEditKey} onBlur={commit} />

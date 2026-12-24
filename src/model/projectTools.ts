@@ -1,6 +1,7 @@
 // Project search and data checks (0.19).
 import type { DataTable, Id, Project } from './types';
 import type { ResultState } from './store';
+import { ruleSummary } from './rules';
 
 export interface SearchHit {
   sheetId: Id;
@@ -136,6 +137,8 @@ export function checkTable(t: DataTable): DataCheck[] {
       if (s[0] < 0 && s[s.length - 1] > 0 && s.filter((x) => x < 0).length === 1) out.push({ level: 'info', text: `${c.name}: one negative value (${s[0]}) among positive values. Check the sign.` });
     }
   }
+  // Rules a column must keep (0.32); the allowed range (0.24) is one of them and is checked below.
+  for (const line of ruleSummary(t)) out.push({ level: 'warn', text: line });
   // Allowed ranges (0.24)
   for (const c of numCols) {
     const rg = c.d.range;

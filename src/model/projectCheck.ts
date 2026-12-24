@@ -6,6 +6,7 @@ import { checkTable } from './projectTools';
 import { checkFigure } from '../graph/figureCheck';
 import { columnValues, isExcluded } from './table';
 import { contrast, readable } from './a11y';
+import { ruleSummary } from './rules';
 
 export interface ProjectIssue {
   level: 'warn' | 'info' | 'ok';
@@ -27,6 +28,7 @@ function dataIssues(p: Project, out: ProjectIssue[]) {
   for (const t of tables) {
     for (const c of checkTable(t)) if (c.level !== 'ok') out.push({ level: c.level, area: 'Data', sheet: t.name, sheetId: t.id, text: c.text });
     if (!valuesOf(t).length) out.push({ level: 'warn', area: 'Data', sheet: t.name, sheetId: t.id, text: 'This table holds no values.' });
+    for (const line of ruleSummary(t)) out.push({ level: 'warn', area: 'Data', sheet: t.name, sheetId: t.id, text: line });
     const excluded = t.dataSets.reduce((n, d) => n + d.excluded.length, 0);
     if (excluded) out.push({ level: 'info', area: 'Data', sheet: t.name, sheetId: t.id, text: `${excluded} value${excluded === 1 ? ' is' : 's are'} excluded. Say so in the paper, with the reason.` });
     const untitled = t.dataSets.filter((d) => !d.title.trim() || /^(Data|Group|Column)\s*[A-Z0-9]*$/i.test(d.title.trim()));

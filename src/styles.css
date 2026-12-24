@@ -100,6 +100,8 @@ button { font: inherit; color: inherit; }
 .g-cell.excluded { color: var(--excl); font-style: italic; }
 .g-cell.excluded::after { content: '*'; margin-left: 2px; }
 .g-cell.out-of-range { background: #fde2e1; color: #b42318; font-weight: 600; }
+.rules-table input[type='text'], .rules-table .rule-allowed { width: 150px; }
+.rules-table th { font-size: 12px; }
 .range-editor { margin: 10px 0; }
 .range-editor summary { cursor: pointer; font-weight: 600; }
 .range-editor table { border-collapse: collapse; margin-top: 6px; }

@@ -5,6 +5,7 @@ import { closeDialog, edit, setActive, showToast, useStore } from '../../model/s
 import { applyTemplate, deleteTemplate, listTemplates, saveTemplate, templateFromGraph, type GraphTemplate } from '../../graph/templates';
 import type { Id } from '../../model/types';
 import { checkTable, searchProject } from '../../model/projectTools';
+import { allowedText, hasRules, parseAllowed, type ColumnRules } from '../../model/rules';
 
 export function SearchDialog() {
   const project = useStore((s) => s.project);
@@ -53,17 +54,29 @@ export function DataChecksDialog({ tableId }: { tableId: Id | null }) {
           <RangeEditor tableId={t.id} />
         </>
       )}
-      <p className="muted small">These checks look for common data entry problems. Only the allowed ranges you set here are saved with the table; nothing else changes.</p>
+      <p className="muted small">These checks look for common data entry problems. Only the rules you set here are saved with the table; nothing else changes.</p>
     </Modal>
   );
 }
 
-/** Allowed ranges (0.24): a lowest and highest value for each column. Values outside are flagged and tinted in the grid. */
+/** Rules for each column (0.24 ranges, 0.32 the rest). A cell that breaks one is tinted as it is typed. */
 function RangeEditor({ tableId }: { tableId: Id }) {
   const t = useStore((s) => s.project.tables[tableId]);
-  const [open, setOpen] = useState(() => !!t?.dataSets.some((d) => d.range));
+  const [open, setOpen] = useState(() => !!t?.dataSets.some((d) => hasRules(d)));
   if (!t) return null;
-  const sets = t.dataSets.filter((d) => !d.text?.some((x) => x));
+  const sets = t.dataSets;
+  const setRule = (id: Id, patch: Partial<ColumnRules>) => {
+    edit('Set column rules', (p) => {
+      const d = p.tables[tableId]?.dataSets.find((x) => x.id === id);
+      if (!d) return;
+      const next: ColumnRules = { ...(d.rules ?? {}), ...patch };
+      if (!next.required) delete next.required;
+      if (!next.unique) delete next.unique;
+      if (!next.allowed?.length) delete next.allowed;
+      if (Object.keys(next).length) d.rules = next;
+      else delete d.rules;
+    });
+  };
   const setRange = (id: Id, key: 'min' | 'max', raw: string) => {
     const v = raw.trim() === '' ? null : Number(raw);
     if (v !== null && !Number.isFinite(v)) return;
@@ -77,14 +90,20 @@ function RangeEditor({ tableId }: { tableId: Id }) {
   };
   return (
     <details className="range-editor" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-      <summary>Allowed ranges</summary>
-      <p className="muted small">Type the lowest and highest value that makes sense for a column (for example 0 to 120 for age). Leave a box empty for no limit.</p>
-      <table>
+      <summary>Rules for each column</summary>
+      <p className="muted small">
+        A cell that breaks a rule is tinted in the grid as soon as it is typed, and listed here and in Project Check.
+        Leave a box empty for no limit, and the words empty to allow any word.
+      </p>
+      <table className="rules-table">
         <thead>
           <tr>
             <th>Column</th>
             <th>Lowest</th>
             <th>Highest</th>
+            <th title="No blanks in the rows the table uses">No blanks</th>
+            <th title="No value may appear twice">No repeats</th>
+            <th>Only these words</th>
           </tr>
         </thead>
         <tbody>
@@ -96,6 +115,15 @@ function RangeEditor({ tableId }: { tableId: Id }) {
               </td>
               <td>
                 <input className="range-max" type="number" defaultValue={d.range?.max ?? ''} aria-label={`Highest value for ${d.title}`} onBlur={(e) => setRange(d.id, 'max', e.target.value)} />
+              </td>
+              <td>
+                <input className="rule-required" type="checkbox" checked={!!d.rules?.required} aria-label={`No blanks in ${d.title}`} onChange={(e) => setRule(d.id, { required: e.target.checked })} />
+              </td>
+              <td>
+                <input className="rule-unique" type="checkbox" checked={!!d.rules?.unique} aria-label={`No repeats in ${d.title}`} onChange={(e) => setRule(d.id, { unique: e.target.checked })} />
+              </td>
+              <td>
+                <input className="rule-allowed" defaultValue={allowedText(d.rules?.allowed)} placeholder="Male, Female" aria-label={`Allowed words in ${d.title}`} onBlur={(e) => setRule(d.id, { allowed: parseAllowed(e.target.value) })} />
               </td>
             </tr>
           ))}

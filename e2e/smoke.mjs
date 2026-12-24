@@ -1320,6 +1320,28 @@ await step('0.32: more designs and questions in the power calculator', async () 
   await shot('560-power-dropout');
   await win.locator('.modal').getByRole('button', { name: 'Close', exact: true }).click();
 });
+await step('0.32: rules a column must keep, checked as you type', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvSurveyWeights"] .gallery-open').click();
+  await win.locator('.nav-section').nth(0).locator('.nav-item', { hasText: 'Health survey' }).last().click();
+  await win.locator('.grid-wrap').waitFor();
+  await sendCmd('table.checks');
+  await win.locator('.range-editor summary').click();
+  await win.locator('.rule-allowed').first().fill('Central, Harbour');
+  await win.locator('.rule-allowed').first().blur();
+  await win.locator('.data-checks li', { hasText: 'not one of the allowed words' }).first().waitFor({ timeout: 20000 });
+  await win.locator('.rule-unique').nth(2).check();
+  await shot('561-column-rules');
+  await win.getByRole('button', { name: 'Close', exact: true }).click();
+  await win.locator('.g-cell.out-of-range').first().waitFor({ timeout: 20000 });
+  const marked = await win.locator('.g-cell.out-of-range').count();
+  if (marked < 1) throw new Error('no cell was marked as breaking a rule');
+  await shot('562-rule-broken-cells');
+  await sendCmd('view.check');
+  await win.locator('.modal').getByText('break the rules', { exact: false }).first().waitFor({ timeout: 20000 });
+  await shot('563-rules-in-project-check');
+  await win.locator('.modal').getByRole('button', { name: 'Close', exact: true }).click();
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

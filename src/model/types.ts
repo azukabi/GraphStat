@@ -23,6 +23,8 @@ export interface DataSet {
   range?: { min: number | null; max: number | null };
   /** Dates (0.27): the numbers are days since 1 January 1970, shown and typed as dates. */
   dates?: boolean;
+  /** Rules the column must keep (0.32): no blanks, no repeats, only these words. */
+  rules?: import('./rules').ColumnRules;
 }
 
 export interface DataTable {
