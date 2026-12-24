@@ -476,6 +476,10 @@ export function runCommand(cmd: string) {
     case 'analyze.new':
       if (!Object.keys(p.tables).length) return showToast('Make a data table first.');
       return openDialog({ kind: 'analyze', tableId: tableId ?? undefined });
+    case 'data.rowFilter':
+      if (active && p.analyses[active]) return openDialog({ kind: 'rowFilter', analysisId: active });
+      if (graphId) return openDialog({ kind: 'rowFilter', graphId });
+      return showToast('Open a results sheet or a graph first: the filter belongs to it, not to the table.');
     case 'analyze.params':
       if (active && p.analyses[active]) return openDialog({ kind: 'params', analysisId: active });
       return showToast('Select a results sheet to change its parameters.');

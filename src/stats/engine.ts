@@ -1,5 +1,6 @@
 import { setEngine, setResult, useStore } from '../model/store';
 import type { Analysis, AnalysisResult, DataTable, Id, Project } from '../model/types';
+import { applyFilter } from '../model/filters';
 import { analysisInput } from '../model/table';
 
 type Pending = { resolve: (r: AnalysisResult) => void; reject: (e: Error) => void };
@@ -101,7 +102,8 @@ async function recalc() {
   const rank = (id: string, tableId: string) => (id === active ? 0 : tableId === focusTable ? 1 : 2);
   const list = Object.values(project.analyses).sort((x, y) => rank(x.id, x.tableId) - rank(y.id, y.tableId));
   for (const a of list) {
-    const table = project.tables[a.tableId];
+    const base = project.tables[a.tableId];
+    const table = base ? applyFilter(base, a.filter) : base;
     if (!table || a.type === 'batchSummary') continue;
     if (unchanged(a, table) && useStore.getState().results[a.id]?.status !== 'stale') continue;
     lastSeen.set(a.id, { table, params: a.params, sets: a.dataSetIds });

@@ -6,6 +6,8 @@ export type Id = string;
  * mean with plus and minus error values, or mean with upper and lower limits). */
 export type YFormat = 'raw' | 'meanSDN' | 'meanSEMN' | 'meanCVN' | 'meanSD' | 'meanSEM' | 'meanCV' | 'meanErr' | 'meanLimits';
 
+import type { RowFilter } from './filters';
+
 export interface DataSet {
   id: Id;
   title: string;
@@ -85,6 +87,8 @@ export interface Analysis {
   tableId: Id;
   dataSetIds: Id[];
   params: Record<string, unknown>;
+  /** Only the rows this rule keeps are analysed (0.31). The table itself is untouched. */
+  filter?: RowFilter;
 }
 
 export type ColumnGraphType =
@@ -285,6 +289,8 @@ export interface Graph {
   fitBands?: 'none' | 'confidence' | 'prediction' | 'both';
   /** XY graphs (0.29): shade the area between two data sets' lines. */
   fillBetween?: { a: Id; b: Id; color?: string; opacity?: number };
+  /** Only the rows this rule keeps are drawn (0.31). */
+  filter?: RowFilter;
   /** An inset panel on an XY graph (0.30): the same data over a small range, drawn in a corner. */
   inset?: { show: boolean; xMin: number; xMax: number; yMin: number; yMax: number; x: number; y: number; w: number; h: number; frame?: boolean; mark?: boolean };
   /** XY graphs (0.27): a smoothed trend line through each data set, with a confidence band. */

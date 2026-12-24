@@ -2,6 +2,7 @@ import { tagColor } from './dialogs/Stage27b';
 import { useMemo, useEffect, useRef, useState } from 'react';
 import { reimport } from '../file/links';
 import { graphTable } from '../model/table';
+import { filterCount, filterSummary, usable } from '../model/filters';
 import { SCHEMES, allSchemes, recentSchemeIds, userSchemes, type Scheme } from '../graph/schemes';
 import { edit, openDialog, selectDrawing, setActive, setPicked, sheetKind, sheetName, useStore, showToast } from '../model/store';
 import type { DataTable, Graph, Id, Project, SheetKind } from '../model/types';
@@ -312,6 +313,11 @@ export function ResultsSheet({ id }: { id: Id }) {
       <div className="sheet-head">
         <h2>{analysis.name}</h2>
         <span className="muted">from {table?.name ?? 'a deleted table'}</span>
+        {table && usable(analysis.filter) && (
+          <button className="btn sm filter-note" onClick={() => openDialog({ kind: 'rowFilter', analysisId: id })}>
+            {filterCount(table, analysis.filter).kept} of {filterCount(table, analysis.filter).total} rows: {filterSummary(table, analysis.filter)}
+          </button>
+        )}
         <span style={{ flex: 1 }} />
         {isBatch ? (
           <button className="btn" onClick={() => exportResultsXlsx([id, ...((analysis.params.ids as string[]) ?? [])])}>
@@ -545,6 +551,11 @@ export function GraphSheet({ id }: { id: Id }) {
       <div className="sheet-head">
         <h2>{graph.name}</h2>
         <span className="muted">from {table.name}</span>
+        {usable(graph.filter) && project.tables[graph.tableId] && (
+          <button className="btn sm filter-note" onClick={() => openDialog({ kind: 'rowFilter', graphId: id })}>
+            {filterCount(project.tables[graph.tableId], graph.filter).kept} of {filterCount(project.tables[graph.tableId], graph.filter).total} rows: {filterSummary(project.tables[graph.tableId], graph.filter)}
+          </button>
+        )}
         <span style={{ flex: 1 }} />
         <span className="muted small">{table.kind === 'survival' ? 'Click a curve to select it' : table.kind !== 'column' ? 'Click a data set to select it' : 'Click a column to select it'}, double-click to format it. Click a title, axis label or legend to type over it. Hold Shift and drag a box around points to find their rows.</span>
       </div>

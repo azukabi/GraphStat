@@ -818,3 +818,10 @@ legend { font-weight: 600; padding: 0 4px; }
 .journal-table .jt-preview { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; }
 .journal-table .jt-preview .res-table { width: 100%; }
 .journal-table .jt-section td { font-style: italic; background: var(--panel); }
+
+/* 0.31: row filters */
+.row-filter .rf-match { display: flex; gap: 18px; margin: 6px 0 10px; }
+.row-filter .rf-rule { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.row-filter .rf-col { min-width: 170px; }
+.row-filter .rf-count { margin-top: 10px; }
+.sheet-head .filter-note { margin-left: 10px; }

@@ -1,5 +1,6 @@
 import type { DataSet, DataTable, Graph, Id, YFormat } from './types';
 import { letterName, newId } from './ids';
+import { applyFilter } from './filters';
 
 const SUB_TITLES: Record<Exclude<YFormat, 'raw'>, string[]> = {
   meanSDN: ['Mean', 'SD', 'N'],
@@ -1715,8 +1716,9 @@ export function canShareGraph(base: DataTable, other: DataTable): boolean {
  * under the graph's own rows, so each data set keeps its own X values.
  */
 export function graphTable(tables: Record<Id, DataTable>, graph: Graph): DataTable | undefined {
-  const base = tables[graph.tableId];
-  if (!base) return undefined;
+  const raw = tables[graph.tableId];
+  if (!raw) return undefined;
+  const base = applyFilter(raw, graph.filter);
   const extras = (graph.extraTables ?? []).map((id) => tables[id]).filter((t): t is DataTable => !!t && canShareGraph(base, t));
   if (!extras.length) return base;
   const named = (t: DataTable, d: DataSet): DataSet => ({ ...d, title: `${t.name}: ${d.title}` });

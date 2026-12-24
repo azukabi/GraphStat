@@ -3495,6 +3495,28 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.31: only these rows', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvGrowth"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 120000 });
+  await sendCmd('data.rowFilter');
+  await win.locator('.row-filter').waitFor();
+  const cols = await win.locator('.rf-col option').allTextContents();
+  await win.locator('.rf-col').selectOption({ label: cols.find((c) => c === 'Culture') ?? cols[1] });
+  await win.locator('.rf-value').fill('Wild type');
+  await win.locator('.rf-count b').waitFor();
+  const kept = await win.locator('.rf-count b').textContent();
+  if (Number(kept) !== 50) throw new Error(`the filter kept ${kept} rows, expected 50`);
+  await shot('522-row-filter');
+  await win.getByRole('button', { name: 'Use this filter', exact: true }).click();
+  await win.locator('.filter-note').waitFor();
+  // The analysis runs again on the kept rows: the other two cultures go out of the result.
+  await win.locator('.res-table').getByText('Knockout', { exact: false }).first().waitFor({ state: 'detached', timeout: 120000 });
+  await shot('523-filtered-result');
+});
+
 await step('0.30: a table laid out for a journal', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvCox"] .gallery-analyze').click();
