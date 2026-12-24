@@ -149,7 +149,7 @@ ANALYSES = {
     "pspline": "splines.run_spline",
 }
 
-VERSION = "0.30.0"
+VERSION = "0.31.0"
 
 
 def run(analysis_type, data, params):
