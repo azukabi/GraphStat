@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { forestSpec } from '../../graph/ForestGraph';
 import { superSpec } from '../../graph/SuperPlot';
+import { threeSpec } from '../../graph/Ternary3D';
 import { surfaceSpec } from '../../graph/SurfaceGraph';
 import { graphTable } from '../../model/table';
 import { Modal } from '../Modal';
@@ -158,6 +159,56 @@ export function SuperChoice({ draft, setDraft, table }: { draft: Graph; setDraft
       <label className="bubble-pick">
         <input type="checkbox" className="super-test" checked={s.test} onChange={(e) => set({ test: e.target.checked })} /> Test the experiment means
       </label>
+    </div>
+  );
+}
+
+export function ThreeChoice({ draft, setDraft, table }: { draft: Graph; setDraft: (g: Graph) => void; table: DataTable }) {
+  const s = threeSpec(draft, table);
+  const set = (patch: Partial<NonNullable<Graph['three']>>) => setDraft({ ...draft, three: { ...draft.three, ...patch } });
+  const pick = (label: string, cls: string, value: number, onChange: (v: number) => void, none = false) => (
+    <label className="bubble-pick">
+      {label}{' '}
+      <select className={`inp ${cls}`} value={value} onChange={(e) => onChange(Number(e.target.value))}>
+        {none && <option value={-1}>(none)</option>}
+        {table.dataSets.map((d, i) => (
+          <option key={d.id} value={i}>
+            {d.title}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  return (
+    <div className="bubble-choice three-choice">
+      {pick(draft.type === 'ternary' ? 'Top corner:' : 'Across:', 'three-a', s.a, (v) => set({ a: v }))}
+      {pick(draft.type === 'ternary' ? 'Bottom right:' : 'Into the page:', 'three-b', s.b, (v) => set({ b: v }))}
+      {pick(draft.type === 'ternary' ? 'Bottom left:' : 'Up:', 'three-c', s.c, (v) => set({ c: v }))}
+      {pick('Colour by:', 'three-group', s.group, (v) => set({ group: v }), true)}
+      <label className="bubble-pick">
+        Point size{' '}
+        <input className="inp three-size" type="number" min={2} max={20} value={s.size} onChange={(e) => set({ size: Number(e.target.value) })} />
+      </label>
+      {draft.type === 'scatter3d' ? (
+        <>
+          <label className="bubble-pick">
+            Turned{' '}
+            <input className="inp three-rotate" type="number" min={-180} max={180} value={s.rotate} onChange={(e) => set({ rotate: Number(e.target.value) })} />
+          </label>
+          <label className="bubble-pick">
+            Tilted{' '}
+            <input className="inp three-tilt" type="number" min={-85} max={85} value={s.tilt} onChange={(e) => set({ tilt: Number(e.target.value) })} />
+          </label>
+          <p className="hint three-warn">
+            Good for looking at the data while you explore. For a figure, a scatterplot matrix or two plain scatters is read correctly; in 3D, perspective makes nearer points
+            look bigger.
+          </p>
+        </>
+      ) : (
+        <label className="bubble-pick">
+          <input type="checkbox" className="three-grid" checked={s.showGrid} onChange={(e) => set({ showGrid: e.target.checked })} /> Grid inside the triangle
+        </label>
+      )}
     </div>
   );
 }
@@ -363,6 +414,7 @@ export function ChangeGraphTypeDialog({ graphId }: { graphId: Id }) {
           {draft.type === 'forest' && <ForestChoice draft={draft} setDraft={setDraft} table={table} />}
           {draft.type === 'superplot' && <SuperChoice draft={draft} setDraft={setDraft} table={table} />}
           {(draft.type === 'contour' || draft.type === 'surface') && <SurfaceChoice draft={draft} setDraft={setDraft} table={table} />}
+          {(draft.type === 'ternary' || draft.type === 'scatter3d') && <ThreeChoice draft={draft} setDraft={setDraft} table={table} />}
           {tabOfType(family, draft.type).plot !== 'none' && (
             <div className="cgt-plot">
               <span className="bold">Plot:</span>

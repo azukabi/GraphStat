@@ -3495,6 +3495,33 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.31: ternary plot and a 3D scatter to turn', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvSoil"] .gallery-open').click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Soil texture' }).last().click();
+  await win.locator('.ternary-graph').waitFor({ timeout: 30000 });
+  await shot('527-ternary-plot');
+  const pts = await win.locator('.tern-point').count();
+  if (pts !== 66) throw new Error(`the ternary plot drew ${pts} points, expected 66`);
+  await sendCmd('change.graphType');
+  await win.getByRole('tab', { name: 'Three columns' }).click();
+  await win.locator('.cgt-icon[aria-label^="3D scatter"]').click();
+  await win.locator('.three-warn').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.scatter3d').waitFor();
+  await shot('528-3d-scatter');
+  // Drag it round and check the points really move.
+  const before = await win.locator('.pt3d').first().getAttribute('cx');
+  const box = await win.locator('.scatter3d').boundingBox();
+  await win.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await win.mouse.down();
+  await win.mouse.move(box.x + box.width / 2 + 90, box.y + box.height / 2 + 20, { steps: 8 });
+  await win.mouse.up();
+  const after = await win.locator('.pt3d').first().getAttribute('cx');
+  if (before === after) throw new Error('dragging the 3D scatter did not turn it');
+  await shot('529-3d-scatter-turned');
+});
+
 await step('0.31: glass and talk styles for a graph', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-open').click();

@@ -943,7 +943,7 @@ export const NESTED_SAMPLES: { id: string; label: string; description: string; b
 ];
 
 /** Samples that open with another graph type than the default one. */
-export const SAMPLE_GRAPH: Record<string, Graph['type']> = { mvSuperplot: 'superplot', ddClinics: 'dumbbell', mvStages: 'flow', mvSurface: 'contour', xyShare: 'stackedArea' };
+export const SAMPLE_GRAPH: Record<string, Graph['type']> = { mvSuperplot: 'superplot', ddClinics: 'dumbbell', mvStages: 'flow', mvSurface: 'contour', xyShare: 'stackedArea', mvSoil: 'ternary' };
 
 export const MULTIVAR_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
   {
@@ -1537,6 +1537,18 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
         { title: 'Cases', values: [0, 1, 2, 0, 0, 2, 2, 0, 0, 1, 0, 1, 2, 4, 5, 3, 2, 4, 1, 4, 1, 1, 1, 1, 5, 0, 1, 2, 1, 2, 1, 1, 3, 2, 2, 1, 0, 0, 0, 0, 1, 2, 1, 1, 0, 1, 0, 1, 2, 2, 2, 0, 3, 3, 7, 2, 1, 1, 2, 1, 5, 5, 3, 0, 6, 10, 15, 11, 3, 7, 6, 6] },
         { title: 'Person-time', values: [750.0, 750.0, 750.0, 750.0, 750.0, 750.0, 750.0, 750.0, 750.0, 750.0, 750.0, 750.0, 1750.0, 1750.0, 1750.0, 1750.0, 1750.0, 1750.0, 1750.0, 1750.0, 1750.0, 1750.0, 1750.0, 1750.0, 500.0, 500.0, 500.0, 500.0, 500.0, 500.0, 500.0, 500.0, 500.0, 500.0, 500.0, 500.0, 333.3, 333.3, 333.3, 333.3, 333.3, 333.3, 333.3, 333.3, 333.3, 333.3, 333.3, 333.3, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0, 1166.7, 1166.7, 1166.7, 1166.7, 1166.7, 1166.7, 1166.7, 1166.7, 1166.7, 1166.7, 1166.7, 1166.7] },
         { title: 'Standard population', values: [20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 55000, 55000, 55000, 55000, 55000, 55000, 55000, 55000, 55000, 55000, 55000, 55000, 25000, 25000, 25000, 25000, 25000, 25000, 25000, 25000, 25000, 25000, 25000, 25000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 20000, 55000, 55000, 55000, 55000, 55000, 55000, 55000, 55000, 55000, 55000, 55000, 55000, 25000, 25000, 25000, 25000, 25000, 25000, 25000, 25000, 25000, 25000, 25000, 25000] },
+      ]),
+  },
+  {
+    id: 'mvSoil',
+    label: 'Soil made of sand, silt and clay',
+    description: 'Invented particle shares for 66 soil samples from three fields, each adding up to 100%. Try a ternary plot, or a 3D scatter to turn it.',
+    build: () =>
+      makeMultivarTable('Soil texture', [
+        { title: 'Field', values: ["Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "Upper field", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "River bend", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard", "Old orchard"] },
+        { title: 'Sand (%)', values: [56.2, 64.4, 68.6, 66.7, 62.7, 63.2, 54.8, 61.7, 47.7, 62.5, 67.6, 67.8, 63.0, 68.7, 58.6, 58.7, 70.3, 60.7, 70.0, 55.3, 61.0, 57.9, 32.5, 27.1, 33.3, 37.2, 41.5, 34.9, 29.3, 45.8, 33.3, 39.9, 40.1, 35.2, 44.4, 32.9, 31.5, 26.7, 35.6, 39.1, 41.2, 31.9, 32.9, 23.8, 27.7, 27.5, 26.1, 37.8, 26.1, 26.1, 20.3, 31.4, 26.2, 20.6, 35.0, 24.8, 27.7, 27.5, 25.0, 22.9, 37.8, 35.0, 33.5, 27.8, 37.4, 21.9] },
+        { title: 'Silt (%)', values: [26.2, 21.4, 17.6, 18.8, 24.4, 14.1, 27.0, 31.5, 26.7, 24.8, 24.0, 13.6, 24.2, 15.5, 28.1, 21.0, 21.7, 24.6, 20.9, 29.8, 23.1, 25.6, 44.5, 47.5, 36.8, 36.8, 38.3, 46.7, 40.3, 43.5, 37.7, 41.7, 42.1, 38.9, 47.3, 44.4, 44.5, 53.2, 45.3, 42.8, 36.9, 52.1, 45.2, 55.1, 28.8, 28.6, 38.7, 31.0, 34.5, 31.5, 33.8, 31.9, 29.8, 30.1, 29.3, 28.5, 32.2, 24.7, 32.9, 29.6, 28.3, 24.0, 25.2, 37.4, 26.5, 34.5] },
+        { title: 'Clay (%)', values: [17.6, 14.2, 13.7, 14.5, 13.0, 22.6, 18.2, 6.8, 25.6, 12.7, 8.4, 18.6, 12.8, 15.8, 13.3, 20.4, 8.0, 14.6, 9.2, 14.9, 15.9, 16.5, 22.9, 25.4, 29.8, 26.0, 20.2, 18.3, 30.4, 10.7, 29.0, 18.4, 17.9, 25.9, 8.3, 22.8, 24.0, 20.1, 19.2, 18.1, 21.9, 15.9, 21.9, 21.2, 43.5, 43.9, 35.2, 31.2, 39.4, 42.4, 45.9, 36.7, 44.0, 49.3, 35.7, 46.6, 40.1, 47.9, 42.1, 47.4, 33.8, 41.0, 41.3, 34.8, 36.1, 43.5] },
       ]),
   },
   {

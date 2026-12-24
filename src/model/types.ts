@@ -110,6 +110,7 @@ export type ColumnGraphType =
   | 'dumbbell' | 'lollipop' | 'flow'
   // 0.28
   | 'contour' | 'surface' | 'stackedArea'
+  | 'ternary' | 'scatter3d'
   // XY family
   | 'xy' | 'xyLine' | 'xyLineOnly' | 'xySpikes' | 'xyArea'
   // survival family
@@ -289,6 +290,8 @@ export interface Graph {
   fitBands?: 'none' | 'confidence' | 'prediction' | 'both';
   /** XY graphs (0.29): shade the area between two data sets' lines. */
   fillBetween?: { a: Id; b: Id; color?: string; opacity?: number };
+  /** Ternary plot and 3D scatter (0.31): which columns, and how the 3D view is turned. */
+  three?: { a?: number; b?: number; c?: number; group?: number; rotate?: number; tilt?: number; size?: number; showGrid?: boolean };
   /** Glass and translucent styling for slides (0.31). */
   glass?: { on: boolean; tint: string; opacity: number; radius: number; shadow: boolean; border: string };
   /** Colour of the graph title and legend text (0.31); the axes use axisColor. */

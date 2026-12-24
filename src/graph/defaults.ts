@@ -474,12 +474,21 @@ export const SURFACE_TAB: GraphTab = {
     { id: 'surface', label: 'Surface plot (the same field, turned and tilted)', rawOnly: true },
   ],
 };
+export const THREE_TAB: GraphTab = {
+  id: 'three',
+  label: 'Three columns',
+  plot: 'none',
+  types: [
+    { id: 'ternary', label: 'Ternary plot (three parts of a whole, inside a triangle)', rawOnly: true },
+    { id: 'scatter3d', label: '3D scatter (three measurements, turned and tilted: for exploring, not for a figure)', rawOnly: true },
+  ],
+};
 export const MATRIX_TAB: GraphTab = { id: 'matrix', label: 'Scatterplot matrix', plot: 'none', types: [{ id: 'scatterMatrix', label: 'Scatterplot matrix', rawOnly: true }] };
 
 /** The Change Graph Type tabs for a table. */
 export function catalogFor(table: DataTable): { label: string; tabs: GraphTab[] } {
   const cat = GRAPH_CATALOG[familyOf(table)];
-  return table.kind === 'multivar' ? { label: 'Multiple variables', tabs: [...cat.tabs, BUBBLE_TAB, MATRIX_TAB, PANELS_TAB, HEAT_TAB, FOREST_TAB, SETS_TAB, RADAR_TAB, SUPER_TAB, FLOW_TAB, SURFACE_TAB] } : cat;
+  return table.kind === 'multivar' ? { label: 'Multiple variables', tabs: [...cat.tabs, BUBBLE_TAB, MATRIX_TAB, PANELS_TAB, HEAT_TAB, FOREST_TAB, SETS_TAB, RADAR_TAB, SUPER_TAB, FLOW_TAB, SURFACE_TAB, THREE_TAB] } : cat;
 }
 
 export function tabOfType(family: GraphFamily, type: Graph['type']): GraphTab {
@@ -490,6 +499,7 @@ export function tabOfType(family: GraphFamily, type: Graph['type']): GraphTab {
   if (type === 'superplot') return SUPER_TAB;
   if (type === 'flow') return FLOW_TAB;
   if (type === 'contour' || type === 'surface') return SURFACE_TAB;
+  if (type === 'ternary' || type === 'scatter3d') return THREE_TAB;
   if (type === 'venn' || type === 'upset') return SETS_TAB;
   if (type === 'radar') return family === 'grouped' ? RADAR_GROUPED_TAB : RADAR_TAB;
   if (type === 'heatmap' && family !== 'grouped' && family !== 'contingency') return HEAT_TAB;
@@ -511,6 +521,8 @@ export function typeLabel(type: Graph['type']): string {
   if (type === 'flow') return 'Flow between groups';
   if (type === 'contour') return 'Contour plot';
   if (type === 'surface') return 'Surface plot';
+  if (type === 'ternary') return 'Ternary plot';
+  if (type === 'scatter3d') return '3D scatter';
   if (type === 'stackedArea') return 'Stacked area';
   if (type === 'radar') return 'Radar chart';
   for (const f of Object.values(GRAPH_CATALOG)) for (const t of f.tabs) for (const x of t.types) if (x.id === type) return x.label;
