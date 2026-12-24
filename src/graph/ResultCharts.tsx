@@ -7,6 +7,7 @@ import { CurvesChart, type CurvesSpec } from './CurvesChart';
 import { MatrixHeat, type MatrixHeatSpec } from './MatrixHeat';
 import { RoseChart, type RoseSpec } from './RoseChart';
 import { NetworkChart, type NetworkSpec } from './NetworkChart';
+import { PathChart, type PathSpec } from './PathChart';
 import { BarsChart, ControlChart, LikertChart, TreeChart, type BarsSpec, type ControlSpec, type LikertSpec, type TreeSpec } from './TreeChart';
 
 const W = 360;
@@ -312,6 +313,7 @@ export type SpecChartData =
   | RoseSpec
   | BubbleSpec
   | NetworkSpec
+  | PathSpec
   | ControlSpec;
 
 /** Bubble plot (0.32, meta-regression): each study a circle sized by its weight, with the fitted line and its band. */
@@ -470,6 +472,7 @@ export function SpecChart({ spec, xTitle }: { spec: SpecChartData; xTitle: strin
   if (spec.kind === 'likert') return <LikertChart spec={spec} />;
   if (spec.kind === 'rose') return <RoseChart spec={spec} />;
   if (spec.kind === 'network') return <NetworkChart spec={spec} />;
+  if (spec.kind === 'path') return <PathChart spec={spec} />;
   if (spec.kind === 'control') return <ControlChart spec={spec} />;
   if (spec.kind === 'scree') return <ScreeChart eigenvalues={spec.eigenvalues} selected={spec.selected} xTitle={spec.xLabel} />;
   if (spec.kind === 'dendrogram') return <Dendrogram spec={spec} />;

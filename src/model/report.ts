@@ -99,6 +99,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'dca':
       s.push(`The clinical usefulness of the predicted risks was assessed by decision curve analysis. Net benefit was computed across threshold probabilities from ${Number(p.lowThreshold ?? 0.01)} to ${Number(p.highThreshold ?? 0.5)} and compared with the strategies of treating all and treating none; the reduction in unnecessary interventions per 100 patients is reported at the stated threshold, with a bootstrap interval for the gain over treating all.`);
       break;
+    case 'pathmodel':
+      s.push(`A recursive path model was estimated by ordinary least squares, one equation per endogenous variable, with the mediators ordered as specified. Direct, specific indirect, total indirect and total effects were obtained as products and sums of the path coefficients, and ${Math.round(100 * Number(p.ciLevel ?? 0.95))}% percentile confidence intervals were obtained from ${Number(p.nboot ?? 2000)} nonparametric bootstrap resamples of complete cases.`);
+      break;
     case 'surveydesign':
       s.push(`Estimates allowed for the survey design: ${p.statistic === 'total' ? 'population totals were estimated by the Horvitz-Thompson estimator' : p.statistic === 'proportion' ? 'shares were estimated by the Hajek (weighted) estimator' : 'means were estimated by the Hajek (weighted) estimator'}, with standard errors obtained by Taylor linearisation between primary sampling units within strata${''}. Degrees of freedom were taken as the number of clusters minus the number of strata, and groups were compared as subpopulations of the same design with a design-based Wald test. The design effect and effective sample size are reported alongside.`);
       break;

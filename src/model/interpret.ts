@@ -163,6 +163,16 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('Net benefit only answers the question at the threshold you choose. Choose it from what acting costs and what missing a case costs, not from the graph.');
       break;
     }
+    case 'pathmodel': {
+      const d = n(values.direct);
+      const ind = n(values.indirect);
+      const tot = n(values.total);
+      if (d !== null && ind !== null && tot !== null && tot !== 0) {
+        out.push(`Altogether ${values.x ?? 'X'} moves ${values.y ?? 'the outcome'} by ${tot.toPrecision(4)}: ${d.toPrecision(3)} straight there and ${ind.toPrecision(3)} through the mediators, which is ${(100 * ind / tot).toFixed(0)}% of the total.`);
+      }
+      out.push('Each route is a product of coefficients, so a route is only as believable as the weakest arrow in it. Read the "What it assumes" tab before quoting these.');
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);

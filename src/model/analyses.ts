@@ -559,6 +559,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { nboot: 5000, seed: 1, ciLevel: 0.95 },
   },
   {
+    type: 'pathmodel', label: 'Path model (several mediators)', group: 'Many variables',
+    description: 'X acts on the outcome through a chain of mediators. Every route from start to finish with its own effect and a bootstrap interval, the direct, indirect and total effects, each equation, and a diagram of the arrows.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { nboot: 2000, seed: 5, ciLevel: 0.95, standardise: false },
+  },
+  {
     type: 'elisa', label: 'Standard curve assay (ELISA)', group: 'Many variables',
     description: 'Plate assays such as ELISA: subtract the blank, fit a 4PL, 5PL or straight standard curve, read each sample off it, multiply by the dilution and compare the groups.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1171,6 +1177,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Interrupted time series in ${table.name}`;
     case 'dca':
       return `Is it worth using? ${table.name}`;
+    case 'pathmodel':
+      return `Path model of ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1539,6 +1547,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Generalized linear model (GLM)', type: 'glm' },
       { label: 'MANOVA (several outcomes)', type: 'manova' },
       { label: 'Mediation analysis', type: 'mediation' },
+      { label: 'Path model (several mediators)', type: 'pathmodel' },
       { label: 'Compare regression models (AICc table)', type: 'modelcomp' },
       { label: 'Mixed-effects logistic or Poisson regression', type: 'glmm' },
       { label: 'Partial correlation', type: 'partialcorr' },

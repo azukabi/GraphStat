@@ -195,6 +195,48 @@ function DcaForm(p: Stage11Props) {
   );
 }
 
+function PathForm(p: Stage11Props) {
+  const { params, set, names } = p;
+  const x = str(params.x, names[0] ?? '');
+  const y = str(params.outcome, names[names.length - 1] ?? '');
+  const middle = names.filter((nm) => nm !== x && nm !== y);
+  const meds = (params.mediators as string[] | undefined) ?? middle.slice(0, 2);
+  const covs = (params.covariates as string[] | undefined) ?? [];
+  return (
+    <div className="form path-form">
+      <p className="muted">
+        X acts on the outcome partly straight away and partly through things in between. Tick the mediators: they are
+        taken in the order they appear in the table, and each one may act on the ones after it.
+      </p>
+      <VarPick label="X (the cause)" value={x} names={names} onChange={(v) => set({ x: v, mediators: undefined, covariates: undefined })} />
+      <VarPick label="Outcome" value={y} names={names} onChange={(v) => set({ outcome: v, mediators: undefined, covariates: undefined })} />
+      <div className="side-head">Mediators, in table order</div>
+      {middle.map((nm) => (
+        <div key={nm} className="pred-row">
+          <Check
+            checked={meds.includes(nm)}
+            onChange={(v) => set({ mediators: middle.filter((o) => (o === nm ? v : meds.includes(o))), covariates: covs.filter((c) => c !== nm) })}
+          >
+            {nm}
+          </Check>
+        </div>
+      ))}
+      <div className="side-head">Held constant (optional)</div>
+      {middle.filter((nm) => !meds.includes(nm)).map((nm) => (
+        <div key={nm} className="pred-row">
+          <Check checked={covs.includes(nm)} onChange={(v) => set({ covariates: middle.filter((o) => (o === nm ? v : covs.includes(o))) })}>
+            {nm}
+          </Check>
+        </div>
+      ))}
+      <Check checked={Boolean(params.standardise)} onChange={(v) => set({ standardise: v })}>
+        Put every column on the same scale first
+      </Check>
+      <Level params={params} set={set} />
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
   clogit: ClogitForm,
@@ -203,4 +245,5 @@ export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   did: DidForm,
   its: ItsForm,
   dca: DcaForm,
+  pathmodel: PathForm,
 };

@@ -1582,6 +1582,20 @@ await step('0.33: is the test worth using', async () => {
   await win.locator('.res-table').getByText('Reading it', { exact: false }).first().waitFor();
   await shot('609-dca-spared');
 });
+await step('0.33: a path model with several mediators', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvPaths"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.path-form').waitFor();
+  await shot('610-path-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Altogether (total)', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.path-chart').first().waitFor();
+  await shot('611-path-diagram');
+  await win.locator('.tab', { hasText: 'Each equation' }).click();
+  await win.locator('.res-table').getByText('How much it explains', { exact: false }).first().waitFor();
+  await shot('612-path-equations');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();
