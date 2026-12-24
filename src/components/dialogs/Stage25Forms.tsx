@@ -43,6 +43,14 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'group', label: 'Group', def: 'Group', optional: true },
     { key: 'x', label: 'Draw a line against (optional)', def: 'X', optional: true },
   ],
+  surveydesign: [
+    { key: 'value', label: 'Value (or 1 and 0 for a share)', def: 'Value' },
+    { key: 'weight', label: 'Sampling weight', def: 'Weight', optional: true },
+    { key: 'stratum', label: 'Stratum (the layer it was sampled in)', def: 'Stratum', optional: true },
+    { key: 'cluster', label: 'Cluster (the place sampled first)', def: 'Cluster', optional: true },
+    { key: 'group', label: 'Group to compare', def: 'Group', optional: true },
+    { key: 'fpc', label: 'Clusters in the population (for the correction)', def: 'Population size', optional: true },
+  ],
   netmeta: [
     { key: 'study', label: 'Study', def: 'Study', optional: true },
     { key: 'treatment1', label: 'First treatment', def: 'Treatment 1' },

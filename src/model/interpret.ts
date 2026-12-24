@@ -100,6 +100,16 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('Study features are observed, not assigned, so a link here points to something worth studying, not to a cause. With few studies a meta-regression is easily over-fitted: ten studies per feature is the usual rule.');
       break;
     }
+    case 'surveydesign': {
+      const deff = n(values.deff);
+      const neff = n(values.neff);
+      const df = n(values.df);
+      if (deff !== null) out.push(deff > 1.1
+        ? `The design effect is ${deff.toFixed(2)}: the clustering makes this survey worth about ${neff !== null ? neff.toFixed(0) : '?'} independent rows, so the interval is ${Math.sqrt(deff).toFixed(1)} times as wide as a simple random sample would give.`
+        : `The design effect is ${deff.toFixed(2)}: the design costs almost nothing in precision here.`);
+      if (df !== null && df < 10) out.push(`With ${df} degrees of freedom (clusters minus strata) the interval rests on few clusters. More clusters, rather than more people in each, is what narrows it.`);
+      break;
+    }
     case 'glm': {
       const p = n(values.p);
       if (p !== null) out.push(p < alpha ? `The predictors together explain the outcome better than no predictors (${P(p)}).` : `The predictors together do not explain the outcome better than no predictors (${P(p)}).`);

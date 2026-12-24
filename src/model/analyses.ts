@@ -769,6 +769,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { measure: 'difference', tau2: 'reml', knapp: true, ciLevel: 0.95 },
   },
   {
+    type: 'surveydesign', label: 'Survey with strata and clusters', group: 'Many variables',
+    description: 'Averages, totals and shares from a survey that sampled whole places inside layers: design-based standard errors by Taylor linearisation, the design effect, the effective sample size, and groups compared as subpopulations.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { statistic: 'mean', ciLevel: 0.95 },
+  },
+  {
     type: 'cmprisk', label: 'Competing risks (cumulative incidence)', group: 'Many variables',
     description: 'Cumulative incidence of one event when other events end follow-up (Aalen-Johansen), with a Gray-type test between groups.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1071,6 +1077,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Meta-analysis of ${table.name}`;
     case 'metareg':
       return `Meta-regression of ${table.name}`;
+    case 'surveydesign':
+      return `Survey estimate of ${table.name}`;
     case 'glm':
       return `GLM of ${table.name}`;
     case 'lmm':
@@ -1487,6 +1495,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Repeated-measures correlation', type: 'rmcorr' },
       { label: 'Meta-analysis', type: 'meta' },
       { label: 'Meta-regression and subgroups', type: 'metareg' },
+      { label: 'Survey with strata and clusters', type: 'surveydesign' },
       { label: 'Compare two ROC curves (paired)', type: 'rocCompare' },
       { label: 'Competing risks (cumulative incidence)', type: 'cmprisk' },
       { label: 'Fine-Gray competing risks regression', type: 'finegray' },

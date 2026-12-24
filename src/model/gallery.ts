@@ -21,7 +21,7 @@ export const SAMPLE_ANALYSIS: Record<string, AnalysisType> = {
   pwDice: 'obsexp', pwBudget: 'fraction', pwBlood: 'fraction', rocMarker: 'roc', baMethods: 'blandAltman',
   nestT: 'nestedt', nestAnova: 'nested1',
   mvCox: 'cox', mvLogistic: 'mlogistic', mvFactorial: 'multifactor', mvFlowers: 'hclust', mvRaters: 'icc', mvCounts: 'poisson',
-  mvMeta: 'meta', mvDoseTrials: 'metareg', mvCompeting: 'cmprisk', mvRepeated: 'lmm', mvDiagnostic: 'rocCompare', mvPlants: 'mlr', mvQpcr: 'qpcr',
+  mvMeta: 'meta', mvDoseTrials: 'metareg', mvVillages: 'surveydesign', mvCompeting: 'cmprisk', mvRepeated: 'lmm', mvDiagnostic: 'rocCompare', mvPlants: 'mlr', mvQpcr: 'qpcr',
   mvVisits: 'rmcorr', mvLeaves: 'manova', mvOrdinal: 'ordinal', mvZeros: 'zeroinfl', mvMediation: 'mediation', mvSurvey: 'factor', mvElisa: 'elisa',
   mvCochran: 'cochranq', mvStrata: 'mh', mvDiary: 'glmm', mvChildren: 'partialcorr', mvFish: 'modelcomp',
   mvMissed: 'mmrm', mvBench: 'bmd', mvPlates: 'batchfix',

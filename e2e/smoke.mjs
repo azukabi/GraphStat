@@ -1366,6 +1366,24 @@ await step('0.32: meta-regression and subgroups', async () => {
   await win.locator('.forest-chart').waitFor();
   await shot('568-metareg-subgroups');
 });
+await step('0.32: a survey with strata and clusters', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvVillages"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.survey-form').waitFor();
+  await shot('569-survey-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Design effect (deff)', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.res-table').getByText('Effective sample size', { exact: false }).first().waitFor();
+  await shot('570-survey-estimate');
+  await win.locator('.tab', { hasText: 'By group' }).click();
+  await win.locator('.res-table').getByText('Design-based Wald F', { exact: false }).first().waitFor();
+  await win.locator('.forest-chart').waitFor();
+  await shot('571-survey-groups');
+  await win.locator('.tab', { hasText: 'Strata' }).click();
+  await win.locator('.res-table').getByText('North', { exact: false }).first().waitFor();
+  await shot('572-survey-strata');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

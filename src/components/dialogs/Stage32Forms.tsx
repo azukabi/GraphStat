@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Field } from '../Modal';
 import type { AnalysisType } from '../../model/types';
 import { Check, VarPick, type Stage11Props } from './Stage11Forms';
+import { RoleColumns } from './Stage25Forms';
 import { Select } from './Stage24Forms';
 
 const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d);
@@ -69,6 +70,36 @@ function MetaRegForm({ params, set, names }: Stage11Props) {
   );
 }
 
+function SurveyDesignForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form survey-form">
+      <p className="muted">
+        One row per person or household. Say which layer (stratum) and which place (cluster) it came from, and its
+        sampling weight; the standard errors then take the design into account instead of pretending it was a simple
+        random sample.
+      </p>
+      <RoleColumns type="surveydesign" {...p} />
+      <Field label="Work out">
+        <Select
+          className="sv-stat"
+          value={str(params.statistic, 'mean')}
+          onChange={(v) => set({ statistic: v })}
+          options={[
+            ['mean', 'The average'],
+            ['total', 'The total for the whole population'],
+            ['proportion', 'The share saying yes (the value column holds 1 and 0)'],
+          ]}
+        />
+      </Field>
+      <Field label="Confidence level">
+        <Select value={String(params.ciLevel ?? 0.95)} onChange={(v) => set({ ciLevel: Number(v) })} options={CI} />
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE32_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   metareg: MetaRegForm,
+  surveydesign: SurveyDesignForm,
 };

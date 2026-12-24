@@ -78,6 +78,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'metareg':
       s.push(`Differences between the study estimates were examined with a mixed-effects meta-regression: the estimates${p.measure === 'ratio' ? ', on the log scale,' : ''} were fitted on the study features by weighted least squares with weights 1 / (within-study variance + tau²), the residual between-study variance being estimated by ${p.tau2 === 'dl' ? 'the DerSimonian-Laird method' : p.tau2 === 'pm' ? 'the Paule-Mandel method' : 'restricted maximum likelihood'}. ${p.knapp === false ? 'Tests and intervals used the normal approximation.' : 'Tests and confidence intervals used the Knapp-Hartung adjustment.'} The share of the between-study variance explained is reported as R², and the subgroups were compared with a Q test between groups.`);
       break;
+    case 'surveydesign':
+      s.push(`Estimates allowed for the survey design: ${p.statistic === 'total' ? 'population totals were estimated by the Horvitz-Thompson estimator' : p.statistic === 'proportion' ? 'shares were estimated by the Hajek (weighted) estimator' : 'means were estimated by the Hajek (weighted) estimator'}, with standard errors obtained by Taylor linearisation between primary sampling units within strata${''}. Degrees of freedom were taken as the number of clusters minus the number of strata, and groups were compared as subpopulations of the same design with a design-based Wald test. The design effect and effective sample size are reported alongside.`);
+      break;
     case 'glm':
       s.push(`A generalized linear model with a ${String(p.family ?? 'gaussian') === 'gaussian' ? 'Gaussian' : String(p.family) === 'negbin' ? 'negative binomial' : String(p.family) === 'invgauss' ? 'inverse Gaussian' : String(p.family)} distribution and ${String(p.link ?? 'its canonical')} link was fitted by maximum likelihood (iteratively reweighted least squares).`);
       break;
