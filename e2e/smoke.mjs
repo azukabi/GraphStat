@@ -1568,6 +1568,20 @@ await step('0.33: one series, before and after a change', async () => {
   await win.locator('.spec-chart').first().waitFor();
   await shot('606-interrupted-time-series');
 });
+await step('0.33: is the test worth using', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvDecide"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.dca-form').waitFor();
+  await shot('607-dca-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Best strategy here', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('608-decision-curve');
+  await win.locator('.tab', { hasText: 'People spared' }).click();
+  await win.locator('.res-table').getByText('Reading it', { exact: false }).first().waitFor();
+  await shot('609-dca-spared');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

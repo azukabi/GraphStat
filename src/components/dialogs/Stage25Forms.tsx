@@ -85,6 +85,11 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'time', label: 'Time', def: 'Time' },
     { key: 'outcome', label: 'What was measured', def: 'Outcome' },
   ],
+  dca: [
+    { key: 'truth', label: 'What actually happened', def: 'Actual' },
+    { key: 'model', label: 'Predicted chance', def: 'Predicted' },
+    { key: 'model2', label: 'A second predicted chance', def: 'Predicted 2', optional: true },
+  ],
   netmeta: [
     { key: 'study', label: 'Study', def: 'Study', optional: true },
     { key: 'treatment1', label: 'First treatment', def: 'Treatment 1' },

@@ -155,6 +155,14 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (sc !== null) out.push(Math.abs(sc) > 0 ? `Afterwards its slope changed by ${sc.toPrecision(4)} per unit of time, so the series took a different path, not just a different starting point.` : '');
       break;
     }
+    case 'dca': {
+      const at = n(values.threshold);
+      if (values.best) out.push(`At a threshold of ${at ?? 0.2}, the best strategy here is: ${values.best}.`);
+      const pv = n(values.prevalence);
+      if (pv !== null) out.push(`The event happened to ${(100 * pv).toFixed(1)}% of these people, so below that threshold treating everybody already beats treating nobody.`);
+      out.push('Net benefit only answers the question at the threshold you choose. Choose it from what acting costs and what missing a case costs, not from the graph.');
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);

@@ -541,6 +541,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { ciLevel: 0.95 },
   },
   {
+    type: 'dca', label: 'Is the test worth using? (decision curve)', group: 'Many variables',
+    description: 'Net benefit against the chance at which you would act, for one or two predicted risks, against treating everybody and treating nobody. Says which strategy wins at your threshold and how many people are spared a pointless treatment.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { threshold: 0.2, lowThreshold: 0.01, highThreshold: 0.5, harm: 0 },
+  },
+  {
     type: 'zeroinfl', label: 'Zero-inflated count regression', group: 'Many variables',
     description: 'Poisson or negative binomial regression with a separate part for extra zeros. Rate ratios, odds ratios of an extra zero, and AIC against the plain model.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1163,6 +1169,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Difference in differences in ${table.name}`;
     case 'its':
       return `Interrupted time series in ${table.name}`;
+    case 'dca':
+      return `Is it worth using? ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1525,6 +1533,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'One dose-response curve per subject, fitted together', type: 'hiercurve' },
       { label: 'Reference interval (the normal range)', type: 'refint' },
       { label: 'Before and after, with a control group', type: 'did' },
+      { label: 'Is the test worth using? (decision curve)', type: 'dca' },
       { label: 'Poisson regression', type: 'poisson' },
       { label: 'Zero-inflated count regression', type: 'zeroinfl' },
       { label: 'Generalized linear model (GLM)', type: 'glm' },

@@ -170,6 +170,31 @@ function ItsForm(p: Stage11Props) {
   );
 }
 
+function DcaForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form dca-form">
+      <p className="muted">
+        A test can be accurate and still not be worth doing. Say the chance at which you would act, and this weighs
+        the cases it finds against the people it treats for nothing, beside treating everybody and treating nobody.
+      </p>
+      <RoleColumns type="dca" {...p} />
+      <Field label="I would act at a chance of" hint="0.2 means you would act on a 1 in 5 chance.">
+        <input className="inp dca-threshold" value={String(params.threshold ?? 0.2)} onChange={(e) => set({ threshold: Number(e.target.value) })} />
+      </Field>
+      <Field label="Show thresholds from">
+        <input className="inp dca-low" value={String(params.lowThreshold ?? 0.01)} onChange={(e) => set({ lowThreshold: Number(e.target.value) })} />
+      </Field>
+      <Field label="Show thresholds up to">
+        <input className="inp dca-high" value={String(params.highThreshold ?? 0.5)} onChange={(e) => set({ highThreshold: Number(e.target.value) })} />
+      </Field>
+      <Field label="Cost of doing the test itself" hint="In the same units as net benefit; leave at 0 if the test is free and harmless.">
+        <input className="inp dca-harm" value={String(params.harm ?? 0)} onChange={(e) => set({ harm: Number(e.target.value) })} />
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
   clogit: ClogitForm,
@@ -177,4 +202,5 @@ export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   refint: RefIntForm,
   did: DidForm,
   its: ItsForm,
+  dca: DcaForm,
 };
