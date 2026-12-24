@@ -889,6 +889,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { per: 1000, ciLevel: 0.95 },
   },
   {
+    type: 'irt', label: 'A test, question by question (item response theory)', group: 'Agreement and reliability',
+    description: 'Right and wrong answers, one column per question and one row per person. Places the questions and the people on one scale: how hard each question is, how well it separates people, whether it behaves as it should, how exactly the test measures at each level, and each person\'s ability with its error. Rasch and two-parameter models, compared.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { model: 'rasch' },
+  },
+  {
     type: 'netmeta', label: 'Several treatments at once (network meta-analysis)', group: 'Many variables',
     description: 'One row per comparison from the published trials: the two treatments, the effect of the second against the first and its standard error. Direct and indirect evidence are put together, every treatment is placed against a reference, every pair is given in a league table, the treatments are ranked, and the two kinds of evidence are checked against each other.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1125,6 +1131,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Rates in ${table.name}`;
     case 'netmeta':
       return `Several treatments at once: ${table.name}`;
+    case 'irt':
+      return `Question by question: ${table.name}`;
     case 'circular':
       return `Directions in ${table.name}`;
     case 'growth':
@@ -1460,6 +1468,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Intraclass correlation (ICC)', type: 'icc' },
       { label: "Cronbach's alpha", type: 'cronbach' },
       { label: 'Questionnaire: how the questions behave', type: 'survey' },
+      { label: 'A test, question by question (item response theory)', type: 'irt' },
       { label: 'Kaplan-Meier survival', type: 'mvSurvival' },
       { label: 'Cox proportional hazards regression', type: 'cox' },
       { label: 'Principal Component Analysis (PCA)', type: 'pca' },

@@ -3549,6 +3549,35 @@ await step('0.31: several treatments at once', async () => {
   await shot('535-direct-against-indirect');
 });
 
+await step('0.31: a test question by question', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvExam"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.irt-model').waitFor();
+  await shot('536-irt-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Separation reliability', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('537-irt-test');
+  await win.locator('.tab', { hasText: 'Each question' }).click();
+  await win.locator('.spec-chart').first().waitFor();
+  const curves = await win.locator('.spec-chart path[fill="none"]').count();
+  if (curves < 8) throw new Error(`the question curves drew ${curves} lines, expected 8 or more`);
+  await shot('538-item-curves');
+  await win.locator('.tab', { hasText: 'What the test tells you' }).click();
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('539-test-information');
+  await win.locator('.tab', { hasText: 'Each person' }).click();
+  await win.locator('.res-table').getByText('Row ', { exact: false }).first().waitFor();
+  await shot('540-irt-people');
+  // The two-parameter model gives every question its own discrimination column.
+  await win.getByRole('button', { name: 'Parameters…' }).click();
+  await win.locator('.irt-model').selectOption('twopl');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.tab', { hasText: 'Each question' }).click();
+  await win.locator('.res-table').getByText('Discrimination', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('541-two-parameter');
+});
+
 await step('0.31: glass and talk styles for a graph', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-open').click();

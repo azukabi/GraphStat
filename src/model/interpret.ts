@@ -316,6 +316,24 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (values.weakest) out.push(`${values.weakest} agrees least with the rest; see its item-rest correlation and what alpha would be without it.`);
       break;
     }
+    case 'irt': {
+      const rel = n(values.reliability);
+      out.push(`${values.items} questions were placed on one scale with ${values.people} people, under ${values.model === 'rasch' ? 'the Rasch model' : 'a two-parameter model'}.`);
+      if (values.easiest && values.hardest) out.push(`${values.easiest} is the easiest question and ${values.hardest} the hardest; the curves show where each one tells the two kinds of candidate apart.`);
+      const at = n(values.bestAt);
+      if (at !== null) out.push(`The test measures most exactly around an ability of ${at.toFixed(2)}, so candidates far from there are measured less precisely.`);
+      if (rel !== null) out.push(rel > 0.8 ? `It separates people well (reliability ${rel.toFixed(2)}).` : rel > 0.6 ? `It separates people fairly (reliability ${rel.toFixed(2)}); more questions would sharpen it.` : `It separates people poorly (reliability ${rel.toFixed(2)}): the scores are close to the measurement error.`);
+      const mis = Array.isArray(values.misfit) ? values.misfit : [];
+      if (mis.length) out.push(`${mis.join(', ')} ${mis.length === 1 ? 'does not behave' : 'do not behave'} as the model says (fit above 1.3), which usually means the question is measuring something else.`);
+      const lp = n(values.lrP);
+      if (lp !== null)
+        out.push(lp < 0.05
+          ? 'Letting each question separate people in its own way fits better than the Rasch model, so the two-parameter results are the ones to report.'
+          : 'The Rasch model fits as well as the two-parameter one, so the simpler results can be reported.');
+      const drop = Array.isArray(values.droppedItems) ? values.droppedItems : [];
+      if (drop.length) out.push(`${drop.join(', ')} told nothing apart (everyone answered the same way) and ${drop.length === 1 ? 'was' : 'were'} left out.`);
+      break;
+    }
     case 'netmeta': {
       const treats = Array.isArray(values.treatments) ? values.treatments.length : 0;
       if (treats) out.push(`${treats} treatments were placed on one scale against ${values.reference}, using the direct comparisons and the indirect ones that run through a shared treatment.`);

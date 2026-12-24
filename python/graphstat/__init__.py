@@ -144,6 +144,7 @@ ANALYSES = {
     "circular": "circular.run_circular",
     "rates": "rates.run_rates",
     "netmeta": "netmeta.run_netmeta",
+    "irt": "irt.run_irt",
 }
 
 VERSION = "0.30.0"

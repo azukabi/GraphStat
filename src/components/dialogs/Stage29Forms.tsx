@@ -477,9 +477,34 @@ function NetMetaForm(p: Stage11Props) {
   );
 }
 
+function IrtForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        One column for each question and one row for each person, marked 1 for a right answer and 0 for a wrong one.
+        Questions everyone got right, or everyone got wrong, are left out: they say nothing about who is stronger.
+      </p>
+      <Field label="Model">
+        <Select
+          className="irt-model"
+          value={str(params.model, 'rasch')}
+          onChange={(v) => set({ model: v })}
+          options={[
+            ['rasch', 'Rasch: every question separates people equally well'],
+            ['twopl', 'Two parameter: each question has its own power to separate'],
+          ]}
+        />
+      </Field>
+      <p className="muted">Whichever you pick, the other model is fitted too and the two are compared.</p>
+    </>
+  );
+}
+
 export const STAGE29_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   rates: RatesForm,
   netmeta: NetMetaForm,
+  irt: IrtForm,
   circular: CircularForm,
   growth: GrowthForm,
   diagnostic: DiagnosticForm,
