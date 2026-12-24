@@ -138,6 +138,23 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (nn !== null && nn < 120) out.push(`With ${nn} results the ends are not firm. Laboratory guidance asks for 120 before quoting a rank-based interval; look at the confidence interval of each end before using these as cut-offs.`);
       break;
     }
+    case 'did': {
+      const d = n(values.did);
+      const pv = n(values.p);
+      if (d !== null) out.push(`After the change, ${values.treated ?? 'the treated group'} moved ${Math.abs(d).toPrecision(4)} ${d > 0 ? 'more' : 'less'} than ${values.control ?? 'the control group'} over the same stretch of time.`);
+      if (pv !== null) out.push(pv < 0.05
+        ? 'That gap is larger than the wobble in the data, so something did change.'
+        : 'That gap is no larger than the wobble in the data, so this does not show a change.');
+      out.push('This rests on the two groups having been moving in step before the change. Look at the "Before the change" tab before you believe the number.');
+      break;
+    }
+    case 'its': {
+      const j = n(values.jump);
+      const sc = n(values.slopeChange);
+      if (j !== null) out.push(`At the change the series ${j > 0 ? 'jumped up' : 'dropped'} by ${Math.abs(j).toPrecision(4)}.`);
+      if (sc !== null) out.push(Math.abs(sc) > 0 ? `Afterwards its slope changed by ${sc.toPrecision(4)} per unit of time, so the series took a different path, not just a different starting point.` : '');
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);

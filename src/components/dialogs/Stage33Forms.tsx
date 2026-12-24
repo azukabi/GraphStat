@@ -130,9 +130,51 @@ function RefIntForm(p: Stage11Props) {
   );
 }
 
+function DidForm(p: Stage11Props) {
+  const { params, set } = p;
+  const groupCol = str(params.group, p.names.find((nm) => /group/i.test(nm)) ?? '');
+  const groups = p.levels[groupCol] ?? [];
+  return (
+    <div className="form did-form">
+      <p className="muted">
+        One row per reading: what was measured, which group it belongs to, and when. The treated group's extra movement
+        after the change is the answer; whatever both groups were already doing cancels out.
+      </p>
+      <RoleColumns type="did" {...p} />
+      <Field label="Which group had the change">
+        <select className="inp did-treated" value={str(params.treated, groups[groups.length - 1] ?? '')} onChange={(e) => set({ treated: e.target.value })}>
+          {groups.length === 0 ? <option value="">(the second group)</option> : null}
+          {groups.map((g) => <option key={g} value={g}>{g}</option>)}
+        </select>
+      </Field>
+      <Field label="The change happened at time" hint="Leave blank if you have a Before/After column instead.">
+        <input className="inp did-start" value={str(params.start, '')} onChange={(e) => set({ start: e.target.value })} />
+      </Field>
+    </div>
+  );
+}
+
+function ItsForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form its-form">
+      <p className="muted">
+        One row per reading, in time order. A straight line is fitted before the change and another after it, so you
+        get the jump at the change, the change in slope, and where the old path would have put the series.
+      </p>
+      <RoleColumns type="its" {...p} />
+      <Field label="The change happened at time">
+        <input className="inp its-start" value={str(params.start, '')} onChange={(e) => set({ start: e.target.value })} />
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
   clogit: ClogitForm,
   hiercurve: HierCurveForm,
   refint: RefIntForm,
+  did: DidForm,
+  its: ItsForm,
 };

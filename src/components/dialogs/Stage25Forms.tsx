@@ -74,6 +74,17 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'value', label: 'Result from the reference sample', def: 'Value' },
     { key: 'group', label: 'Group (sex, age band)', def: 'Group', optional: true },
   ],
+  did: [
+    { key: 'outcome', label: 'What was measured', def: 'Outcome' },
+    { key: 'group', label: 'Group (treated and control)', def: 'Group' },
+    { key: 'time', label: 'Time', def: 'Time', optional: true },
+    { key: 'period', label: 'Before or after', def: 'Period', optional: true },
+    { key: 'unit', label: 'Unit (ward, school, shop)', def: 'Unit', optional: true },
+  ],
+  its: [
+    { key: 'time', label: 'Time', def: 'Time' },
+    { key: 'outcome', label: 'What was measured', def: 'Outcome' },
+  ],
   netmeta: [
     { key: 'study', label: 'Study', def: 'Study', optional: true },
     { key: 'treatment1', label: 'First treatment', def: 'Treatment 1' },

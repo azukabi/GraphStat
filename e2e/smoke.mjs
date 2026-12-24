@@ -1541,6 +1541,33 @@ await step('0.33: a reference interval for a lab test', async () => {
   await win.locator('.res-table').getByText("Harris and Boyd's z*", { exact: false }).first().waitFor();
   await shot('602-refint-groups');
 });
+await step('0.33: before and after, with a control group', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvRota"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.did-form').waitFor();
+  await win.locator('.did-start').fill('5');
+  await win.locator('.did-treated').selectOption('New rota');
+  await shot('603-did-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Difference in differences', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('604-difference-in-differences');
+  await win.locator('.tab', { hasText: 'Before the change' }).click();
+  await win.locator('.res-table').getByText('Were they moving in step before?', { exact: false }).first().waitFor();
+  await shot('605-did-parallel-check');
+});
+await step('0.33: one series, before and after a change', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvInterrupt"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.its-form').waitFor();
+  await win.locator('.its-start').fill('16');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Jump at the change', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('606-interrupted-time-series');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

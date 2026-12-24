@@ -90,6 +90,12 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'refint':
       s.push(`A reference interval covering the central ${Math.round(100 * Number(p.coverage ?? 0.95))}% of the reference sample was estimated following standard laboratory guidance: a rank-based (nonparametric) interval where at least 120 results were available, a parametric interval (after a logarithmic transformation where that improved normality) for smaller samples, and the robust biweight method for samples below 40. ${Math.round(100 * Number(p.ciLevel ?? 0.9))}% confidence intervals are given for each limit, and partitioning into subgroups was judged by the criterion of Harris and Boyd.`);
       break;
+    case 'did':
+      s.push(`The effect of the change was estimated by difference in differences: the outcome was regressed on an indicator for the treated group, an indicator for the period after the change and their interaction, the interaction being the estimate of interest. Standard errors were clustered by unit where more than two units were present. Pre-change trends were compared between the groups as a check on the parallel-trends assumption.`);
+      break;
+    case 'its':
+      s.push(`The series was analysed as an interrupted time series by segmented regression, with terms for time, a level change at the interruption and a change in slope after it. Standard errors were computed by the Newey-West method to allow for autocorrelation, and the counterfactual was obtained by extrapolating the pre-change segment.`);
+      break;
     case 'surveydesign':
       s.push(`Estimates allowed for the survey design: ${p.statistic === 'total' ? 'population totals were estimated by the Horvitz-Thompson estimator' : p.statistic === 'proportion' ? 'shares were estimated by the Hajek (weighted) estimator' : 'means were estimated by the Hajek (weighted) estimator'}, with standard errors obtained by Taylor linearisation between primary sampling units within strata${''}. Degrees of freedom were taken as the number of clusters minus the number of strata, and groups were compared as subpopulations of the same design with a design-based Wald test. The design effect and effective sample size are reported alongside.`);
       break;

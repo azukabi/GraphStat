@@ -529,6 +529,18 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { coverage: 0.95, ciLevel: 0.9, method: 'auto' },
   },
   {
+    type: 'did', label: 'Difference in differences (before and after, with a control)', group: 'Many variables',
+    description: 'A treated group and a control group, each measured before and after a change. Whatever both groups were already doing cancels out, and what is left is the extra movement in the treated group, with a check on whether the two were moving in step beforehand.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { ciLevel: 0.95 },
+  },
+  {
+    type: 'its', label: 'Interrupted time series (one series, one change)', group: 'Readings in order',
+    description: 'One series measured many times before and after a change: the jump at the change, the change in slope, and where the old path would have put it, with standard errors that allow for readings being alike from one time to the next.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { ciLevel: 0.95 },
+  },
+  {
     type: 'zeroinfl', label: 'Zero-inflated count regression', group: 'Many variables',
     description: 'Poisson or negative binomial regression with a separate part for extra zeros. Rate ratios, odds ratios of an extra zero, and AIC against the plain model.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1147,6 +1159,10 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Curves per subject in ${table.name}`;
     case 'refint':
       return `Reference interval of ${table.name}`;
+    case 'did':
+      return `Difference in differences in ${table.name}`;
+    case 'its':
+      return `Interrupted time series in ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1508,6 +1524,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Matched case-control (conditional logistic)', type: 'clogit' },
       { label: 'One dose-response curve per subject, fitted together', type: 'hiercurve' },
       { label: 'Reference interval (the normal range)', type: 'refint' },
+      { label: 'Before and after, with a control group', type: 'did' },
       { label: 'Poisson regression', type: 'poisson' },
       { label: 'Zero-inflated count regression', type: 'zeroinfl' },
       { label: 'Generalized linear model (GLM)', type: 'glm' },
@@ -1589,6 +1606,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Trend and season in a series', type: 'decompose' },
       { label: 'Where a series changed', type: 'changepoint' },
       { label: 'Where a series is heading (forecast)', type: 'forecast' },
+      { label: 'One series, before and after a change', type: 'its' },
     ],
   },
   { label: 'Study planning', items: [{ label: 'Interim looks: when a study may stop', type: 'interim' }, { label: 'Sample size from a pilot', type: 'pilotn' }] },
