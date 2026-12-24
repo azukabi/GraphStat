@@ -388,6 +388,7 @@ export function runCommand(cmd: string) {
   if (cmd === 'graph.smallMultiples') return openDialog({ kind: 'smallMultiples' });
   if (cmd === 'file.journalTable') return openDialog({ kind: 'journalTable' });
   if (cmd === 'file.numbering') return openDialog({ kind: 'numbering' });
+  if (cmd === 'file.compare') return openDialog({ kind: 'compare' });
   if (cmd === 'graph.annotations') return openDialog({ kind: 'annotations', graphId: graphId ?? undefined });
   if (cmd === 'graph.caption') {
     // The caption is written for the graph or figure page that is open.
@@ -577,7 +578,9 @@ export function runCommand(cmd: string) {
       const sid = newId();
       edit('New script sheet', (d) => {
         d.scripts ??= {};
-        d.scripts[sid] = { id: sid, name: uniqueName('Script'), code: '', tableId: Object.values(d.tables)[0]?.id };
+        // Start on the table the user is looking at, or the one behind the open results or graph.
+        const near = active ? d.tables[active]?.id ?? d.analyses[active]?.tableId ?? d.graphs[active]?.tableId : undefined;
+        d.scripts[sid] = { id: sid, name: uniqueName('Script'), code: '', tableId: near ?? Object.values(d.tables)[0]?.id };
         d.order.push(sid);
       });
       setActive(sid);

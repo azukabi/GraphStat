@@ -29,6 +29,7 @@ import { FindReplaceDialog, FormatTableDialog, LibraryDialog, PreferencesDialog,
 import { LayoutSheet } from './LayoutSheet';
 import { InfoSheet } from './InfoSheet';
 import { ScriptSheet } from './ScriptSheet';
+import { CompareDialog } from './dialogs/Stage32';
 import { ColorSchemeDialog, DefineSchemeDialog, FormatPointDialog, FormatTablePointsDialog, ExportDialog, FormatAxesDialog, FormatGraphDialog, GraphTypeDialog, NewGraphDialog, PairwiseDialog } from './dialogs/GraphDialogs';
 import { runCommand, guardUnsaved } from '../actions';
 import { CommandPalette, CvdBanner, CvdFilters, PlateDialog, WhichTestDialog } from './dialogs/Stage21';
@@ -184,6 +185,8 @@ function DialogHost() {
       return <FilterDialog analysisId={d.analysisId} graphId={d.graphId} />;
     case 'numbering':
       return <NumberingDialog />;
+    case 'compare':
+      return <CompareDialog />;
     case 'graphStyle2':
       return <GraphStyleDialog graphId={d.graphId} />;
     case 'startTemplate':

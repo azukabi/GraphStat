@@ -37,6 +37,7 @@ export type Dialog =
   | { kind: 'journalTable' }
   | { kind: 'rowFilter'; analysisId?: Id; graphId?: Id }
   | { kind: 'numbering' }
+  | { kind: 'compare' }
   | { kind: 'graphStyle2'; graphId: Id }
   | { kind: 'startTemplate' }
   | { kind: 'workflow'; tableId?: Id }

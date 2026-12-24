@@ -217,6 +217,7 @@ async function buildMenu() {
         item('Run Again on New Data…', 'file.reanalyse'),
         item('Table for a Journal…', 'file.journalTable'),
         item('Figure and Table Numbers…', 'file.numbering'),
+        item('Compare Two Projects…', 'file.compare'),
         item('Export Report as Web Page (HTML)…', 'file.exportReportHtml'),
         item('Export Graph…', 'file.export', 'CmdOrCtrl+E'),
         { type: 'separator' },

@@ -2,11 +2,12 @@
 
 Statistics and scientific graphing for Windows, macOS and Linux. Enter data in typed tables, run analyses, and make publication-quality graphs that update by themselves when the data changes. Works fully offline.
 
-**Version 0.31**
+**Version 0.32**
 
 - **Data tables:** column, XY, grouped, contingency, survival, parts of whole, nested and multiple variables.
-- **Analyses:** t tests, ANOVA, nonparametric tests, regression and curve fitting, penalised regression, survival, mixed models, Bayes factors, study planning, diagnostic tests, growth curves, circular data, rates, network meta-analysis, item response theory, weighted and flexible-curve analyses, qPCR, ELISA, western blot, cell viability (IC50), enzyme kinetics, pharmacokinetics, stability, bioequivalence, method validation, time series, model checking, questionnaires and more, with plain-language notes and a guide to choosing a test.
+- **Analyses:** t tests, ANOVA, nonparametric tests, regression and curve fitting, penalised regression, survival, mixed models, Bayes factors, study planning, diagnostic tests, growth curves, circular data, rates, network meta-analysis, meta-regression with subgroups, item response theory, weighted analyses, survey designs with strata and clusters, repeated events and multi-state models, flexible curves, qPCR, ELISA, western blot, cell viability (IC50), enzyme kinetics, pharmacokinetics, stability, bioequivalence, method validation, time series, model checking, questionnaires and more, with plain-language notes and a guide to choosing a test.
 - **Graphs:** many graph types, with full formatting, significance stars and drawing tools. Graphs update when the data changes.
+- **Your own code:** a script sheet runs your Python in the app's own engine, against any table.
 - **Files:** opens and saves its own `.gstat` projects, and imports data from CSV, Excel, plate reader exports, other stats files and Prism files (data tables only).
 - **Export:** PNG, TIFF, PDF and SVG graphs, full reports as PDF or Word, and submission tables as Word, Excel or LaTeX.
 

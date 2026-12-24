@@ -1419,8 +1419,10 @@ await step('0.32: your own Python on a script sheet', async () => {
   await win.getByText('Meta-regression: fourteen trials at different doses').click();
   await win.getByRole('button', { name: 'Create' }).click();
   await win.locator('.grid-wrap').waitFor();
+  const tableName = await win.locator('.sheet-head h2').first().innerText();
   await sendCmd('insert.script');
   await win.locator('.script-code').waitFor();
+  await win.locator('.script-table').selectOption({ label: tableName });
   await win.locator('.script-example').click();
   await shot('580-script-sheet');
   await win.locator('.script-run').click();
@@ -1442,6 +1444,32 @@ await step('0.32: your own Python on a script sheet', async () => {
   await win.locator('.script-run').click();
   await win.locator('.script-out').getByText('NameError', { exact: false }).first().waitFor({ timeout: 60000 });
   await shot('585-script-error');
+});
+await step('0.32: comparing this project with a saved version', async () => {
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Multiple variables' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Meta-regression: fourteen trials at different doses').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await sendCmd('file.versions');
+  await win.locator('.version-name').fill('Before my edits');
+  await win.locator('.version-save').click();
+  await win.locator('.version-item', { hasText: 'Before my edits' }).waitFor();
+  await win.locator('.modal').getByRole('button', { name: 'Close', exact: true }).click();
+  const cell = win.locator('.g-cell').nth(1);
+  await cell.click();
+  await win.keyboard.type('9.99');
+  await win.keyboard.press('Enter');
+  await sendCmd('file.compare');
+  await win.locator('.compare-form').waitFor();
+  await win.locator('.cmp-left').selectOption({ index: 1 });
+  await win.locator('.cmp-summary').waitFor();
+  await win.locator('.cmp-detail').first().waitFor({ timeout: 20000 });
+  const text = await win.locator('.cmp-list').innerText();
+  if (!/9\.99/.test(text)) throw new Error(`the comparison did not show the changed value: ${text.slice(0, 200)}`);
+  await shot('586-compare-projects');
+  await win.locator('.modal').getByRole('button', { name: 'Close', exact: true }).click();
 });
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
