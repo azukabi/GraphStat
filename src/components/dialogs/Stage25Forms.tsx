@@ -37,6 +37,13 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'standard', label: 'Standard population', def: 'Standard population', optional: true },
     { key: 'period', label: 'Period, in order', def: 'Period', optional: true },
   ],
+  netmeta: [
+    { key: 'study', label: 'Study', def: 'Study', optional: true },
+    { key: 'treatment1', label: 'First treatment', def: 'Treatment 1' },
+    { key: 'treatment2', label: 'Second treatment', def: 'Treatment 2' },
+    { key: 'effect', label: 'Effect of the second against the first', def: 'Effect' },
+    { key: 'se', label: 'Standard error of that effect', def: 'SE' },
+  ],
   circular: [
     { key: 'angle', label: 'Angle, bearing, time or day', def: 'Angle' },
     { key: 'group', label: 'Group', def: 'Group', optional: true },

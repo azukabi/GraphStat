@@ -143,6 +143,7 @@ ANALYSES = {
     "growth": "growth.run_growth",
     "circular": "circular.run_circular",
     "rates": "rates.run_rates",
+    "netmeta": "netmeta.run_netmeta",
 }
 
 VERSION = "0.30.0"

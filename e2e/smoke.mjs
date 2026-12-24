@@ -3522,6 +3522,33 @@ await step('0.31: ternary plot and a 3D scatter to turn', async () => {
   await shot('529-3d-scatter-turned');
 });
 
+await step('0.31: several treatments at once', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvNetwork"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.nm-model').waitFor();
+  await win.locator('.nm-model').selectOption('random');
+  await shot('530-network-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.network-chart').waitFor({ timeout: 120000 });
+  const nodes = await win.locator('.net-node').count();
+  if (nodes !== 5) throw new Error(`the network picture drew ${nodes} treatments, expected 5`);
+  await shot('531-network-picture');
+  await win.locator('.tab', { hasText: 'Against Placebo' }).click();
+  await win.locator('.forest-chart, .spec-chart').first().waitFor();
+  await shot('532-network-against-placebo');
+  await win.locator('.tab', { hasText: 'Every pair' }).click();
+  await win.locator('.res-table').getByText('Combination', { exact: false }).first().waitFor();
+  await shot('533-league-table');
+  await win.locator('.res-table').getByText('column treatment against the row', { exact: false }).first().waitFor();
+  await win.locator('.tab', { hasText: 'Ranking' }).click();
+  await win.locator('.res-table').getByText('P-score', { exact: false }).first().waitFor();
+  await shot('534-network-ranking');
+  await win.locator('.tab', { hasText: 'Direct against indirect' }).click();
+  await win.locator('.res-table').getByText('Disagreement between designs', { exact: false }).first().waitFor();
+  await shot('535-direct-against-indirect');
+});
+
 await step('0.31: glass and talk styles for a graph', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-open').click();

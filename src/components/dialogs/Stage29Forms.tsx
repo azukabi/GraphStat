@@ -424,8 +424,62 @@ function ForecastForm(p: Stage11Props) {
   );
 }
 
+function NetMetaForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        One row for each comparison a study made: the two treatments, the effect of the second against the first, and
+        the standard error of that effect. A study that compared three treatments is entered as its separate pairs.
+      </p>
+      <RoleColumns type="netmeta" {...p} />
+      <div className="side-head">Settings</div>
+      <Field label="Compare everything with">
+        <input className="inp sm nm-ref" value={str(params.reference, '')} placeholder="the first treatment seen" onChange={(e) => set({ reference: e.target.value || undefined })} />
+      </Field>
+      <Field label="What the numbers are">
+        <Select
+          className="nm-measure"
+          value={str(params.measure, 'difference')}
+          onChange={(v) => set({ measure: v })}
+          options={[
+            ['difference', 'Differences (they can be added up as they are)'],
+            ['ratio', 'Logs of ratios (shown back as ratios)'],
+          ]}
+        />
+      </Field>
+      <Field label="Model">
+        <Select
+          className="nm-model"
+          value={str(params.model, 'random')}
+          onChange={(v) => set({ model: v })}
+          options={[
+            ['random', 'Random effects (studies may differ)'],
+            ['fixed', 'Fixed effect (one true value)'],
+          ]}
+        />
+      </Field>
+      <Field label="A good result is">
+        <Select
+          className="nm-dir"
+          value={params.smallerBetter === false ? 'larger' : 'smaller'}
+          onChange={(v) => set({ smallerBetter: v === 'smaller' })}
+          options={[
+            ['smaller', 'A smaller number'],
+            ['larger', 'A larger number'],
+          ]}
+        />
+      </Field>
+      <Field label="Confidence of the intervals">
+        <NumberInput className="nm-level" value={num(params.ciLevel, 0.95)} onChange={(v) => set({ ciLevel: v ?? 0.95 })} />
+      </Field>
+    </>
+  );
+}
+
 export const STAGE29_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   rates: RatesForm,
+  netmeta: NetMetaForm,
   circular: CircularForm,
   growth: GrowthForm,
   diagnostic: DiagnosticForm,

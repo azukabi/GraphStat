@@ -26,7 +26,7 @@ export const SAMPLE_ANALYSIS: Record<string, AnalysisType> = {
   mvCochran: 'cochranq', mvStrata: 'mh', mvDiary: 'glmm', mvChildren: 'partialcorr', mvFish: 'modelcomp',
   mvMissed: 'mmrm', mvBench: 'bmd', mvPlates: 'batchfix',
   mvPredict: 'tree', mvYieldRuns: 'forest', xyThree: 'nonlin',
-  mvWide: 'penalized', mvDxTest: 'diagnostic', mvGrowth: 'growth', mvBearings: 'circular', mvRates: 'rates', xySeries: 'decompose', mvBioeq: 'bioeq', mvValidation: 'validation', mvGage: 'gagerr', mvStability: 'shelflife', mvTransplant: 'tvcox', mvLandmark: 'landmark', mvMarker: 'tdroc', mvProgramme: 'propensity', mvPk: 'pk', mvCalib: 'lod', mvControl: 'qc', mvRelease: 'f2',
+  mvWide: 'penalized', mvDxTest: 'diagnostic', mvGrowth: 'growth', mvBearings: 'circular', mvRates: 'rates', mvNetwork: 'netmeta', xySeries: 'decompose', mvBioeq: 'bioeq', mvValidation: 'validation', mvGage: 'gagerr', mvStability: 'shelflife', mvTransplant: 'tvcox', mvLandmark: 'landmark', mvMarker: 'tdroc', mvProgramme: 'propensity', mvPk: 'pk', mvCalib: 'lod', mvControl: 'qc', mvRelease: 'f2',
   mvCombo: 'combo', mvClono: 'clonogenic', mvScratch: 'scratch',
   mvBlot: 'blot', mvProtein: 'protein', mvViability: 'viability', mvKinetics: 'kinetics', mvTimecourse: 'timecourse', mvParticles: 'particles', mvYield: 'emmeans',
 };

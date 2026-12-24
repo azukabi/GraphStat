@@ -1540,6 +1540,19 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvNetwork',
+    label: 'Four painkillers compared across trials',
+    description: 'Invented published comparisons of four painkillers after dental surgery: each row is one comparison a trial made, as the change in pain score of the second treatment against the first. Try several treatments at once for a league table and a ranking.',
+    build: () =>
+      makeMultivarTable('Painkiller trials', [
+        { title: 'Study', values: ["Trial 1", "Trial 2", "Trial 3", "Trial 4", "Trial 5", "Trial 6", "Trial 7", "Trial 8", "Trial 9", "Trial 10", "Trial 11", "Trial 12", "Trial 12", "Trial 13"] },
+        { title: 'Treatment 1', values: ["Placebo", "Placebo", "Placebo", "Placebo", "Placebo", "Placebo", "Ibuprofen", "Ibuprofen", "Paracetamol", "Paracetamol", "Ibuprofen", "Placebo", "Placebo", "Placebo"] },
+        { title: 'Treatment 2', values: ["Ibuprofen", "Ibuprofen", "Ibuprofen", "Paracetamol", "Paracetamol", "Combination", "Combination", "Combination", "Ibuprofen", "Codeine", "Codeine", "Ibuprofen", "Paracetamol", "Combination"] },
+        { title: 'Effect', values: [-0.97, -0.89, -0.98, -0.5, -0.63, -2.05, -1.01, -0.7, -0.13, -0.57, -0.27, -0.8, -0.58, -1.57] },
+        { title: 'SE', values: [0.12, 0.27, 0.15, 0.29, 0.15, 0.15, 0.24, 0.34, 0.14, 0.21, 0.16, 0.33, 0.17, 0.24] },
+      ]),
+  },
+  {
     id: 'mvSoil',
     label: 'Soil made of sand, silt and clay',
     description: 'Invented particle shares for 66 soil samples from three fields, each adding up to 100%. Try a ternary plot, or a 3D scatter to turn it.',

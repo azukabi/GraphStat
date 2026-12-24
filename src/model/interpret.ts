@@ -316,6 +316,21 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (values.weakest) out.push(`${values.weakest} agrees least with the rest; see its item-rest correlation and what alpha would be without it.`);
       break;
     }
+    case 'netmeta': {
+      const treats = Array.isArray(values.treatments) ? values.treatments.length : 0;
+      if (treats) out.push(`${treats} treatments were placed on one scale against ${values.reference}, using the direct comparisons and the indirect ones that run through a shared treatment.`);
+      const scores = (values.pscore ?? {}) as Record<string, number | null>;
+      if (values.best) out.push(`${values.best} comes out on top (P-score ${n(scores[String(values.best)])?.toFixed(2) ?? '-'}), which is a ranking, not proof that it beats each of the others.`);
+      const tau = n(values.tau2);
+      if (tau !== null) out.push(tau > 0 ? `The studies do not all tell the same story (tau² = ${tau.toPrecision(3)}), so the intervals are widened to allow for it.` : 'The studies agree closely enough that no extra spread was needed.');
+      const ip = n(values.inconsistencyP);
+      if (ip !== null)
+        out.push(ip < 0.05
+          ? `The direct and indirect evidence disagree (P = ${ip < 1e-4 ? '< 0.0001' : ip.toPrecision(3)}), so the ranking should not be trusted until that is explained${values.worstPair ? `; look first at ${values.worstPair}` : ''}.`
+          : 'Direct and indirect evidence point the same way, which is what a network needs before its ranking means anything.');
+      out.push('Multi-arm studies are entered as separate pairs here, so their comparisons are treated as independent.');
+      break;
+    }
     case 'rates': {
       const rate = n(values.rate);
       const per = n(values.per) ?? 1000;

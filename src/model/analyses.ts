@@ -889,6 +889,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { per: 1000, ciLevel: 0.95 },
   },
   {
+    type: 'netmeta', label: 'Several treatments at once (network meta-analysis)', group: 'Many variables',
+    description: 'One row per comparison from the published trials: the two treatments, the effect of the second against the first and its standard error. Direct and indirect evidence are put together, every treatment is placed against a reference, every pair is given in a league table, the treatments are ranked, and the two kinds of evidence are checked against each other.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { model: 'random', measure: 'difference', smallerBetter: true, ciLevel: 0.95 },
+  },
+  {
     type: 'circular', label: 'Angles, bearings and times of day', group: 'Many variables',
     description: 'Readings that run round a circle, where 359 and 1 are close together: the mean direction with its interval, how tightly they cluster, whether there is a preferred direction (Rayleigh), whether it is the one expected, and whether groups point the same way. Drawn as a rose diagram.',
     minSets: 1, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1117,6 +1123,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Questionnaire: ${table.name}`;
     case 'rates':
       return `Rates in ${table.name}`;
+    case 'netmeta':
+      return `Several treatments at once: ${table.name}`;
     case 'circular':
       return `Directions in ${table.name}`;
     case 'growth':
@@ -1420,6 +1428,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Stability and shelf life', type: 'shelflife' },
       { label: 'Bioequivalence (crossover or parallel)', type: 'bioeq' },
       { label: 'Rates: counts with the time or population behind them', type: 'rates' },
+      { label: 'Several treatments at once (network meta-analysis)', type: 'netmeta' },
       { label: 'Angles, bearings and times of day', type: 'circular' },
       { label: 'Growth curves: lag, rate and ceiling', type: 'growth' },
       { label: 'How good a diagnostic test is', type: 'diagnostic' },
