@@ -123,6 +123,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'survey':
       s.push("Internal consistency of the item set was summarised by Cronbach's alpha and by McDonald's omega from a single-factor model fitted to the covariance matrix. For each item the corrected item-rest correlation, the alpha of the remaining items, the factor loading and the difference in mean score between the top and bottom 27% of respondents are reported, together with the percentage giving each response.");
       break;
+    case 'pspline':
+      s.push(`Responses were described by a penalised cubic B-spline (${typeof p.knots === 'number' ? p.knots : 10} interior knots at quantiles of X, second-difference penalty)${p.logX ? ' fitted against log10 of the dose' : ''}. The smoothing parameter was chosen by generalised cross-validation${typeof p.smooth === 'number' ? ' unless set by hand' : ''}, and the effective degrees of freedom are reported with the fit. The ${pct(p.ciLevel)} band comes from the covariance of the penalised fit. Curvature was tested against a straight line by an F test on the residual sums of squares. The fit is descriptive: no parameter from it is intended to be compared across experiments.`);
+      break;
     case 'weighted':
       s.push(p.weights === 'frequency'
         ? `Observations were weighted by frequency: each row was treated as that many identical observations, so the effective sample size is the sum of the weights, and standard errors were computed accordingly. Weighted means are reported with ${pct(p.ciLevel)} confidence intervals alongside their unweighted counterparts, groups were compared by a Welch-type t test on the weighted means, and any line was fitted by weighted least squares.`

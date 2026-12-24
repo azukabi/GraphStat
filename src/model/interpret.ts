@@ -316,6 +316,23 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (values.weakest) out.push(`${values.weakest} agrees least with the rest; see its item-rest correlation and what alpha would be without it.`);
       break;
     }
+    case 'pspline': {
+      const sets = Array.isArray(values.sets) ? values.sets as Record<string, unknown>[] : [];
+      const first = sets[0];
+      if (first) {
+        const edf = n(first.edf);
+        out.push(`The curve for ${first.title} uses about ${edf !== null ? edf.toFixed(1) : '?'} effective parameters: that is how far it was allowed to bend before the cross-validation stopped it.`);
+        const pk = n(first.peak);
+        const half = n(first.half);
+        if (pk !== null) out.push(`It is highest at X = ${pk.toPrecision(4)}${half !== null ? `, and halfway up at X = ${half.toPrecision(4)}` : ''}.`);
+      }
+      const bendy = Array.isArray(values.bendy) ? values.bendy : [];
+      out.push(bendy.length
+        ? `${bendy.join(', ')} really ${bendy.length === 1 ? 'does' : 'do'} bend: a straight line does not describe ${bendy.length === 1 ? 'it' : 'them'}.`
+        : 'A straight line would have done as well, so the bend in the curve is not worth reading into.');
+      out.push('There is no equation and no parameter here to carry to another experiment. Use a named model if you need one.');
+      break;
+    }
     case 'weighted': {
       const m = n(values.mean);
       const plain = n(values.plainMean);

@@ -3612,6 +3612,23 @@ await step('0.31: weights that say how much a row stands for', async () => {
   await shot('547-frequency-weights');
 });
 
+await step('0.31: a flexible curve with no equation', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="xyBumpy"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.ps-knots').waitFor();
+  await shot('548-flexible-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Highest point of the curve', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.spec-chart').first().waitFor();
+  const lines = await win.locator('.spec-chart path[fill="none"]').count();
+  if (lines < 2) throw new Error(`the flexible curve drew ${lines} lines, expected one per enzyme`);
+  await shot('549-flexible-curve');
+  await win.locator('.tab', { hasText: 'How to read it' }).click();
+  await win.locator('.res-table').getByText('no equation to quote', { exact: false }).first().waitFor();
+  await shot('550-flexible-how-to-read');
+});
+
 await step('0.31: glass and talk styles for a graph', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-open').click();

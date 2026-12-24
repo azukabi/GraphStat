@@ -529,11 +529,49 @@ function WeightedForm(p: Stage11Props) {
   );
 }
 
+function PSplineForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        A smooth curve with no equation behind it. Use it when the points clearly bend and no named model fits;
+        there is nothing to quote as a parameter, so read the shape, the peak and the halfway point off the curve.
+      </p>
+      <Field label="Smoothing">
+        <Select
+          className="ps-smooth"
+          value={params.smooth === undefined || params.smooth === 'auto' ? 'auto' : 'hand'}
+          onChange={(v) => set({ smooth: v === 'auto' ? undefined : 1 })}
+          options={[
+            ['auto', 'Chosen by cross-validation'],
+            ['hand', 'Set by hand'],
+          ]}
+        />
+      </Field>
+      {params.smooth !== undefined && params.smooth !== 'auto' ? (
+        <Field label="How much to smooth (higher is straighter)">
+          <NumberInput className="ps-lambda" value={num(params.smooth, 1)} onChange={(v) => set({ smooth: v ?? 1 })} />
+        </Field>
+      ) : null}
+      <Field label="Pieces to allow (knots)">
+        <NumberInput className="ps-knots" value={num(params.knots, 10)} onChange={(v) => set({ knots: v ?? 10 })} />
+      </Field>
+      <Field label="Fit against the log of X">
+        <input type="checkbox" className="ps-logx" checked={params.logX === true} onChange={(e) => set({ logX: e.target.checked })} />
+      </Field>
+      <Field label="Confidence of the band">
+        <NumberInput className="ps-level" value={num(params.ciLevel, 0.95)} onChange={(v) => set({ ciLevel: v ?? 0.95 })} />
+      </Field>
+    </>
+  );
+}
+
 export const STAGE29_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   rates: RatesForm,
   netmeta: NetMetaForm,
   irt: IrtForm,
   weighted: WeightedForm,
+  pspline: PSplineForm,
   circular: CircularForm,
   growth: GrowthForm,
   diagnostic: DiagnosticForm,

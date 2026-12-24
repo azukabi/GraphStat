@@ -146,6 +146,7 @@ ANALYSES = {
     "netmeta": "netmeta.run_netmeta",
     "irt": "irt.run_irt",
     "weighted": "weights.run_weighted",
+    "pspline": "splines.run_spline",
 }
 
 VERSION = "0.30.0"

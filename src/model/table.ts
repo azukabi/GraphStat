@@ -619,6 +619,23 @@ export const XY_SAMPLES: { id: string; label: string; description: string; build
       ),
   },
   {
+    id: 'xyBumpy',
+    label: 'Enzyme activity against pH, in triplicate',
+    description: 'Invented activity of two enzymes measured across a range of pH, in triplicate. The response rises, peaks and falls again, so no named dose-response equation fits it. Try a flexible curve.',
+    build: () =>
+      makeXYTable(
+        'Activity against pH',
+        'raw',
+        3,
+        [4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5],
+        [
+          { title: 'Enzyme A', values: [[11.5, 7.3, 26.1, 45.8, 69.2, 90.3, 95.9, 85.2, 63.3, 40.7, 19.2, 11.3], [5.5, 11.3, 24.1, 43.3, 66.6, 91.8, 96.9, 86.4, 63.0, 32.8, 15.9, 3.6], [7.3, 10.5, 25.2, 43.5, 67.7, 90.1, 97.1, 86.9, 56.7, 38.1, 15.4, 5.6]] },
+          { title: 'Enzyme B', values: [[1.5, 4.8, 14.1, 25.8, 37.6, 48.6, 61.3, 63.7, 59.4, 45.8, 26.2, 16.3], [1.2, 8.8, 12.4, 25.9, 37.4, 46.7, 60.2, 64.3, 58.1, 40.6, 32.3, 16.8], [-3.8, 4.4, 6.9, 19.4, 40.8, 57.5, 63.2, 63.9, 62.5, 46.0, 28.1, 11.3]] },
+        ],
+        'pH',
+      ),
+  },
+  {
     id: 'xySchild',
     label: 'Antagonist: agonist curves at three antagonist doses',
     description: 'Agonist response without antagonist and with 10 nM, 100 nM and 1 µM of a competitive antagonist, in duplicate. X is log(molar concentration). Try Schild analysis.',

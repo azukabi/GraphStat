@@ -373,6 +373,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { output: 'grouped' },
   },
   {
+    type: 'pspline', label: 'Flexible curve, with no equation', group: 'Curves and relationships (XY)',
+    description: 'For points that clearly bend when no named model is right: a smooth curve of cubic pieces, bent only as far as the data call for (the smoothing is chosen by cross-validation), with a confidence band, where the response peaks, where it climbs fastest, where it is halfway, and a test of whether a straight line would have done.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['xy'],
+    defaults: { knots: 10, ciLevel: 0.95, logX: false },
+  },
+  {
     type: 'auc', label: 'Area under curve', group: 'Curves and relationships (XY)',
     description: 'Area under each curve by the trapezoid rule, above a baseline, with its standard error, confidence interval and each peak.',
     minSets: 1, maxSets: 999, rawOnly: true, tables: ['xy'],
@@ -1141,6 +1147,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Question by question: ${table.name}`;
     case 'weighted':
       return `Weighted analysis of ${table.name}`;
+    case 'pspline':
+      return `Flexible curve for ${table.name}`;
     case 'circular':
       return `Directions in ${table.name}`;
     case 'growth':
@@ -1359,6 +1367,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Logistic regression (one X)', type: 'logistic' },
       { label: 'Spline or LOWESS fit', type: 'spline' },
       { label: 'Smooth, derivative or integral', type: 'smooth' },
+      { label: 'Flexible curve, with no equation', type: 'pspline' },
       { label: 'Area under curve', type: 'auc' },
       { label: 'Deming regression (errors in X and Y)', type: 'deming' },
       { label: 'Statistics for each row', type: 'rowStats' },
