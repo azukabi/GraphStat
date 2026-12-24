@@ -38,6 +38,7 @@ import { AuditDialog, HelpDialog, TourDialog } from './dialogs/Stage23';
 import { ElisaDialog, GalleryDialog } from './dialogs/Stage24';
 import { AssayDialog, FigureCheckDialog } from './dialogs/Stage25';
 import { ImportFolderDialog, ProjectSummaryDialog } from './dialogs/Stage25b';
+import { CellTintDialog, RScriptDialog } from './dialogs/Stage33';
 import { discardRecovery, openPath, recover, recoverable, save, startAutosave } from '../file/io';
 
 function Welcome() {
@@ -187,6 +188,10 @@ function DialogHost() {
       return <NumberingDialog />;
     case 'compare':
       return <CompareDialog />;
+    case 'rscript':
+      return <RScriptDialog analysisId={d.analysisId} />;
+    case 'cellTint':
+      return <CellTintDialog tableId={d.tableId} />;
     case 'graphStyle2':
       return <GraphStyleDialog graphId={d.graphId} />;
     case 'startTemplate':

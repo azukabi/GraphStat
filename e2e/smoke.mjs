@@ -1596,6 +1596,32 @@ await step('0.33: a path model with several mediators', async () => {
   await win.locator('.res-table').getByText('How much it explains', { exact: false }).first().waitFor();
   await shot('612-path-equations');
 });
+await step('0.33: export an analysis as an R script', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvPaths"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.path-form').waitFor();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 120000 });
+  await sendCmd('file.rscript');
+  await win.locator('.rscript-form').waitFor();
+  await win.locator('.rs-code').waitFor();
+  const code = await win.locator('.rs-code').inputValue();
+  if (!code.includes('df <- data.frame(')) throw new Error('the script has no data frame');
+  await shot('613-r-script');
+  await win.getByRole('button', { name: 'Done', exact: true }).click();
+});
+await step('0.33: colour the cells by their value', async () => {
+  await sendCmd('data.tint');
+  await win.locator('.tint-form').waitFor();
+  await win.locator('.tint-scheme').selectOption('bright');
+  await win.locator('.tint-note').waitFor();
+  await shot('614-tint-dialog');
+  await win.getByRole('button', { name: 'Apply', exact: true }).click();
+  await win.locator('.nav-item', { hasText: 'Dose to growth' }).first().click();
+  await win.locator('.g-cell').first().waitFor();
+  await shot('615-tinted-table');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

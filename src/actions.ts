@@ -382,6 +382,8 @@ export function runCommand(cmd: string) {
   if (cmd === 'view.check') return openDialog({ kind: 'projectCheck' });
   if (cmd === 'file.startTemplate') return openDialog({ kind: 'startTemplate' });
   if (cmd === 'data.workflow') return openDialog({ kind: 'workflow', tableId: tableId ?? undefined });
+  if (cmd === 'data.tint') return openDialog({ kind: 'cellTint', tableId: tableId ?? undefined });
+
   if (cmd === 'file.bigFile') return openDialog({ kind: 'bigFile' });
   if (cmd === 'file.writeup') return openDialog({ kind: 'writeup' });
   if (cmd === 'file.reanalyse') return openDialog({ kind: 'reanalyse' });
@@ -482,6 +484,9 @@ export function runCommand(cmd: string) {
       if (active && p.analyses[active]) return openDialog({ kind: 'rowFilter', analysisId: active });
       if (graphId) return openDialog({ kind: 'rowFilter', graphId });
       return showToast('Open a results sheet or a graph first: the filter belongs to it, not to the table.');
+    case 'file.rscript':
+      if (!Object.keys(p.analyses).length) return showToast('Run an analysis first: the script is written from one.');
+      return openDialog({ kind: 'rscript', analysisId: active && p.analyses[active] ? active : undefined });
     case 'analyze.params':
       if (active && p.analyses[active]) return openDialog({ kind: 'params', analysisId: active });
       return showToast('Select a results sheet to change its parameters.');

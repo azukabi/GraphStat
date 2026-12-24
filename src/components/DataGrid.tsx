@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { breachMap } from '../model/rules';
+import { DEFAULT_TINT, cellTint, tintScales } from '../model/cellTint';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { Draft } from 'immer';
 import type { DataTable, Id, Project } from '../model/types';
@@ -31,6 +32,9 @@ export function DataGrid({ table }: { table: DataTable }) {
   // Rows lit up after points were picked on a graph (0.28).
   const picked = useStore((s) => s.picked);
   const bad = useMemo(() => breachMap(table), [table]);
+  // 0.33: colour the cells by their value, so the shape of a big table shows at a glance.
+  const tint = table.tint ?? { ...DEFAULT_TINT, on: false };
+  const tintTo = useMemo(() => tintScales(table, tint), [table, tint]);
   const pickedRows = useMemo(() => new Set(picked && picked.tableId === table.id ? picked.rows : []), [picked, table.id]);
   const xy = table.kind === 'xy' || table.kind === 'survival';
   const xErr = xy && Array.isArray(table.xErr);
@@ -756,7 +760,7 @@ export function DataGrid({ table }: { table: DataTable }) {
                     <div
                       key={c}
                       className={`g-cell ${c === 0 ? 'g-rowtitle' : ''} ${inSel ? 'sel' : ''} ${isActive ? 'active' : ''} ${excluded ? 'excluded' : ''} ${broken ? 'out-of-range' : ''} ${(col.sub === nSub - 1 && c > 0) || col.ds === -2 || col.ds === -3 ? 'ds-end' : ''} ${col.ds === -2 || col.ds === -3 ? 'g-x' : ''}`}
-                      style={{ left: colX(c), width: colW(c) }}
+                      style={{ left: colX(c), width: colW(c), ...(ds && !excluded && !broken && !inSel ? cellTint(ds.sub[col.sub]?.[r], ds.id, tintTo, tint) ?? {} : {}) }}
                       onMouseDown={onCellMouseDown(r, c)}
                       onMouseEnter={() => {
                         if (dragging.current) setActive({ r, c });

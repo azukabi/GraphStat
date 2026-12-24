@@ -878,3 +878,26 @@ legend { font-weight: 600; padding: 0 4px; }
 .cmp-removed .cmp-mark { color: #c92a2a; }
 .cmp-changed .cmp-mark { color: #e8590c; }
 .cmp-detail { margin: 2px 0 6px 14px; color: #555; font-size: 12.5px; }
+
+/* 0.33: the R script box and the colour-by-value legend. */
+.rs-code {
+  width: 100%;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px;
+  white-space: pre;
+  overflow: auto;
+}
+.tint-legend {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0 2px;
+}
+.tint-swatch {
+  flex: 1;
+  text-align: center;
+  padding: 6px 2px;
+  border: 1px solid var(--line, #cbd5e1);
+  border-radius: 4px;
+  font-size: 11px;
+  color: #0f172a;
+}

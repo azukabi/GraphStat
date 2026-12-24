@@ -50,6 +50,8 @@ export interface DataTable {
   dateFormat?: string;
   /** Show live column statistics under the grid (0.17). */
   showStats?: boolean;
+  /** Colour the cells by their value (0.33). */
+  tint?: import('./cellTint').TintOptions;
   rowTitles: (string | null)[];
   dataSets: DataSet[];
 }

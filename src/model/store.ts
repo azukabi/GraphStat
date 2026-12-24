@@ -38,6 +38,8 @@ export type Dialog =
   | { kind: 'rowFilter'; analysisId?: Id; graphId?: Id }
   | { kind: 'numbering' }
   | { kind: 'compare' }
+  | { kind: 'rscript'; analysisId?: string }
+  | { kind: 'cellTint'; tableId?: string }
   | { kind: 'graphStyle2'; graphId: Id }
   | { kind: 'startTemplate' }
   | { kind: 'workflow'; tableId?: Id }
