@@ -51,6 +51,19 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'group', label: 'Group to compare', def: 'Group', optional: true },
     { key: 'fpc', label: 'Clusters in the population (for the correction)', def: 'Population size', optional: true },
   ],
+  recurrent: [
+    { key: 'subject', label: 'Person', def: 'Subject' },
+    { key: 'stop', label: 'Time of the event, or end of follow-up', def: 'Time' },
+    { key: 'event', label: 'Event (1) or end of follow-up (0)', def: 'Event', optional: true },
+    { key: 'start', label: 'Start of this period', def: 'Start', optional: true },
+    { key: 'group', label: 'Group to compare', def: 'Group', optional: true },
+  ],
+  multistate: [
+    { key: 'subject', label: 'Person', def: 'Subject' },
+    { key: 'time', label: 'Time of the move', def: 'Time' },
+    { key: 'fromState', label: 'State left', def: 'From', optional: true },
+    { key: 'toState', label: 'State entered (blank = end of follow-up)', def: 'To' },
+  ],
   netmeta: [
     { key: 'study', label: 'Study', def: 'Study', optional: true },
     { key: 'treatment1', label: 'First treatment', def: 'Treatment 1' },

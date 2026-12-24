@@ -61,7 +61,7 @@ export type AnalysisType = 'descriptive' | 'ttest.unpaired' | 'ttest' | 'onesamp
   | 'tost' | 'ancova'
   | 'poisson' | 'kappa' | 'fleiss' | 'icc' | 'cronbach'
   | 'bootstrap' | 'permutation' | 'art'
-  | 'meta' | 'metareg' | 'surveydesign' | 'glm' | 'rocCompare' | 'cmprisk'
+  | 'meta' | 'metareg' | 'surveydesign' | 'recurrent' | 'multistate' | 'glm' | 'rocCompare' | 'cmprisk'
   | 'lmm' | 'gee' | 'finegray' | 'quantreg' | 'passingBablok' | 'mice'
   | 'bayesT' | 'bayesAnova' | 'robustReg' | 'rmst' | 'rmcorr' | 'qpcr'
   | 'srh' | 'schild'

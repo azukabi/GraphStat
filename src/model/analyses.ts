@@ -775,6 +775,18 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { statistic: 'mean', ciLevel: 0.95 },
   },
   {
+    type: 'recurrent', label: 'Events that happen more than once', group: 'Many variables',
+    description: 'Repeated events per person (admissions, flare-ups, relapses): the mean cumulative function, and an Andersen-Gill rate ratio whose standard error is grouped by person.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { ciLevel: 0.95 },
+  },
+  {
+    type: 'multistate', label: 'Several states (well, ill, recovered)', group: 'Many variables',
+    description: 'People moving between states over time: every move counted, where people are at each time by Aalen-Johansen, and how long they spend in each state.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: {},
+  },
+  {
     type: 'cmprisk', label: 'Competing risks (cumulative incidence)', group: 'Many variables',
     description: 'Cumulative incidence of one event when other events end follow-up (Aalen-Johansen), with a Gray-type test between groups.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1079,6 +1091,10 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Meta-regression of ${table.name}`;
     case 'surveydesign':
       return `Survey estimate of ${table.name}`;
+    case 'recurrent':
+      return `Repeated events in ${table.name}`;
+    case 'multistate':
+      return `States over time in ${table.name}`;
     case 'glm':
       return `GLM of ${table.name}`;
     case 'lmm':
@@ -1496,6 +1512,8 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Meta-analysis', type: 'meta' },
       { label: 'Meta-regression and subgroups', type: 'metareg' },
       { label: 'Survey with strata and clusters', type: 'surveydesign' },
+      { label: 'Events that happen more than once', type: 'recurrent' },
+      { label: 'Several states (well, ill, recovered)', type: 'multistate' },
       { label: 'Compare two ROC curves (paired)', type: 'rocCompare' },
       { label: 'Competing risks (cumulative incidence)', type: 'cmprisk' },
       { label: 'Fine-Gray competing risks regression', type: 'finegray' },

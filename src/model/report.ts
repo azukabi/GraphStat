@@ -81,6 +81,12 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'surveydesign':
       s.push(`Estimates allowed for the survey design: ${p.statistic === 'total' ? 'population totals were estimated by the Horvitz-Thompson estimator' : p.statistic === 'proportion' ? 'shares were estimated by the Hajek (weighted) estimator' : 'means were estimated by the Hajek (weighted) estimator'}, with standard errors obtained by Taylor linearisation between primary sampling units within strata${''}. Degrees of freedom were taken as the number of clusters minus the number of strata, and groups were compared as subpopulations of the same design with a design-based Wald test. The design effect and effective sample size are reported alongside.`);
       break;
+    case 'recurrent':
+      s.push('Repeated events were summarized with the mean cumulative function (the Nelson-Aalen estimator for counts), with standard errors by the Lawless-Nadeau robust estimator. Rates were compared with an Andersen-Gill proportional rates model fitted to the counting process, with robust standard errors grouped by participant.');
+      break;
+    case 'multistate':
+      s.push('Movement between states was described with the Aalen-Johansen estimator: transition hazards were estimated at each observed move from the number at risk in the state it left, and state occupancy probabilities were obtained as the product integral of those hazards. Time spent in each state is the area under its occupancy curve.');
+      break;
     case 'glm':
       s.push(`A generalized linear model with a ${String(p.family ?? 'gaussian') === 'gaussian' ? 'Gaussian' : String(p.family) === 'negbin' ? 'negative binomial' : String(p.family) === 'invgauss' ? 'inverse Gaussian' : String(p.family)} distribution and ${String(p.link ?? 'its canonical')} link was fitted by maximum likelihood (iteratively reweighted least squares).`);
       break;

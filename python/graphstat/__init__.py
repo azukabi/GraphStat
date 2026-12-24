@@ -83,6 +83,8 @@ ANALYSES = {
     "meta": "stage19.run_meta",
     "metareg": "metareg.run_metareg",
     "surveydesign": "surveydesign.run_surveydesign",
+    "recurrent": "recurrent.run_recurrent",
+    "multistate": "recurrent.run_multistate",
     "glm": "stage19.run_glm",
     "lmm": "stage20.run_lmm",
     "gee": "stage20.run_gee",

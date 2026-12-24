@@ -110,6 +110,21 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (df !== null && df < 10) out.push(`With ${df} degrees of freedom (clusters minus strata) the interval rests on few clusters. More clusters, rather than more people in each, is what narrows it.`);
       break;
     }
+    case 'recurrent': {
+      const people = n(values.people);
+      const ev = n(values.events);
+      const mcf = n(values.mcf);
+      if (people !== null && ev !== null) out.push(`${ev} events in ${people} people. By the end an average person has had about ${mcf !== null ? mcf.toFixed(2) : '?'} of them.`);
+      out.push("Because one person can have several events, the rate ratio's standard error is grouped by person. Counting each event as a separate person would make the interval far too narrow.");
+      break;
+    }
+    case 'multistate': {
+      const st = n(values.states);
+      const mv = n(values.moves);
+      if (st !== null && mv !== null) out.push(`${mv} moves between ${st} states. The curves show the chance of being in each state at each time, which always add up to one.`);
+      out.push('People still being followed are counted properly up to the time they were last seen, so the late part of each curve rests on fewer people and wobbles more.');
+      break;
+    }
     case 'glm': {
       const p = n(values.p);
       if (p !== null) out.push(p < alpha ? `The predictors together explain the outcome better than no predictors (${P(p)}).` : `The predictors together do not explain the outcome better than no predictors (${P(p)}).`);

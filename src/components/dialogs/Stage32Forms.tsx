@@ -99,7 +99,45 @@ function SurveyDesignForm(p: Stage11Props) {
   );
 }
 
+function RecurrentForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form recurrent-form">
+      <p className="muted">
+        One row per event, and one last row per person with the event column set to 0 for the day their follow-up
+        ended. Without that last row the person is taken to have been followed only to their final event.
+      </p>
+      <RoleColumns type="recurrent" {...p} />
+      <Field label="Confidence level">
+        <Select value={String(params.ciLevel ?? 0.95)} onChange={(v) => set({ ciLevel: Number(v) })} options={CI} />
+      </Field>
+    </div>
+  );
+}
+
+function MultistateForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form multistate-form">
+      <p className="muted">
+        One row per move: who moved, when, from which state and to which. Leave the To column blank on a person's last
+        row to say their follow-up ended there.
+      </p>
+      <RoleColumns type="multistate" {...p} />
+      <Field label="Follow everyone up to (blank: the last time in the table)">
+        <input
+          className="inp ms-horizon"
+          value={typeof params.horizon === 'number' ? String(params.horizon) : ''}
+          onChange={(e) => set({ horizon: e.target.value.trim() === '' ? undefined : Number(e.target.value) })}
+        />
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE32_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   metareg: MetaRegForm,
   surveydesign: SurveyDesignForm,
+  recurrent: RecurrentForm,
+  multistate: MultistateForm,
 };

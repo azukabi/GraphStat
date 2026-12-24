@@ -1384,6 +1384,34 @@ await step('0.32: a survey with strata and clusters', async () => {
   await win.locator('.res-table').getByText('North', { exact: false }).first().waitFor();
   await shot('572-survey-strata');
 });
+await step('0.32: events that happen more than once, and several states', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvFlareUps"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.recurrent-form').waitFor();
+  await shot('573-recurrent-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Events per person', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('574-recurrent-summary');
+  await win.locator('.tab', { hasText: 'Expected number of events' }).click();
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('575-mean-cumulative-function');
+  await win.locator('.tab', { hasText: 'Rate ratio' }).click();
+  await win.locator('.res-table').getByText('Andersen-Gill', { exact: false }).first().waitFor();
+  await shot('576-rate-ratio');
+
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvIllness"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.multistate-form').waitFor();
+  await shot('577-multistate-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Well → Ill', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('578-state-moves');
+  await win.locator('.tab', { hasText: 'Where people are' }).click();
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('579-state-occupancy');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();
