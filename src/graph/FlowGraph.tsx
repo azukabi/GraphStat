@@ -96,7 +96,7 @@ export function FlowGraph({ graph: g, table, events }: { graph: Graph; table: Da
   const firstLabels = laid[0].boxes.map((b) => b.label);
   const colorOf = (label: string) => colors[Math.max(0, firstLabels.indexOf(label)) % colors.length];
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} className="flow-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="flow-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + W / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>

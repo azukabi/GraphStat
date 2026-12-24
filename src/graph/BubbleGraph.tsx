@@ -77,7 +77,7 @@ export function BubbleGraph({ graph, table, events }: { graph: Graph; table: Dat
   // Largest bubbles first so small ones stay visible on top.
   const order = [...rows].sort((a, c) => (c.s ?? 0) - (a.s ?? 0));
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} style={{ background: '#fff' }} className="bubble-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} style={{ background: '#fff' }} className="bubble-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + W / 2} onTitle={ev ? () => ev.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>

@@ -37,7 +37,7 @@ export function ScatterMatrix({ graph, table, events }: { graph: Graph; table: D
     return tickLabel(t, tt.length > 1 ? tt[1] - tt[0] : 1, null);
   };
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} style={{ background: '#fff' }} className="scatter-matrix">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} style={{ background: '#fff' }} className="scatter-matrix">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + span / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>

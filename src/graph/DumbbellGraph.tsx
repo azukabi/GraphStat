@@ -57,7 +57,7 @@ export function DumbbellGraph({ graph: g, table, events }: { graph: Graph; table
   const fx = tickFormatter(g.x, X.ticks, X.log);
   const y = (i: number) => i * rowH + rowH / 2;
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} className="dumbbell-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="dumbbell-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + W / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>
@@ -134,7 +134,7 @@ export function LollipopGraph({ graph: g, table, events }: { graph: Graph; table
   const y = (i: number) => i * rowH + rowH / 2;
   const x0 = X.s(Math.max(base, (X.s.domain() as number[])[0])) as number;
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} className="lollipop-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="lollipop-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + W / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>

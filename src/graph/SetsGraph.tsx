@@ -53,7 +53,7 @@ export function intersections(sd: SetData): { mask: number; count: number; items
 
 function Empty({ g, text }: { g: Graph; text: string }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={360} height={120} viewBox="0 0 360 120" fontFamily={`${g.font}, Helvetica, sans-serif`} className="sets-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={360} height={120} viewBox="0 0 360 120" fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="sets-graph">
       <rect width={360} height={120} fill="#fff" />
       <text x={180} y={64} textAnchor="middle" fontSize={13} fill="#888">
         {text}
@@ -92,7 +92,7 @@ export function VennGraph({ graph: g, table, events }: { graph: Graph; table: Da
         };
   const op = Math.min(0.75, Math.max(0.15, (g.formats[g.dataSetIds[0]]?.barOpacity ?? 0.8) * 0.45));
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} className="sets-graph venn-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="sets-graph venn-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={width / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(20,${mt})`}>
@@ -137,7 +137,7 @@ export function UpSetGraph({ graph: g, table, events }: { graph: Graph; table: D
   const main = sd.colors[0] ?? '#1b1b3a';
   const x0 = sizeW + nameW;
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} className="sets-graph upset-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="sets-graph upset-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={width / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(${x0},${mt})`}>

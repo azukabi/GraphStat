@@ -289,6 +289,12 @@ export interface Graph {
   fitBands?: 'none' | 'confidence' | 'prediction' | 'both';
   /** XY graphs (0.29): shade the area between two data sets' lines. */
   fillBetween?: { a: Id; b: Id; color?: string; opacity?: number };
+  /** Glass and translucent styling for slides (0.31). */
+  glass?: { on: boolean; tint: string; opacity: number; radius: number; shadow: boolean; border: string };
+  /** Colour of the graph title and legend text (0.31); the axes use axisColor. */
+  textColor?: string;
+  /** The style preset last applied (0.31), so the dialog can show it. */
+  styleId?: string;
   /** Only the rows this rule keeps are drawn (0.31). */
   filter?: RowFilter;
   /** An inset panel on an XY graph (0.30): the same data over a small range, drawn in a corner. */

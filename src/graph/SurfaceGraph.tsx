@@ -129,7 +129,7 @@ export function ContourGraph({ graph: g, table, events }: { graph: Graph; table:
   const levels = levelsFor(f.lo, f.hi, s.levels);
   const t = (v: number) => (v - f.lo) / (f.hi - f.lo || 1);
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} className="contour-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="contour-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + W / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>
@@ -220,7 +220,7 @@ export function SurfacePlot({ graph: g, table, events }: { graph: Graph; table: 
     return `rgb(${c[0]},${c[1]},${c[2]})`;
   };
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} className="surface-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="surface-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={W / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(0,${mt})`}>
@@ -272,7 +272,7 @@ export function StackedArea({ graph: g, table, events }: { graph: Graph; table: 
   const fy = tickFormatter(g.y, Y.ticks, Y.log);
   const colorOf = (i: number) => g.formats[ids[i]]?.color ?? schemeById(g.colorScheme).colors[i % schemeById(g.colorScheme).colors.length];
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} className="stacked-area-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="stacked-area-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + W / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>

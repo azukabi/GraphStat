@@ -445,6 +445,7 @@ async function buildMenu() {
         item('Saved Annotations…', 'graph.annotations'),
         item('Small Multiples…', 'graph.smallMultiples'),
         item('Only These Rows…', 'data.rowFilter'),
+        item('The Look of This Graph…', 'change.look'),
         item('Match Graphs to This One…', 'change.magic'),
         item('Graph Styles…', 'change.styles'),
         item('Graph Templates…', 'change.templates'),

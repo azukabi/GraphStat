@@ -214,7 +214,7 @@ export function SuperPlot({ graph: g, table, events }: { graph: Graph; table: Da
   const ms = Math.max(4, (g.formats && Object.values(g.formats)[0]?.symbolSize) || 6);
 
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} className="superplot">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="superplot">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + W / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>

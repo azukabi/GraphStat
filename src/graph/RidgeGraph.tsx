@@ -40,7 +40,7 @@ export function RidgeGraph({ graph: g, table, events }: { graph: Graph; table: D
   const dens = cols.map((c) => (c.vals.length >= 2 ? kde(c.vals, grid) : grid.map(() => 0)));
   const top = Math.max(1e-12, ...dens.flat());
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} className="ridge-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="ridge-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + W / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>

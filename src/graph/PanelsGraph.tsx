@@ -67,7 +67,7 @@ export function PanelsGraph({ graph, table, events }: { graph: Graph; table: Dat
   const lab = (t: number, tt: number[]) => tickLabel(t, tt.length > 1 ? tt[1] - tt[0] : 1, null);
   const f = g.formats[x.id] ?? formatFor(0, g.colorScheme);
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} style={{ background: '#fff' }} className="panels-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} style={{ background: '#fff' }} className="panels-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + (width - ml) / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       {levels.map((lev, i) => {

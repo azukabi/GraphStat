@@ -42,7 +42,7 @@ export function WaterfallGraph({ graph, table, events }: { graph: Graph; table: 
   const y0 = Y(Math.max(Y.domain()[0], Math.min(0, Y.domain()[1])));
   const ref = g.waterfallLines ?? [];
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" className="waterfall-graph" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} style={{ background: '#fff' }}>
+    <svg xmlns="http://www.w3.org/2000/svg" className="waterfall-graph" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} style={{ background: '#fff' }}>
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + W / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>

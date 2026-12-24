@@ -36,6 +36,7 @@ export type Dialog =
   | { kind: 'smallMultiples' }
   | { kind: 'journalTable' }
   | { kind: 'rowFilter'; analysisId?: Id; graphId?: Id }
+  | { kind: 'graphStyle2'; graphId: Id }
   | { kind: 'startTemplate' }
   | { kind: 'workflow'; tableId?: Id }
   | { kind: 'analyze'; tableId?: Id; pick?: string }

@@ -58,7 +58,7 @@ export function HorizontalLayout({
   const hide = g.hideAxes === 'y' ? 'x' : g.hideAxes === 'x' ? 'y' : g.hideAxes;
   const valueAxisG: Graph = { ...g, x: { ...g.y }, y: { ...g.x }, hideAxes: hide };
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} style={{ background: '#fff' }} className="horizontal-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} style={{ background: '#fff' }} className="horizontal-graph">
       <PageBg g={g} width={width} height={height} />
       <PatternDefs g={g} />
       <GraphTitle g={g} x={ml + PW / 2} onTitle={ev ? () => ev.onAxis?.('title') : undefined} />

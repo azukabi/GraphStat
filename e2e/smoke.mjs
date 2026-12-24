@@ -3495,6 +3495,31 @@ await step('0.29: a series in order: memory, season, changes and a forecast', as
   await win.locator('.res-table').getByText('Typical miss', { exact: false }).first().waitFor();
   await shot('476-forecast');
 });
+await step('0.31: glass and talk styles for a graph', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-open').click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Wound closure' }).last().click();
+  await win.locator('.graph-page svg').first().waitFor();
+  await sendCmd('change.look');
+  await win.locator('.graph-style').waitFor();
+  await win.locator('.gst-item', { hasText: 'Frosted glass, dark' }).locator('input').check();
+  await win.locator('.gst-preview .glass-panel').waitFor();
+  await shot('524-glass-style-dialog');
+  await win.getByRole('button', { name: 'Use this look', exact: true }).click();
+  await win.locator('.graph-page .glass-panel').waitFor();
+  await shot('525-glass-dark-graph');
+  await sendCmd('change.look');
+  await win.locator('.gst-item', { hasText: 'For a talk, light' }).locator('input').check();
+  await win.locator('.gst-warn').waitFor({ state: 'detached' }).catch(() => {});
+  await win.getByRole('button', { name: 'Use this look', exact: true }).click();
+  await win.waitForTimeout(400);
+  await shot('526-talk-light-graph');
+  await sendCmd('change.look');
+  await win.locator('.gst-item', { hasText: 'Paper' }).locator('input').check();
+  await win.getByRole('button', { name: 'Use this look', exact: true }).click();
+  await win.locator('.graph-page .glass-panel').waitFor({ state: 'detached' });
+});
+
 await step('0.31: only these rows', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvGrowth"] .gallery-analyze').click();

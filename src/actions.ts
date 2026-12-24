@@ -483,6 +483,9 @@ export function runCommand(cmd: string) {
     case 'analyze.params':
       if (active && p.analyses[active]) return openDialog({ kind: 'params', analysisId: active });
       return showToast('Select a results sheet to change its parameters.');
+    case 'change.look':
+      if (graphId) return openDialog({ kind: 'graphStyle2', graphId });
+      return showToast('Select a graph first.');
     case 'change.graphType':
       if (graphId) return openDialog({ kind: 'graphType', graphId });
       return showToast('Select a graph first.');

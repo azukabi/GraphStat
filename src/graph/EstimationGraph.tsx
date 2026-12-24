@@ -103,7 +103,7 @@ export function EstimationGraph({ graph, table, events }: { graph: Graph; table:
   const step1 = ticks1.length > 1 ? ticks1[1] - ticks1[0] : 1;
   const step2 = ticks2.length > 1 ? ticks2[1] - ticks2[0] : 1;
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" className="estimation-graph" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} style={{ background: '#fff' }}>
+    <svg xmlns="http://www.w3.org/2000/svg" className="estimation-graph" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} style={{ background: '#fff' }}>
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + W / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>

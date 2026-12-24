@@ -5,7 +5,7 @@ import { SheetsDialog } from './dialogs/Stage27b';
 import { ProjectCheckDialog } from './dialogs/Stage27c';
 import { AnnotationsDialog, BigFileDialog, WriteupDialog } from './dialogs/Stage29';
 import { JournalTableDialog, ReanalyseDialog, SmallMultiplesDialog } from './dialogs/Stage30';
-import { FilterDialog } from './dialogs/Stage31';
+import { FilterDialog, GraphStyleDialog } from './dialogs/Stage31';
 import { CaptionDialog } from './dialogs/Stage28b';
 import { StartTemplateDialog } from './dialogs/Stage28c';
 import { WorkflowDialog } from './dialogs/Stage28d';
@@ -181,6 +181,8 @@ function DialogHost() {
       return <JournalTableDialog />;
     case 'rowFilter':
       return <FilterDialog analysisId={d.analysisId} graphId={d.graphId} />;
+    case 'graphStyle2':
+      return <GraphStyleDialog graphId={d.graphId} />;
     case 'startTemplate':
       return <StartTemplateDialog />;
     case 'workflow':

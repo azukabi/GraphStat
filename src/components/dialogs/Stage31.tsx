@@ -4,6 +4,9 @@ import { Modal } from '../Modal';
 import { closeDialog, edit, useStore } from '../../model/store';
 import { OP_LABELS, emptyFilter, filterCount, filterSummary, type FilterOp, type RowFilter } from '../../model/filters';
 import type { DataTable, Id } from '../../model/types';
+import { GRAPH_STYLES, applyGraphStyle, printWarning } from '../../graph/lookPresets';
+import { AnyGraph } from '../../graph/AnyGraph';
+import { graphTable } from '../../model/table';
 
 const NO_VALUE: FilterOp[] = ['blank', 'notBlank'];
 
@@ -95,6 +98,57 @@ export function FilterDialog({ analysisId, graphId }: { analysisId?: Id; graphId
         <p className="hint rf-count">
           <b>{count.kept}</b> of {count.total} rows kept{filterSummary(table, filter) ? `: ${filterSummary(table, filter)}.` : '.'}
         </p>
+      </div>
+    </Modal>
+  );
+}
+
+// 0.31: the look of a graph, as a set of ready-made styles. Slides want something else than paper.
+export function GraphStyleDialog({ graphId }: { graphId: Id }) {
+  const project = useStore((s) => s.project);
+  const graph = project.graphs[graphId];
+  const [pick, setPick] = useState(graph?.styleId ?? 'paper');
+  const table = graph ? graphTable(project.tables, graph) : undefined;
+  const preview = useMemo(() => {
+    if (!graph) return null;
+    const g = JSON.parse(JSON.stringify(graph)) as typeof graph;
+    applyGraphStyle(g, pick);
+    g.plotHeight = 150;
+    g.columnWidth = 54;
+    if (g.plotWidth) g.plotWidth = 240;
+    return g;
+  }, [graph, pick]);
+  if (!graph || !table || !preview) return null;
+  const warn = printWarning(preview);
+
+  return (
+    <Modal
+      title="The Look of This Graph"
+      width={760}
+      onCancel={closeDialog}
+      okLabel="Use this look"
+      onOk={() => {
+        edit('Change the look', (p) => applyGraphStyle(p.graphs[graphId], pick));
+        closeDialog();
+      }}
+    >
+      <div className="graph-style">
+        <div className="gst-list">
+          {GRAPH_STYLES.map((s) => (
+            <label key={s.id} className={`gst-item${pick === s.id ? ' on' : ''}`}>
+              <input type="radio" name="gst" checked={pick === s.id} onChange={() => setPick(s.id)} />
+              <span className="gst-label">
+                {s.label}
+                {s.slides && <span className="gst-tag">slides</span>}
+              </span>
+              <span className="gst-note">{s.note}</span>
+            </label>
+          ))}
+        </div>
+        <div className="gst-preview">
+          <AnyGraph graph={preview} table={table} />
+        </div>
+        {warn && <p className="hint gst-warn">{warn}</p>}
       </div>
     </Modal>
   );

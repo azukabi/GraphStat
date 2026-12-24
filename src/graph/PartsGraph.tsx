@@ -298,7 +298,7 @@ export function PartsGraph({ graph, table, events }: { graph: Graph; table: Data
   const width = Math.round(ml + Math.max(plotW, 120) + 24 + legendW);
   const height = Math.round(mt + Math.max(plotH, rows.length * 20 + 10) + 14);
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} style={{ background: '#fff' }}>
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} style={{ background: '#fff' }}>
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + plotW / 2} onTitle={ev ? () => ev.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>

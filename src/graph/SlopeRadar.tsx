@@ -63,7 +63,7 @@ export function SlopeGraph({ graph: g, table, events }: { graph: Graph; table: D
     return v.length ? (g.center === 'median' ? [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] : v.reduce((a, b) => a + b, 0) / v.length) : NaN;
   });
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} className="slope-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="slope-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={ml + W / 2} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g transform={`translate(${ml},${mt})`}>
@@ -177,7 +177,7 @@ export function RadarGraph({ graph: g, table, events }: { graph: Graph; table: D
   const colors = schemeById(g.colorScheme).colors;
   const colorOf = (id: string, i: number) => g.formats[id]?.color ?? colors[i % colors.length];
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} className="radar-graph">
+    <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} fontFamily={`${g.font}, Helvetica, sans-serif`} fill={g.textColor ?? undefined} className="radar-graph">
       <PageBg g={g} width={width} height={height} />
       <GraphTitle g={g} x={cx} onTitle={events ? () => events.onAxis?.('title') : undefined} />
       <g className="radar-grid" fill="none" stroke="#d5d9df">

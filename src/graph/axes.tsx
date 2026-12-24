@@ -276,6 +276,35 @@ export function Grid({ g, W, H, x, y }: { g: Graph; W: number; H: number; x?: { 
   const dash = dashArray(g.gridPattern, w);
   const out: ReactNode[] = [];
   if (g.plotBg && g.plotBg !== '#ffffff') out.push(<rect key="bg" x={0} y={0} width={W} height={H} fill={g.plotBg} />);
+  // 0.31: a frosted panel behind the data, for slides. It is a plain rounded rectangle with a soft
+  // edge, so it survives being exported as vector and printed.
+  const gl = g.glass;
+  if (gl?.on) {
+    out.push(
+      <g key="glass" className="glass-panel">
+        {gl.shadow && (
+          <defs>
+            <filter id={`glass-${g.id}`} x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="3" stdDeviation="6" floodColor="#000" floodOpacity="0.28" />
+            </filter>
+          </defs>
+        )}
+        <rect
+          x={0}
+          y={0}
+          width={W}
+          height={H}
+          rx={gl.radius}
+          ry={gl.radius}
+          fill={gl.tint}
+          fillOpacity={gl.opacity}
+          stroke={gl.border}
+          strokeWidth={1}
+          filter={gl.shadow ? `url(#glass-${g.id})` : undefined}
+        />
+      </g>,
+    );
+  }
   const lines = (kind: 'x' | 'y', vals: number[], p: (v: number) => number, ww: number, key: string) =>
     vals.forEach((v, i) => {
       const c = p(v);

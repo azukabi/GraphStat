@@ -825,3 +825,14 @@ legend { font-weight: 600; padding: 0 4px; }
 .row-filter .rf-col { min-width: 170px; }
 .row-filter .rf-count { margin-top: 10px; }
 .sheet-head .filter-note { margin-left: 10px; }
+
+/* 0.31: the look of a graph */
+.graph-style { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
+.graph-style .gst-list { display: flex; flex-direction: column; gap: 4px; }
+.graph-style .gst-item { display: grid; grid-template-columns: 18px 1fr; gap: 2px 6px; padding: 6px 8px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+.graph-style .gst-item.on { border-color: var(--accent); background: var(--panel); }
+.graph-style .gst-label { font-weight: 600; }
+.graph-style .gst-tag { margin-left: 6px; font-size: 10px; font-weight: 500; padding: 1px 5px; border-radius: 8px; background: var(--accent); color: #fff; }
+.graph-style .gst-note { grid-column: 2; font-size: 11px; color: var(--muted); }
+.graph-style .gst-preview { overflow: auto; max-height: 360px; border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+.graph-style .gst-warn { grid-column: 1 / -1; }

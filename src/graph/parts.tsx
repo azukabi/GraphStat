@@ -158,7 +158,7 @@ export function PageBg({ g, width, height }: { g: Graph; width: number; height: 
 export function GraphTitle({ g, x, onTitle }: { g: Graph; x: number; onTitle?: () => void }) {
   if (!g.showTitle || !g.title) return null;
   return (
-    <text className="gs-edit" data-edit="title" x={x} y={g.titleSize * 1.4} textAnchor="middle" fontSize={g.titleSize} {...graphTitleFont(g)} onDoubleClick={onTitle} style={onTitle ? { cursor: 'pointer' } : undefined}>
+    <text className="gs-edit" data-edit="title" x={x} y={g.titleSize * 1.4} textAnchor="middle" fontSize={g.titleSize} fill={g.textColor ?? undefined} {...graphTitleFont(g)} onDoubleClick={onTitle} style={onTitle ? { cursor: 'pointer' } : undefined}>
       {g.title}
     </text>
   );
@@ -263,7 +263,7 @@ export function Legend({ g, items, x, onItem, W, bottomY }: { g: Graph; items: L
           {s.bar && <rect x={2} y={-6} width={16} height={12} {...barFill(g, s.id, s.f)} stroke={s.f.barBorder} strokeWidth={1} />}
           {s.line && <line x1={-2} x2={22} y1={0} y2={0} stroke={s.f.lineColor ?? s.f.color} strokeWidth={1.6} />}
           {s.symbol && <path d={symbolPathFor(s.f.symbolShape, 10, 0, Math.min(10, s.f.symbolSize))} {...symbolPaint(s.f)} />}
-          <text className="gs-edit" data-edit={`legend:${s.id}`} x={30} y={4} fontSize={12}>
+          <text className="gs-edit" data-edit={`legend:${s.id}`} x={30} y={4} fontSize={12} fill={g.textColor ?? undefined}>
             {s.f.legendText || s.title}
           </text>
         </g>
