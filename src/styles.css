@@ -825,6 +825,15 @@ legend { font-weight: 600; padding: 0 4px; }
 .row-filter .rf-col { min-width: 170px; }
 .row-filter .rf-count { margin-top: 10px; }
 .sheet-head .filter-note { margin-left: 10px; }
+.sheet-head .num-chip { margin-left: 10px; font-weight: 600; }
+.numbering .num-opts { display: grid; gap: 8px; margin: 10px 0; }
+.numbering .num-opts label { display: flex; align-items: center; gap: 6px; }
+.numbering .num-opts .inp.sm { width: auto; min-width: 70px; }
+.numbering .num-list { max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+.numbering .num-item { display: grid; grid-template-columns: 110px 1fr; gap: 8px; padding: 3px 4px; }
+.numbering .num-item.num-table b { color: var(--muted); }
+.numbering .num-out { background: var(--panel); border-radius: 6px; padding: 8px; margin-top: 6px; }
+.numbering .num-dangling { color: #b45309; }
 
 /* 0.31: the look of a graph */
 .graph-style { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }

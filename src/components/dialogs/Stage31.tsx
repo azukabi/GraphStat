@@ -7,6 +7,7 @@ import type { DataTable, Id } from '../../model/types';
 import { GRAPH_STYLES, applyGraphStyle, printWarning } from '../../graph/lookPresets';
 import { AnyGraph } from '../../graph/AnyGraph';
 import { graphTable } from '../../model/table';
+import { danglingRefs, numberProject, numberingText, resolveRefs, settingsOf, type NumberingSettings } from '../../model/numbering';
 
 const NO_VALUE: FilterOp[] = ['blank', 'notBlank'];
 
@@ -149,6 +150,98 @@ export function GraphStyleDialog({ graphId }: { graphId: Id }) {
           <AnyGraph graph={preview} table={table} />
         </div>
         {warn && <p className="hint gst-warn">{warn}</p>}
+      </div>
+    </Modal>
+  );
+}
+
+// ---- 0.31: figure and table numbers that follow the project ----
+
+export function NumberingDialog() {
+  const project = useStore((s) => s.project);
+  const [s, setS] = useState<NumberingSettings>(() => settingsOf(project));
+  const items = useMemo(() => numberProject(project, { ...s, on: true }), [project, s]);
+  const [test, setTest] = useState('As [fig:' + (items.find((i) => i.kind === 'figure')?.name ?? 'a graph') + '] shows…');
+  const set = (patch: Partial<NumberingSettings>) => setS((old) => ({ ...old, ...patch }));
+
+  const save = () => {
+    edit('Figure and table numbers', (p) => {
+      p.numbering = { ...s };
+    });
+    closeDialog();
+  };
+
+  return (
+    <Modal
+      title="Figure and Table Numbers"
+      width={720}
+      onCancel={closeDialog}
+      okLabel="Use these numbers"
+      onOk={save}
+      extraButtons={
+        <button className="btn num-copy" onClick={() => navigator.clipboard?.writeText(numberingText(items))}>
+          Copy the list
+        </button>
+      }
+    >
+      <div className="numbering">
+        <p className="hint">
+          The numbers come from the order of the sheets in the Navigator, so moving a graph renumbers everything after
+          it. Write a reference in a note or a caption as <code>[fig:Wound closure]</code> or{' '}
+          <code>[table:One-way ANOVA]</code> and it will always show the right number, here and in an exported report.
+        </p>
+        <label className="check num-on">
+          <input type="checkbox" checked={s.on} onChange={(e) => set({ on: e.target.checked })} /> Number the figures and tables of this project
+        </label>
+        <div className="num-opts">
+          <label>
+            A figure is
+            <select className="inp sm num-figures" value={s.figures} onChange={(e) => set({ figures: e.target.value as NumberingSettings['figures'] })}>
+              <option value="both">a graph or a figure page</option>
+              <option value="graphs">a graph only</option>
+              <option value="layouts">a figure page only</option>
+            </select>
+          </label>
+          <label>
+            A table is
+            <select className="inp sm num-tables" value={s.tables} onChange={(e) => set({ tables: e.target.value as NumberingSettings['tables'] })}>
+              <option value="results">a results sheet</option>
+              <option value="data">a data table</option>
+              <option value="both">either</option>
+            </select>
+          </label>
+          <label>
+            Call them
+            <input className="inp sm num-figword" value={s.figureWord} onChange={(e) => set({ figureWord: e.target.value })} />
+            and
+            <input className="inp sm num-tabword" value={s.tableWord} onChange={(e) => set({ tableWord: e.target.value })} />
+          </label>
+          <label>
+            Start at
+            <input className="inp sm num-figstart" type="number" value={s.figureStart} onChange={(e) => set({ figureStart: Number(e.target.value) || 1 })} />
+            and
+            <input className="inp sm num-tabstart" type="number" value={s.tableStart} onChange={(e) => set({ tableStart: Number(e.target.value) || 1 })} />
+          </label>
+        </div>
+        <div className="side-head">What they will be called</div>
+        <div className="num-list">
+          {items.length ? (
+            items.map((i) => (
+              <div key={i.id} className={`num-item num-${i.kind}`}>
+                <b>{i.label}</b>
+                <span>{i.name}</span>
+              </div>
+            ))
+          ) : (
+            <p className="muted">Nothing in this project counts as a figure or a table yet.</p>
+          )}
+        </div>
+        <div className="side-head">Try a reference</div>
+        <input className="inp num-test" value={test} onChange={(e) => setTest(e.target.value)} />
+        <p className="num-out">{resolveRefs(test, items)}</p>
+        {danglingRefs(test, items).length ? (
+          <p className="warn num-dangling">Nothing is called {danglingRefs(test, items).join(', ')} in this project.</p>
+        ) : null}
       </div>
     </Modal>
   );

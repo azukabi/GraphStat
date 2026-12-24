@@ -3,6 +3,7 @@ import { useMemo, useEffect, useRef, useState } from 'react';
 import { reimport } from '../file/links';
 import { graphTable } from '../model/table';
 import { filterCount, filterSummary, usable } from '../model/filters';
+import { labelOf } from '../model/numbering';
 import { SCHEMES, allSchemes, recentSchemeIds, userSchemes, type Scheme } from '../graph/schemes';
 import { edit, openDialog, selectDrawing, setActive, setPicked, sheetKind, sheetName, useStore, showToast } from '../model/store';
 import type { DataTable, Graph, Id, Project, SheetKind } from '../model/types';
@@ -312,6 +313,7 @@ export function ResultsSheet({ id }: { id: Id }) {
     <div className="sheet">
       <div className="sheet-head">
         <h2>{analysis.name}</h2>
+        <NumberChip id={id} />
         <span className="muted">from {table?.name ?? 'a deleted table'}</span>
         {table && usable(analysis.filter) && (
           <button className="btn sm filter-note" onClick={() => openDialog({ kind: 'rowFilter', analysisId: id })}>
@@ -527,6 +529,18 @@ export function ResultsSheet({ id }: { id: Id }) {
   );
 }
 
+/** 0.31: the sheet's figure or table number, when the project is numbered. */
+export function NumberChip({ id }: { id: Id }) {
+  const project = useStore((s) => s.project);
+  const label = labelOf(project, id);
+  if (!label) return null;
+  return (
+    <button className="btn sm num-chip" title="Figure and table numbers follow the order of the sheets" onClick={() => openDialog({ kind: 'numbering' })}>
+      {label}
+    </button>
+  );
+}
+
 export function GraphSheet({ id }: { id: Id }) {
   const graph = useStore((s) => s.project.graphs[id]);
   const allTables = useStore((s) => s.project.tables);
@@ -550,6 +564,7 @@ export function GraphSheet({ id }: { id: Id }) {
     <div className="sheet">
       <div className="sheet-head">
         <h2>{graph.name}</h2>
+        <NumberChip id={id} />
         <span className="muted">from {table.name}</span>
         {usable(graph.filter) && project.tables[graph.tableId] && (
           <button className="btn sm filter-note" onClick={() => openDialog({ kind: 'rowFilter', graphId: id })}>

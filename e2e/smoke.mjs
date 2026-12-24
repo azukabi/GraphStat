@@ -3629,6 +3629,34 @@ await step('0.31: a flexible curve with no equation', async () => {
   await shot('550-flexible-how-to-read');
 });
 
+await step('0.31: figure and table numbers that follow the project', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').first().waitFor({ timeout: 120000 });
+  await sendCmd('file.numbering');
+  await win.locator('.num-on').waitFor();
+  await win.locator('.num-on input').check();
+  await win.locator('.num-item').first().waitFor();
+  const listed = await win.locator('.num-item').allInnerTexts();
+  if (!listed.some((t) => t.includes('Figure 1')) || !listed.some((t) => t.includes('Table 1')))
+    throw new Error(`the numbered list reads ${JSON.stringify(listed)}`);
+  await win.locator('.num-test').fill('The closure is in [fig:Wound closure] and the test in [table:Wound closure].');
+  await win.locator('.num-out', { hasText: 'Figure 1' }).waitFor();
+  await shot('551-numbering-dialog');
+  await win.getByRole('button', { name: 'Use these numbers', exact: true }).click();
+  await win.locator('.sheet-head .num-chip').waitFor();
+  const chip = await win.locator('.sheet-head .num-chip').innerText();
+  if (!/^Table \d+$/.test(chip)) throw new Error(`the results sheet is labelled "${chip}"`);
+  await shot('552-numbered-results');
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Wound closure' }).last().click();
+  await win.locator('.graph-page svg').first().waitFor();
+  const fig = await win.locator('.sheet-head .num-chip').innerText();
+  if (!/^Figure \d+$/.test(fig)) throw new Error(`the graph is labelled "${fig}"`);
+  await shot('553-numbered-graph');
+});
+
 await step('0.31: glass and talk styles for a graph', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-open').click();

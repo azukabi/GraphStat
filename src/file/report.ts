@@ -1,5 +1,6 @@
 import type { Project, ResultRow } from '../model/types';
 import type { ResultState } from '../model/store';
+import { numberProject, resolveRefs, settingsOf } from '../model/numbering';
 import { formatResult } from '../model/format';
 import { interpret } from '../model/interpret';
 import { methodsParagraph, analysisChecklist } from '../model/report';
@@ -111,12 +112,20 @@ export function reportBlocks(
   o: Omit<ReportOptions, 'graphSvg'> & { graphImage?: (id: string) => { png: Uint8Array; width: number; height: number } | null },
 ): DocBlock[] {
   const out: DocBlock[] = [];
+  const numbers = numberProject(p);
+  const numberOn = settingsOf(p).on;
+  const labelFor = (id: string) => (numberOn ? numbers.find((i) => i.id === id)?.label ?? null : null);
+  const head1 = (id: string, text: string) => {
+    const label = labelFor(id);
+    return { kind: 'h1' as const, text: label ? `${label}. ${text}` : text };
+  };
+  const para = (text: string) => ({ kind: 'p' as const, text: numberOn ? resolveRefs(text, numbers) : text });
   const cellsOf = (r: ResultRow) => [r.label + (r.stars ? ` ${r.stars}` : ''), ...(r.cells ?? []).map((c, j) => (c === null || c === undefined ? '' : String(formatResult(r, c as never, j))))];
   for (const id of p.order) {
     if (p.tables[id]) {
       const t = p.tables[id];
-      out.push({ kind: 'h1', text: `${t.name} (data table)` });
-      if (p.notes?.[id]) out.push({ kind: 'p', text: p.notes[id] });
+      out.push(head1(id, `${t.name} (data table)`));
+      if (p.notes?.[id]) out.push(para(p.notes[id]));
       if (o.includeData !== false) {
         const xy = t.kind === 'xy' || t.kind === 'survival';
         const subs = (d: (typeof t.dataSets)[number]) => Math.max(1, d.sub.length);
@@ -140,7 +149,7 @@ export function reportBlocks(
       const a = p.analyses[id];
       const table = p.tables[a.tableId];
       const res = a.type === 'batchSummary' ? summarizeBatch(p, results, (a.params.ids as string[]) ?? []) : results[id];
-      out.push({ kind: 'h1', text: `${a.name} (results)` });
+      out.push(head1(id, `${a.name} (results)`));
       out.push({ kind: 'quiet', text: `Data table: ${table?.name ?? ''}` });
       if (res?.status !== 'ok' || !res.result) {
         out.push({ kind: 'p', text: res?.status === 'error' ? `This analysis failed: ${res.error}` : 'Not calculated yet.' });
@@ -170,10 +179,10 @@ export function reportBlocks(
           out.push({ kind: 'p', text: methodsParagraph(a, table, o.version) });
         }
       }
-      if (p.notes?.[id]) out.push({ kind: 'p', text: p.notes[id] });
+      if (p.notes?.[id]) out.push(para(p.notes[id]));
     } else if (p.graphs[id]) {
       const g = p.graphs[id];
-      out.push({ kind: 'h1', text: `${g.name} (graph)` });
+      out.push(head1(id, `${g.name} (graph)`));
       let img: { png: Uint8Array; width: number; height: number } | null = null;
       try {
         img = o.graphImage?.(id) ?? null;
@@ -182,7 +191,7 @@ export function reportBlocks(
       }
       if (img) out.push({ kind: 'image', png: img.png, width: img.width, height: img.height, name: g.name });
       else out.push({ kind: 'p', text: 'This graph could not be drawn.' });
-      if (p.notes?.[id]) out.push({ kind: 'p', text: p.notes[id] });
+      if (p.notes?.[id]) out.push(para(p.notes[id]));
     }
   }
   return out;

@@ -7,6 +7,7 @@ import { newId } from '../model/ids';
 import { graphSvg, exportSvg, type ExportFormat } from '../graph/export';
 import { withConstants } from '../graph/liveResults';
 import { matchAxes } from '../graph/matchAxes';
+import { NumberChip } from './Views';
 import { GRID_CHOICES, PAPERS, gridBoxes, isFigure, labelSize, layoutSvg, pageSize, panelLetter, sharedLegendSvg } from '../graph/layout';
 
 const SNAP = 8;
@@ -214,6 +215,7 @@ export function LayoutSheet({ id }: { id: Id }) {
     <div className="sheet layout-sheet">
       <div className="sheet-head layout-bar">
         <h2>{layout.name}</h2>
+        <NumberChip id={id} />
         <label>
           Page{' '}
           <select

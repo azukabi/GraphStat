@@ -534,6 +534,8 @@ export interface Project {
   versions?: ProjectVersion[];
   /** Data change log (0.23): every change to a data table, with the time. Kept in the file; undo does not erase it. */
   audit?: AuditEntry[];
+  /** Figure and table numbering (0.31). Off until it is turned on. */
+  numbering?: Partial<import('./numbering').NumberingSettings>;
 }
 
 export interface AuditEntry {

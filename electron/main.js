@@ -216,6 +216,7 @@ async function buildMenu() {
         item('Open a Large Text File…', 'file.bigFile'),
         item('Run Again on New Data…', 'file.reanalyse'),
         item('Table for a Journal…', 'file.journalTable'),
+        item('Figure and Table Numbers…', 'file.numbering'),
         item('Export Report as Web Page (HTML)…', 'file.exportReportHtml'),
         item('Export Graph…', 'file.export', 'CmdOrCtrl+E'),
         { type: 'separator' },
