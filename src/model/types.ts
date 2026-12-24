@@ -517,6 +517,15 @@ export interface InfoSheet {
   constants: { name: string; value: string }[];
 }
 
+/** A script sheet (0.32): the user's own Python, run in the app's engine against one table. */
+export interface ScriptSheet {
+  id: Id;
+  name: string;
+  code: string;
+  tableId?: Id;
+  lastRun?: number;
+}
+
 export interface Project {
   formatVersion: 1;
   id: Id;
@@ -527,6 +536,8 @@ export interface Project {
   /** Added in 0.13; missing in older files. */
   layouts?: Record<Id, Layout>;
   infos?: Record<Id, InfoSheet>;
+  /** Script sheets (0.32). */
+  scripts?: Record<Id, ScriptSheet>;
   /** Notes on any sheet, by sheet id (0.14). */
   notes?: Record<Id, string>;
   /** Colour tags on sheets, by sheet id (0.27). */
@@ -553,7 +564,7 @@ export interface ProjectVersion {
   data: string;
 }
 
-export type SheetKind = 'table' | 'analysis' | 'graph' | 'layout' | 'info';
+export type SheetKind = 'table' | 'analysis' | 'graph' | 'layout' | 'info' | 'script';
 
 export interface ResultCellObj {
   [k: string]: number | string | null;

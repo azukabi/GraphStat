@@ -49,7 +49,7 @@ export function addTable(table: DataTable, graphType?: Graph['type']) {
 
 export function uniqueName(base: string): string {
   const p = useStore.getState().project;
-  const names = new Set([...Object.values(p.tables), ...Object.values(p.analyses), ...Object.values(p.graphs), ...Object.values(p.layouts ?? {}), ...Object.values(p.infos ?? {})].map((x) => x.name));
+  const names = new Set([...Object.values(p.tables), ...Object.values(p.analyses), ...Object.values(p.graphs), ...Object.values(p.layouts ?? {}), ...Object.values(p.infos ?? {}), ...Object.values(p.scripts ?? {})].map((x) => x.name));
   if (!names.has(base)) return base;
   for (let i = 2; ; i++) if (!names.has(`${base} ${i}`)) return `${base} ${i}`;
 }
@@ -571,6 +571,16 @@ export function runCommand(cmd: string) {
         d.order.push(iid);
       });
       setActive(iid);
+      return;
+    }
+    case 'insert.script': {
+      const sid = newId();
+      edit('New script sheet', (d) => {
+        d.scripts ??= {};
+        d.scripts[sid] = { id: sid, name: uniqueName('Script'), code: '', tableId: Object.values(d.tables)[0]?.id };
+        d.order.push(sid);
+      });
+      setActive(sid);
       return;
     }
     case 'layout.export':

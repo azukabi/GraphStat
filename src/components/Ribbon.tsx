@@ -578,6 +578,7 @@ export function Ribbon() {
             { label: 'New Graph of Existing Data…', cmd: 'insert.graph' },
             { label: 'New Layout (several graphs on a page)', cmd: 'insert.layout' },
             { label: 'New Info Sheet (notes and constants)', cmd: 'insert.info' },
+            { label: 'New Script Sheet (your own Python)', cmd: 'insert.script' },
             { sep: true },
             { label: 'New Project from Template…', cmd: 'file.fromTemplate' },
             { label: 'Save Project as Template…', cmd: 'file.saveTemplate' },

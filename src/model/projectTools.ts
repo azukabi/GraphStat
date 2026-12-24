@@ -72,6 +72,12 @@ export function searchProject(p: Project, query: string, results: Record<string,
       if (has(inf.name)) add({ sheetId: id, sheet: inf.name, kind: 'info', where: 'Sheet name', text: inf.name });
       if (has(inf.notes)) add({ sheetId: id, sheet: inf.name, kind: 'info', where: 'Notes', text: inf.notes });
       inf.constants.forEach((c) => (has(c.name) || has(c.value)) && add({ sheetId: id, sheet: inf.name, kind: 'info', where: 'Constant', text: `${c.name} = ${c.value}` }));
+      continue;
+    }
+    const sc = p.scripts?.[id];
+    if (sc) {
+      if (has(sc.name)) add({ sheetId: id, sheet: sc.name, kind: 'info', where: 'Sheet name', text: sc.name });
+      if (has(sc.code)) add({ sheetId: id, sheet: sc.name, kind: 'info', where: 'Script', text: sc.code });
     }
   }
   return hits;

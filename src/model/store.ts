@@ -275,11 +275,12 @@ export function sheetKind(p: Project, id: Id): SheetKind | null {
   if (p.graphs[id]) return 'graph';
   if (p.layouts?.[id]) return 'layout';
   if (p.infos?.[id]) return 'info';
+  if (p.scripts?.[id]) return 'script';
   return null;
 }
 
 export function sheetName(p: Project, id: Id): string {
-  return p.tables[id]?.name ?? p.analyses[id]?.name ?? p.graphs[id]?.name ?? p.layouts?.[id]?.name ?? p.infos?.[id]?.name ?? '';
+  return p.tables[id]?.name ?? p.analyses[id]?.name ?? p.graphs[id]?.name ?? p.layouts?.[id]?.name ?? p.infos?.[id]?.name ?? p.scripts?.[id]?.name ?? '';
 }
 
 /** Remove a sheet and everything that depends on it. */
@@ -299,6 +300,7 @@ export function deleteSheet(id: Id) {
       delete d.graphs[r];
       if (d.layouts) delete d.layouts[r];
       if (d.infos) delete d.infos[r];
+      if (d.scripts) delete d.scripts[r];
       if (d.notes) delete d.notes[r];
     }
     // Layouts keep their place but lose any graph that was deleted.

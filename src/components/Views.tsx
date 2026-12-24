@@ -60,6 +60,7 @@ function NavItem({ id, project, icon }: { id: Id; project: Project; icon: string
         if (p.graphs[id]) p.graphs[id].name = n;
         if (p.layouts?.[id]) p.layouts[id].name = n;
         if (p.infos?.[id]) p.infos[id].name = n;
+        if (p.scripts?.[id]) p.scripts[id].name = n;
       });
     setRenaming(null);
   };
@@ -139,6 +140,7 @@ export function Navigator() {
     { kind: 'analysis', label: 'Results', icon: 'i-results' },
     { kind: 'graph', label: 'Graphs', icon: 'i-graph' },
     { kind: 'layout', label: 'Layouts', icon: 'i-layout' },
+    { kind: 'script', label: 'Scripts', icon: 'i-results' },
     { kind: 'info', label: 'Project info', icon: 'i-info' },
   ];
   return (
@@ -163,6 +165,10 @@ export function Navigator() {
                   </button>
                 ) : k.kind === 'analysis' ? (
                   'Click Analyze to add one'
+                ) : k.kind === 'script' ? (
+                  <button className="link new-script" onClick={() => runCommand('insert.script')}>
+                    + New script
+                  </button>
                 ) : k.kind === 'info' ? (
                   <button className="link" onClick={() => runCommand('insert.info')}>
                     + New info sheet

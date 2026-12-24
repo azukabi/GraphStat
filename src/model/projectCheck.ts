@@ -80,7 +80,7 @@ function projectIssues(p: Project, out: ProjectIssue[]) {
   if (!p.title?.trim() || p.title.trim() === 'Untitled') out.push({ level: 'info', area: 'Project', text: 'The project has not been saved under a name of its own.' });
   const names = new Map<string, number>();
   for (const id of p.order) {
-    const n = (p.tables[id]?.name ?? p.analyses[id]?.name ?? p.graphs[id]?.name ?? p.layouts?.[id]?.name ?? p.infos?.[id]?.name ?? '').trim();
+    const n = (p.tables[id]?.name ?? p.analyses[id]?.name ?? p.graphs[id]?.name ?? p.layouts?.[id]?.name ?? p.infos?.[id]?.name ?? p.scripts?.[id]?.name ?? '').trim();
     if (n) names.set(n, (names.get(n) ?? 0) + 1);
   }
   const twice = [...names.entries()].filter(([, k]) => k > 1).map(([n]) => n);

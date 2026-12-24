@@ -1412,6 +1412,37 @@ await step('0.32: events that happen more than once, and several states', async 
   await win.locator('.spec-chart').first().waitFor();
   await shot('579-state-occupancy');
 });
+await step('0.32: your own Python on a script sheet', async () => {
+  await menuPick('New sheet', 'New Data Table');
+  await win.locator('.kind', { hasText: 'Multiple variables' }).first().click();
+  await win.getByText('Start with sample data').click();
+  await win.getByText('Meta-regression: fourteen trials at different doses').click();
+  await win.getByRole('button', { name: 'Create' }).click();
+  await win.locator('.grid-wrap').waitFor();
+  await sendCmd('insert.script');
+  await win.locator('.script-code').waitFor();
+  await win.locator('.script-example').click();
+  await shot('580-script-sheet');
+  await win.locator('.script-run').click();
+  await win.locator('.script-out .res-table').waitFor({ timeout: 120000 });
+  await win.locator('.script-out').getByText('mean of', { exact: false }).first().waitFor();
+  await shot('581-script-output');
+  await win.locator('.script-code').fill("print('rows', rows)\nxs = [v for v in columns['Dose (mg)'] if v is not None]\nys = [v for v in columns['Effect'] if v is not None]\nfit = stats.linregress(xs, ys)\nprint('slope', round(fit.slope, 4))\ntable('My fit', {'Term': ['Slope', 'Intercept'], 'Value': [fit.slope, fit.intercept]})\nplot(xs, [fit.slope * x + fit.intercept for x in xs], 'fitted')\npoints(xs, ys, 'studies')");
+  await win.locator('.script-run').click();
+  await win.locator('.script-out .tab', { hasText: 'My fit' }).waitFor({ timeout: 120000 });
+  await win.locator('.script-out').getByText('slope', { exact: false }).first().waitFor();
+  await shot('582-script-printed');
+  await win.locator('.script-out .tab', { hasText: 'My fit' }).click();
+  await win.locator('.script-out .res-table').getByText('Slope', { exact: false }).first().waitFor();
+  await shot('583-script-table');
+  await win.locator('.script-out .tab', { hasText: 'Chart' }).click();
+  await win.locator('.script-out .spec-chart').waitFor();
+  await shot('584-script-chart');
+  await win.locator('.script-code').fill('boom()');
+  await win.locator('.script-run').click();
+  await win.locator('.script-out').getByText('NameError', { exact: false }).first().waitFor({ timeout: 60000 });
+  await shot('585-script-error');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

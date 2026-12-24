@@ -28,6 +28,7 @@ import { HistoryDialog, InsetGraphDialog, ShortcutsDialog } from './dialogs/Stag
 import { FindReplaceDialog, FormatTableDialog, LibraryDialog, PreferencesDialog, ReplaceDataSetDialog, SaveMethodDialog, SaveTemplateDialog } from './dialogs/Stage13';
 import { LayoutSheet } from './LayoutSheet';
 import { InfoSheet } from './InfoSheet';
+import { ScriptSheet } from './ScriptSheet';
 import { ColorSchemeDialog, DefineSchemeDialog, FormatPointDialog, FormatTablePointsDialog, ExportDialog, FormatAxesDialog, FormatGraphDialog, GraphTypeDialog, NewGraphDialog, PairwiseDialog } from './dialogs/GraphDialogs';
 import { runCommand, guardUnsaved } from '../actions';
 import { CommandPalette, CvdBanner, CvdFilters, PlateDialog, WhichTestDialog } from './dialogs/Stage21';
@@ -312,6 +313,7 @@ export function App() {
           {kind === 'graph' && <GraphSheet id={active!} />}
           {kind === 'layout' && <LayoutSheet key={active!} id={active!} />}
           {kind === 'info' && <InfoSheet key={active!} id={active!} />}
+          {kind === 'script' && <ScriptSheet key={active!} id={active!} />}
           {!kind && <Welcome />}
           {kind && <SheetNotes key={`n-${active}`} id={active!} />}
         </main>
