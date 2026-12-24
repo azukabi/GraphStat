@@ -100,6 +100,16 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('Study features are observed, not assigned, so a link here points to something worth studying, not to a cause. With few studies a meta-regression is easily over-fitted: ten studies per feature is the usual rule.');
       break;
     }
+    case 'multinom': {
+      const p = n(values.p);
+      const acc = n(values.accuracy);
+      const base = n(values.baseline);
+      const refName = typeof values.reference === 'string' ? values.reference : 'the reference';
+      if (p !== null) out.push(p < alpha ? `The predictors together tell the choices apart (${P(p)}).` : `The predictors together do not tell the choices apart (${P(p)}).`);
+      out.push(`Every odds ratio compares one choice with ${refName}: above 1 means that predictor makes that choice more likely than ${refName}.`);
+      if (acc !== null && base !== null) out.push(acc > base ? `It puts ${acc.toFixed(0)}% of the rows in the right group, against ${base.toFixed(0)}% for always guessing the commonest choice.` : `It gets ${acc.toFixed(0)}% right, no better than always guessing the commonest choice (${base.toFixed(0)}%).`);
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);

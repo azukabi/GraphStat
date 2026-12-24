@@ -1471,6 +1471,24 @@ await step('0.32: comparing this project with a saved version', async () => {
   await shot('586-compare-projects');
   await win.locator('.modal').getByRole('button', { name: 'Close', exact: true }).click();
 });
+await step('0.33: an outcome with three choices', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvChoices"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.multinom-form').waitFor();
+  await win.locator('.mn-reference').selectOption('Keep the drug');
+  await shot('587-multinomial-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Symptom score', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.tab', { hasText: 'vs Keep the drug' }).first().waitFor();
+  await shot('588-multinomial-odds');
+  await win.locator('.tab', { hasText: 'How good is it' }).click();
+  await win.locator('.res-table').getByText('Right answers', { exact: false }).first().waitFor();
+  await shot('589-multinomial-fit');
+  await win.locator('.tab', { hasText: 'Predicted against actual' }).click();
+  await win.locator('.res-table').getByText('Read it across', { exact: false }).first().waitFor();
+  await shot('590-multinomial-confusion');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

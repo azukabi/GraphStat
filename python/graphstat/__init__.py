@@ -103,6 +103,7 @@ ANALYSES = {
     "schild": "stage22.run_schild",
     "manova": "stage23.run_manova",
     "ordinal": "stage23.run_ordinal",
+    "multinom": "multinom.run_multinom",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",
