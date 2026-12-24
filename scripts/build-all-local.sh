@@ -25,6 +25,7 @@ SKIP_WIN=0
 SKIP_WIN_NSIS=0
 SKIP_LINUX=0
 WIN_NSIS_FAILED=0
+LINUX_FAILED=0
 SKIP_SOURCE=0
 for arg in "$@"; do
   case "$arg" in
@@ -168,8 +169,14 @@ fi
 if [ $SKIP_LINUX -eq 0 ]; then
   say "Linux: deb, rpm, AppImage and tar.gz for x64 and arm64 (in Docker)"
   mkdir -p "$HOME/.cache/electron" "$HOME/.cache/electron-builder"
-  docker_build electronuserland/builder "npx electron-builder --linux deb rpm AppImage tar.gz --x64 --arm64 --publish never"
-  collect
+  if docker_build electronuserland/builder "npx electron-builder --linux deb rpm AppImage tar.gz --x64 --arm64 --publish never"; then
+    collect
+  else
+    LINUX_FAILED=1
+    warn "The Linux packages did not build. Docker needs to reach hub.docker.com the first time, to pull"
+    warn "electronuserland/builder. Check Docker Desktop's network (and its proxy settings), then run:"
+    warn "  docker pull electronuserland/builder && bash scripts/build-all-local.sh --skip-mac --skip-win --skip-source"
+  fi
 fi
 
 # ---------- source ----------
@@ -195,6 +202,9 @@ fi
 say "Checksums"
 (cd "$OUT" && shasum -a 256 -- * | grep -v SHA256SUMS > SHA256SUMS.txt || true)
 ls -lh "$OUT"
+if [ $LINUX_FAILED -eq 1 ]; then
+  warn "The Linux packages are missing from this run; everything else is in the folder."
+fi
 if [ $WIN_NSIS_FAILED -eq 1 ]; then
   warn "One or more Windows .exe installers could not be built; their zips are there instead."
   warn "To skip them on purpose next time: scripts/build-all-local.sh --skip-win-installer"
