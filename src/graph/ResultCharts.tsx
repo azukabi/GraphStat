@@ -173,6 +173,31 @@ export function CorrMatrixChart({ names, r }: { names: string[]; r: (number | nu
   );
 }
 
+function Bubble({ spec }: { spec: BubbleSpec }) {
+  const pts = spec.points.filter((p) => fin(p.x) && fin(p.y) && (!spec.log || p.y > 0));
+  if (!pts.length) return null;
+  const tf = (v: number) => (spec.log ? Math.log10(v) : v);
+  const ys = [...pts.map((p) => tf(p.y)), ...spec.line.flatMap((l) => [tf(l.lo), tf(l.hi)].filter((v) => Number.isFinite(v)))];
+  const { x, y } = linScales([...pts.map((p) => p.x), ...spec.line.map((l) => l.x)], ys);
+  const maxW = Math.max(...pts.map((p) => p.weight), 1e-9);
+  const band = spec.line.filter((l) => Number.isFinite(tf(l.lo)) && Number.isFinite(tf(l.hi)));
+  const up = band.map((l) => `${x(l.x)},${y(tf(l.hi))}`).join(' ');
+  const down = [...band].reverse().map((l) => `${x(l.x)},${y(tf(l.lo))}`).join(' ');
+  const refY = spec.log ? (spec.ref > 0 ? y(Math.log10(spec.ref)) : null) : y(spec.ref);
+  return (
+    <Chart className="spec-chart bubble-chart" x={x} y={y} xTitle={spec.xLabel} yTitle={spec.log ? `${spec.yLabel} (log scale)` : spec.yLabel}>
+      {band.length > 1 && <polygon points={`${up} ${down}`} fill="#4c6ef5" fillOpacity={0.14} />}
+      {refY != null && <line x1={x(x.domain()[0])} x2={x(x.domain()[1])} y1={refY} y2={refY} stroke="#888" strokeDasharray="4 3" />}
+      <polyline points={spec.line.map((l) => `${x(l.x)},${y(tf(l.y))}`).join(' ')} fill="none" stroke="#4c6ef5" strokeWidth={1.8} />
+      {pts.map((p, i) => (
+        <circle key={i} cx={x(p.x)} cy={y(tf(p.y))} r={3 + 9 * Math.sqrt(p.weight / maxW)} fill="#e8590c" fillOpacity={0.45} stroke="#e8590c">
+          <title>{`${p.label}: ${p.y.toPrecision(3)} at ${p.x}, weight ${(100 * p.weight).toFixed(1)}%`}</title>
+        </circle>
+      ))}
+    </Chart>
+  );
+}
+
 function linScales(xs: number[], ys: number[], zeroLines = false, xr?: (number | null)[], yr?: (number | null)[]) {
   const lo = (a: number[]) => Math.min(...a);
   const hi = (a: number[]) => Math.max(...a);
@@ -285,8 +310,20 @@ export type SpecChartData =
   | BarsSpec
   | LikertSpec
   | RoseSpec
+  | BubbleSpec
   | NetworkSpec
   | ControlSpec;
+
+/** Bubble plot (0.32, meta-regression): each study a circle sized by its weight, with the fitted line and its band. */
+export type BubbleSpec = {
+  kind: 'bubble';
+  xLabel: string;
+  yLabel: string;
+  log: boolean;
+  ref: number;
+  points: { label: string; x: number; y: number; weight: number }[];
+  line: { x: number; y: number; lo: number; hi: number }[];
+};
 
 /** Forest plot. With log false the axis is linear (0.19, meta-analysis); weight sizes the square, pooled rows draw a diamond. */
 export type ForestSpec = { kind: 'forest'; label: string; ref: number; log: boolean; rows: { label: string; est: number | null; lo: number | null; hi: number | null; weight?: number | null; pooled?: boolean }[] };
@@ -486,6 +523,7 @@ export function SpecChart({ spec, xTitle }: { spec: SpecChartData; xTitle: strin
       </Chart>
     );
   }
+  if (spec.kind === 'bubble') return <Bubble spec={spec} />;
   if (spec.kind === 'forest') return <Forest spec={spec} />;
   if (spec.kind === 'estimation') return <Estimation spec={spec} />;
   const p = spec.p.map((v) => (fin(v) ? v : 1));

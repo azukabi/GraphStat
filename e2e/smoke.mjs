@@ -1342,6 +1342,30 @@ await step('0.32: rules a column must keep, checked as you type', async () => {
   await shot('563-rules-in-project-check');
   await win.locator('.modal').getByRole('button', { name: 'Close', exact: true }).click();
 });
+await step('0.32: meta-regression and subgroups', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvDoseTrials"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.metareg-form').waitFor();
+  await win.locator('.pred-row.mr-mod', { hasText: 'Setting' }).locator('input[type="checkbox"]').check();
+  await shot('564-metareg-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Dose (mg)', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.res-table').getByText('Setting: Hospital vs Community', { exact: false }).first().waitFor();
+  await shot('565-metareg-table');
+  await win.locator('.tab', { hasText: 'How well it fits' }).click();
+  await win.locator('.res-table').getByText('R² (share of that variance explained)', { exact: false }).first().waitFor();
+  await shot('566-metareg-fit');
+  await win.locator('.tab', { hasText: 'Bubble plot' }).click();
+  await win.locator('.bubble-chart').waitFor({ timeout: 60000 });
+  const bubbles = await win.locator('.bubble-chart circle').count();
+  if (bubbles !== 14) throw new Error(`the bubble plot drew ${bubbles} studies, expected 14`);
+  await shot('567-bubble-plot');
+  await win.locator('.tab', { hasText: 'Subgroups' }).click();
+  await win.locator('.res-table').getByText('Q between subgroups', { exact: false }).first().waitFor();
+  await win.locator('.forest-chart').waitFor();
+  await shot('568-metareg-subgroups');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

@@ -90,6 +90,16 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if ((n(values.k) ?? 0) < 5) out.push('With fewer than five studies, the between-study variance (tau²) is estimated very roughly.');
       break;
     }
+    case 'metareg': {
+      const r2 = n(values.r2);
+      const pm = n(values.pMods);
+      if (pm !== null) out.push(pm < alpha
+        ? `The study features explain part of why the studies disagree (${P(pm)}).`
+        : `The study features do not explain why the studies disagree (${P(pm)}).`);
+      if (r2 !== null) out.push(r2 >= 99 ? 'They account for essentially all of the between-study variance: once they are allowed for, the studies agree.' : `They account for about ${r2.toFixed(0)}% of the between-study variance; the rest is still unexplained.`);
+      out.push('Study features are observed, not assigned, so a link here points to something worth studying, not to a cause. With few studies a meta-regression is easily over-fitted: ten studies per feature is the usual rule.');
+      break;
+    }
     case 'glm': {
       const p = n(values.p);
       if (p !== null) out.push(p < alpha ? `The predictors together explain the outcome better than no predictors (${P(p)}).` : `The predictors together do not explain the outcome better than no predictors (${P(p)}).`);

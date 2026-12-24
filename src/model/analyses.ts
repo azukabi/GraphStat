@@ -763,6 +763,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { model: 'random', tau2: 'reml', measure: 'difference', input: 'se', ciLevel: 0.95 },
   },
   {
+    type: 'metareg', label: 'Meta-regression and subgroups', group: 'Many variables',
+    description: 'Why the studies disagree: fit the study estimates on one or more study features (a mixed-effects meta-regression with REML), see how much of the between-study variance they explain, and compare pooled effects between subgroups.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { measure: 'difference', tau2: 'reml', knapp: true, ciLevel: 0.95 },
+  },
+  {
     type: 'cmprisk', label: 'Competing risks (cumulative incidence)', group: 'Many variables',
     description: 'Cumulative incidence of one event when other events end follow-up (Aalen-Johansen), with a Gray-type test between groups.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1063,6 +1069,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `ART ANOVA of ${table.name}`;
     case 'meta':
       return `Meta-analysis of ${table.name}`;
+    case 'metareg':
+      return `Meta-regression of ${table.name}`;
     case 'glm':
       return `GLM of ${table.name}`;
     case 'lmm':
@@ -1478,6 +1486,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Multiple imputation (MICE) regression', type: 'mice' },
       { label: 'Repeated-measures correlation', type: 'rmcorr' },
       { label: 'Meta-analysis', type: 'meta' },
+      { label: 'Meta-regression and subgroups', type: 'metareg' },
       { label: 'Compare two ROC curves (paired)', type: 'rocCompare' },
       { label: 'Competing risks (cumulative incidence)', type: 'cmprisk' },
       { label: 'Fine-Gray competing risks regression', type: 'finegray' },

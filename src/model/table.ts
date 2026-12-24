@@ -1048,6 +1048,20 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvDoseTrials',
+    label: 'Meta-regression: fourteen trials at different doses',
+    description: 'Invented trials, each with an effect, its standard error, the dose used, the setting and the year. Try Meta-regression and subgroups.',
+    build: () =>
+      makeMultivarTable('Dose trials', [
+        { title: 'Trial', values: ["Trial A", "Trial B", "Trial C", "Trial D", "Trial E", "Trial F", "Trial G", "Trial H", "Trial I", "Trial J", "Trial K", "Trial L", "Trial M", "Trial N"] },
+        { title: 'Effect', values: [0.23, 0.38, 0.87, 0.01, 0.38, 0.56, 0.4, 0.21, 0.64, 0.58, 1.15, 0.68, 1.13, 0.85] },
+        { title: 'SE', values: [0.12, 0.1, 0.26, 0.29, 0.22, 0.11, 0.13, 0.34, 0.14, 0.34, 0.33, 0.29, 0.25, 0.28] },
+        { title: 'Dose (mg)', values: [5, 10, 10, 15, 20, 20, 25, 30, 30, 40, 40, 50, 60, 60] },
+        { title: 'Setting', values: ["Community", "Hospital", "Hospital", "Community", "Hospital", "Hospital", "Community", "Hospital", "Hospital", "Community", "Hospital", "Hospital", "Community", "Hospital"] },
+        { title: 'Year', values: [2014, 2014, 2015, 2015, 2016, 2016, 2017, 2017, 2018, 2018, 2019, 2019, 2020, 2020] },
+      ]),
+  },
+  {
     id: 'mvCompeting',
     label: 'Competing risks: relapse or death, two treatments',
     description: 'Months to relapse (code 1) or death without relapse (code 2) for 120 invented patients; 0 = still in follow-up. Try Competing risks.',
