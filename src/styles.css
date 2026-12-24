@@ -541,6 +541,8 @@ legend { font-weight: 600; padding: 0 4px; }
 .power-dlg .res-table { width: 100%; min-width: 0; table-layout: fixed; }
 .power-dlg .res-table td:first-child { width: 55%; }
 .power-table { margin-bottom: 8px; }
+.pw-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.power-dlg .res-table th { text-align: left; font-weight: 600; border-bottom: 1px solid var(--line); padding: 4px 6px; }
 .power-table tr.sec td { font-weight: 600; background: var(--accent-soft); }
 .link-bar { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-left: 10px; }
 .explain-box { margin: 8px 16px 0; border: 1px solid #c9dcef; background: #f3f8fd; border-radius: 4px; font-size: 12.5px; }

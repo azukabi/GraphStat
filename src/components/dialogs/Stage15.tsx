@@ -8,12 +8,15 @@ import { runOnce } from '../../stats/engine';
 import { SpecChart, type SpecChartData } from '../../graph/ResultCharts';
 import { Sel } from './controls';
 
-type Design = 'ttest2' | 'paired' | 'anova1' | 'prop2' | 'logrank' | 'corr' | 'mcnemar' | 'rmanova' | 'rm2' | 'surv';
+type Design = 'ttest2' | 'paired' | 'onemean' | 'anova1' | 'prop2' | 'oneprop' | 'regress' | 'logrank' | 'corr' | 'mcnemar' | 'rmanova' | 'rm2' | 'surv';
 const DESIGNS: { id: Design; label: string }[] = [
   { id: 'ttest2', label: 'Unpaired t test (two groups)' },
   { id: 'paired', label: 'Paired t test' },
+  { id: 'onemean', label: 'One group against a known value' },
   { id: 'anova1', label: 'One-way ANOVA' },
   { id: 'prop2', label: 'Compare two proportions' },
+  { id: 'oneprop', label: 'One proportion against a known value' },
+  { id: 'regress', label: 'Predictors added to a regression' },
   { id: 'logrank', label: 'Survival: logrank test' },
   { id: 'corr', label: 'Correlation (Pearson r)' },
   { id: 'mcnemar', label: 'Paired proportions (McNemar)' },
@@ -24,7 +27,7 @@ const DESIGNS: { id: Design; label: string }[] = [
 
 /** Power and sample size calculator (Analyze menu). */
 export function PowerDialog() {
-  const [p, setP] = useState<Record<string, string | number>>({ design: 'ttest2', find: 'n', alpha: 0.05, tails: 2, power: 0.8, n: 20, delta: 5, sd: 10, means: '10, 12, 15', p1: 0.2, p2: 0.35, hr: 0.5, pevent: 0.6, r: 0.3, p10: 0.2, p01: 0.08, rho: 0.5, eps: 1, reps: 3, median: 12, accrual: 12, follow: 12, ratio: 1, rmmeans: '10, 12, 13, 13' });
+  const [p, setP] = useState<Record<string, string | number>>({ design: 'ttest2', find: 'n', alpha: 0.05, tails: 2, power: 0.8, n: 20, delta: 5, sd: 10, means: '10, 12, 15', p1: 0.2, p2: 0.35, p0: 0.5, f2: 0.15, tested: 1, predictors: 1, dropout: 0, hr: 0.5, pevent: 0.6, r: 0.3, p10: 0.2, p01: 0.08, rho: 0.5, eps: 1, reps: 3, median: 12, accrual: 12, follow: 12, ratio: 1, rmmeans: '10, 12, 13, 13' });
   const [res, setRes] = useState<AnalysisResult | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const set = (patch: Record<string, string | number>) => setP((q) => ({ ...q, ...patch }));
@@ -46,10 +49,11 @@ export function PowerDialog() {
     </Field>
   );
   const d = p.design as Design;
-  const tab = res?.tabs[0];
+  const [tabIdx, setTabIdx] = useState(0);
+  const tab = res?.tabs[Math.min(tabIdx, (res?.tabs.length ?? 1) - 1)];
   const copy = () => {
     if (!tab) return;
-    const text = tab.rows.map((r) => `${r.label}\t${r.cells.length ? formatResult(r, r.cells[0]) : ''}`).join('\n');
+    const text = tab.rows.map((r) => [r.label, ...r.cells.map((c, j) => formatResult(r, c, j))].join('\t')).join('\n');
     navigator.clipboard?.writeText(text).catch(() => {});
   };
   return (
@@ -66,7 +70,11 @@ export function PowerDialog() {
           <label className="radio-row">
             <input type="radio" name="pfind" className="pw-find-power" checked={p.find === 'power'} onChange={() => set({ find: 'power' })} /> Power for a given sample size
           </label>
-          {p.find === 'n' ? num('power', 'Desired power (0 to 1)') : num('n', d === 'paired' || d === 'mcnemar' ? 'Number of pairs' : d === 'corr' || d === 'rmanova' ? 'Number of subjects' : d === 'surv' ? 'Subjects in the control group' : 'Subjects per group')}
+          <label className="radio-row">
+            <input type="radio" name="pfind" className="pw-find-effect" checked={p.find === 'effect'} onChange={() => set({ find: 'effect' })} /> The smallest effect a given sample size could see
+          </label>
+          {p.find !== 'power' && num('power', 'Power wanted (0 to 1)')}
+          {p.find !== 'n' && num('n', d === 'paired' || d === 'mcnemar' ? 'Number of pairs' : d === 'corr' || d === 'rmanova' || d === 'onemean' || d === 'oneprop' || d === 'regress' ? 'Number of subjects' : d === 'surv' ? 'Subjects in the control group' : 'Subjects per group')}
           {num('alpha', 'Alpha')}
           {d !== 'anova1' && d !== 'rmanova' && (
             <Field label="Tails">
@@ -130,12 +138,51 @@ export function PowerDialog() {
               {num('pevent', 'Fraction of subjects with an event (0 to 1)')}
             </>
           )}
+          {d === 'onemean' && (
+            <>
+              {num('delta', 'Difference from the known value')}
+              {num('sd', 'SD')}
+            </>
+          )}
+          {d === 'oneprop' && (
+            <>
+              {num('p0', 'The known proportion (0 to 1)')}
+              {num('p1', 'The proportion to detect (0 to 1)')}
+            </>
+          )}
+          {d === 'regress' && (
+            <>
+              {num('f2', 'Effect size f² of the predictors tested', '0.02 small, 0.15 medium, 0.35 large')}
+              {num('tested', 'Predictors being tested')}
+              {num('predictors', 'Predictors in the whole model')}
+            </>
+          )}
+          {(d === 'ttest2' || d === 'prop2' || d === 'rm2') && num('ratio', 'Second group, as a multiple of the first', '1 for equal groups')}
+          {p.find === 'n' && num('dropout', 'Dropout allowed for (%)', 'Added to what must be recruited')}
         </div>
         <div className="power-out">
           {err && <p className="warn-text">{err}</p>}
+          {res && res.tabs.length > 1 && (
+            <div className="tab-list pw-tabs">
+              {res.tabs.map((t, i) => (
+                <button key={t.title} role="tab" aria-selected={i === Math.min(tabIdx, res.tabs.length - 1)} className={`tab ${i === Math.min(tabIdx, res.tabs.length - 1) ? 'on' : ''}`} onClick={() => setTabIdx(i)}>
+                  {t.title}
+                </button>
+              ))}
+            </div>
+          )}
           {tab && (
             <>
               <table className="res-table power-table">
+                {tab.columns.filter(Boolean).length > 1 && (
+                  <thead>
+                    <tr>
+                      {tab.columns.map((c, i) => (
+                        <th key={i} scope="col">{c}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                )}
                 <tbody>
                   {tab.rows.map((r, i) =>
                     r.section ? (
@@ -145,7 +192,9 @@ export function PowerDialog() {
                     ) : (
                       <tr key={i}>
                         <td>{r.label}</td>
-                        <td className="num">{r.cells.length ? formatResult(r, r.cells[0]) : ''}</td>
+                        {(r.cells.length ? r.cells : ['']).map((c, j) => (
+                          <td key={j} className="num">{c === '' ? '' : formatResult(r, c, j)}</td>
+                        ))}
                       </tr>
                     ),
                   )}

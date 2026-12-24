@@ -1282,6 +1282,44 @@ await step('0.15: power and sample size', async () => {
   await shot('149-power');
   await win.locator('.modal').getByRole('button', { name: 'Close', exact: true }).click();
 });
+await step('0.32: more designs and questions in the power calculator', async () => {
+  await sendCmd('analyze.power');
+  await win.locator('.power-dlg').waitFor();
+  // Predictors added to a regression: f² = 0.15, 3 of 5 tested, 80% power -> 77 subjects.
+  await win.locator('.power-dlg select').first().selectOption('regress');
+  await win.locator('.pw-f2').waitFor();
+  await win.locator('.pw-f2').fill('0.15');
+  await win.locator('.pw-tested').fill('3');
+  await win.locator('.pw-predictors').fill('5');
+  await win.locator('.power-table', { hasText: '77' }).waitFor({ timeout: 30000 });
+  await shot('556-power-regression');
+  // The same question at other effect sizes, on its own tab.
+  await win.locator('.pw-tabs .tab', { hasText: 'At other effect sizes' }).click();
+  await win.locator('.power-table th', { hasText: 'For 90% power' }).waitFor();
+  await shot('557-power-other-effects');
+  await win.locator('.pw-tabs .tab', { hasText: 'How to say it' }).click();
+  await win.locator('.power-table', { hasText: 'protocol' }).waitFor();
+  await shot('558-power-sentence');
+  // What could a study of this size have seen?
+  await win.locator('.power-dlg select').first().selectOption('ttest2');
+  await win.locator('.pw-find-effect').check();
+  await win.locator('.pw-n').fill('20');
+  await win.locator('.pw-delta').fill('5');
+  await win.locator('.pw-sd').fill('10');
+  await win.locator('.pw-tabs .tab', { hasText: 'Power and sample size' }).click();
+  await win.locator('.power-table', { hasText: 'Smallest effect it could see' }).waitFor({ timeout: 30000 });
+  await shot('559-smallest-effect');
+  // Unequal groups and dropout.
+  await win.locator('.pw-find-power').check();
+  await win.locator('.pw-n').fill('64');
+  await win.locator('.power-table', { hasText: 'Power' }).first().waitFor();
+  await win.locator('input.pw-find-n, .radio-row input').first().check();
+  await win.locator('.pw-ratio').fill('2');
+  await win.locator('.pw-dropout').fill('15');
+  await win.locator('.power-table', { hasText: 'dropout' }).waitFor({ timeout: 30000 });
+  await shot('560-power-dropout');
+  await win.locator('.modal').getByRole('button', { name: 'Close', exact: true }).click();
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();
