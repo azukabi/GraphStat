@@ -69,6 +69,7 @@
       "icon": "build/icon.png"
     },
     "nsis": {
+      "differentialPackage": false,
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,

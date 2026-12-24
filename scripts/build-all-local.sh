@@ -3,6 +3,7 @@
 #
 #   scripts/build-all-local.sh            build everything
 #   scripts/build-all-local.sh --skip-linux --skip-win   only the macOS ones
+#   scripts/build-all-local.sh --skip-win-installer      Windows zips but no .exe installers
 #
 # Makes, in release-local/v<version>/:
 #   Windows  x64 and ARM64 installers (.exe) and zips
@@ -21,12 +22,15 @@ ROOT="$(pwd)"
 
 SKIP_MAC=0
 SKIP_WIN=0
+SKIP_WIN_NSIS=0
 SKIP_LINUX=0
+WIN_NSIS_FAILED=0
 SKIP_SOURCE=0
 for arg in "$@"; do
   case "$arg" in
     --skip-mac) SKIP_MAC=1 ;;
     --skip-win | --skip-windows) SKIP_WIN=1 ;;
+    --skip-win-installer) SKIP_WIN_NSIS=1 ;;
     --skip-linux) SKIP_LINUX=1 ;;
     --skip-source) SKIP_SOURCE=1 ;;
     -h | --help)
@@ -76,6 +80,17 @@ export CSC_IDENTITY_AUTO_DISCOVERY=false
 # ---------- prepare ----------
 say "Installing packages"
 npm ci
+# electron-builder kills makensis after 4 minutes, which is hard-coded. Packing this app
+# (the statistics engine is a few hundred megabytes) takes longer than that on a laptop, so the
+# Windows installer never finished. Raise the limit in the copy npm just installed; it is a local
+# build folder, and npm ci puts the file back untouched every time.
+say "Giving the Windows installer more time"
+BU=node_modules/builder-util/out/util.js
+if [ -f "$BU" ] && grep -q '4 \* 60 \* 1000' "$BU"; then
+  perl -pi -e 's/4 \* 60 \* 1000/45 * 60 * 1000/g; s/timed out after 4 minutes/timed out after 45 minutes/g' "$BU"
+  echo "makensis may now take up to 45 minutes."
+fi
+
 say "Fetching the statistics engine (Pyodide)"
 npm run fetch-pyodide
 say "Building the app"
@@ -116,18 +131,37 @@ docker_build() {
 }
 
 # ---------- Windows ----------
-if [ $SKIP_WIN -eq 0 ]; then
-  say "Windows: x64 and ARM64 (installer and zip)"
-  if ! npx electron-builder --win nsis zip --x64 --arm64 --publish never; then
-    if [ $DOCKER_OK -eq 1 ]; then
-      warn "The Windows build on the Mac failed; building it in Docker (electronuserland/builder:wine) instead."
-      mkdir -p "$HOME/.cache/electron" "$HOME/.cache/electron-builder"
-      docker_build electronuserland/builder:wine "npx electron-builder --win nsis zip --x64 --arm64 --publish never"
-    else
-      die "The Windows build failed. Start Docker Desktop and run again, or install Wine (brew install --cask wine-stable)."
-    fi
+# The zips come first, so they are safe even if an installer fails, and the installers are built
+# one architecture at a time: three makensis runs at once used to starve each other and time out.
+win_nsis() {
+  local arch="$1"
+  say "Windows: installer ($arch)"
+  if npx electron-builder --win nsis "--$arch" --publish never; then
+    collect
+    return 0
   fi
+  if [ $DOCKER_OK -eq 1 ]; then
+    warn "The $arch installer did not build on the Mac; trying Docker (electronuserland/builder:wine)."
+    mkdir -p "$HOME/.cache/electron" "$HOME/.cache/electron-builder"
+    if docker_build electronuserland/builder:wine "npx electron-builder --win nsis --$arch --publish never"; then
+      collect
+      return 0
+    fi
+    warn "Docker could not build it either (it needs to reach hub.docker.com the first time)."
+  fi
+  warn "No $arch .exe installer this time. The Windows zip is still in the folder: unzip it and run Graph stat.exe."
+  WIN_NSIS_FAILED=1
+  return 0
+}
+
+if [ $SKIP_WIN -eq 0 ]; then
+  say "Windows: zips (x64 and ARM64)"
+  npx electron-builder --win zip --x64 --arm64 --publish never
   collect
+  if [ $SKIP_WIN_NSIS -eq 0 ]; then
+    win_nsis x64
+    win_nsis arm64
+  fi
 fi
 
 # ---------- Linux ----------
@@ -161,4 +195,8 @@ fi
 say "Checksums"
 (cd "$OUT" && shasum -a 256 -- * | grep -v SHA256SUMS > SHA256SUMS.txt || true)
 ls -lh "$OUT"
+if [ $WIN_NSIS_FAILED -eq 1 ]; then
+  warn "One or more Windows .exe installers could not be built; their zips are there instead."
+  warn "To skip them on purpose next time: scripts/build-all-local.sh --skip-win-installer"
+fi
 say "Done. The installers are in release-local/v$VERSION"
