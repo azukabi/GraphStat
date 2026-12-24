@@ -96,8 +96,43 @@ function HierCurveForm(p: Stage11Props) {
   );
 }
 
+function RefIntForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form refint-form">
+      <p className="muted">
+        One row per person in the healthy reference sample. The interval covers the middle of their results, and each
+        end comes with a confidence interval of its own, because the ends are what a laboratory will quote.
+      </p>
+      <RoleColumns type="refint" {...p} />
+      <Field label="The interval should cover">
+        <select className="inp ri-coverage" value={String(params.coverage ?? 0.95)} onChange={(e) => set({ coverage: Number(e.target.value) })}>
+          <option value="0.95">The middle 95% (the usual choice)</option>
+          <option value="0.9">The middle 90%</option>
+          <option value="0.99">The middle 99%</option>
+        </select>
+      </Field>
+      <Field label="How to work it out">
+        <select className="inp ri-method" value={str(params.method, 'auto')} onChange={(e) => set({ method: e.target.value })}>
+          <option value="auto">Choose for me by the sample size</option>
+          <option value="rank">Rank-based (120 results or more)</option>
+          <option value="parametric">Parametric, on a logarithm if that helps</option>
+          <option value="robust">Robust (a small sample)</option>
+        </select>
+      </Field>
+      <Field label="Confidence level for each end">
+        <select className="inp ri-conf" value={String(params.ciLevel ?? 0.9)} onChange={(e) => set({ ciLevel: Number(e.target.value) })}>
+          <option value="0.9">90%</option>
+          <option value="0.95">95%</option>
+        </select>
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
   clogit: ClogitForm,
   hiercurve: HierCurveForm,
+  refint: RefIntForm,
 };

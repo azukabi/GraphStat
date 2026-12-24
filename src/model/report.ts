@@ -87,6 +87,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'hiercurve':
       s.push('Dose-response curves were fitted for each subject with a four-parameter logistic model on log10 dose, and the subjects were then treated as one population: the population mean and the between-subject variance of each parameter were estimated by an EM algorithm (the global two-stage method), and each subject received its empirical Bayes (shrunken) estimate, so that subjects measured with less precision are drawn towards the population curve. Group comparisons used one EC50 per subject.');
       break;
+    case 'refint':
+      s.push(`A reference interval covering the central ${Math.round(100 * Number(p.coverage ?? 0.95))}% of the reference sample was estimated following standard laboratory guidance: a rank-based (nonparametric) interval where at least 120 results were available, a parametric interval (after a logarithmic transformation where that improved normality) for smaller samples, and the robust biweight method for samples below 40. ${Math.round(100 * Number(p.ciLevel ?? 0.9))}% confidence intervals are given for each limit, and partitioning into subgroups was judged by the criterion of Harris and Boyd.`);
+      break;
     case 'surveydesign':
       s.push(`Estimates allowed for the survey design: ${p.statistic === 'total' ? 'population totals were estimated by the Horvitz-Thompson estimator' : p.statistic === 'proportion' ? 'shares were estimated by the Hajek (weighted) estimator' : 'means were estimated by the Hajek (weighted) estimator'}, with standard errors obtained by Taylor linearisation between primary sampling units within strata${''}. Degrees of freedom were taken as the number of clusters minus the number of strata, and groups were compared as subpopulations of the same design with a design-based Wald test. The design effect and effective sample size are reported alongside.`);
       break;

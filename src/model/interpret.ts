@@ -129,6 +129,15 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (out_) out.push(`${out_} subject${out_ === 1 ? ' was' : 's were'} left out because its own curve could not be fitted at all; the rest still carry the population curve.`);
       break;
     }
+    case 'refint': {
+      const lo = n(values.low);
+      const hi = n(values.high);
+      const nn = n(values.n);
+      const cover = n(values.coverage);
+      if (lo !== null && hi !== null) out.push(`The reference interval is ${lo.toPrecision(4)} to ${hi.toPrecision(4)}: ${cover !== null ? (100 * cover).toFixed(0) : '95'}% of healthy results fall inside it, so one result in twenty from a healthy person falls outside.`);
+      if (nn !== null && nn < 120) out.push(`With ${nn} results the ends are not firm. Laboratory guidance asks for 120 before quoting a rank-based interval; look at the confidence interval of each end before using these as cut-offs.`);
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);

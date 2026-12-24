@@ -1134,6 +1134,16 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvHealthy',
+    label: 'Reference sample: 160 healthy adults',
+    description: 'An invented laboratory result for 160 healthy adults, with their sex. Try Reference interval.',
+    build: () =>
+      makeMultivarTable('Healthy adults', [
+        { title: 'Value', values: [122.3, 140.0, 112.2, 149.0, 142.8, 155.6, 117.0, 142.0, 124.7, 137.9, 130.8, 131.7, 113.6, 134.3, 117.4, 150.5, 127.3, 151.3, 133.3, 137.1, 114.9, 135.8, 137.8, 149.1, 126.1, 148.3, 125.9, 128.5, 148.0, 146.3, 117.7, 121.7, 138.4, 144.3, 135.2, 160.7, 156.2, 142.3, 141.8, 144.5, 112.7, 156.5, 131.1, 142.8, 131.2, 137.3, 149.7, 174.5, 143.8, 140.2, 112.2, 151.3, 120.3, 141.6, 137.8, 138.8, 128.8, 139.2, 121.6, 151.5, 127.1, 157.9, 126.8, 148.4, 130.9, 127.2, 140.3, 146.3, 148.8, 161.2, 120.6, 149.0, 128.8, 157.2, 127.1, 146.2, 126.6, 144.7, 131.0, 142.4, 134.5, 139.1, 126.6, 131.8, 124.9, 153.8, 121.4, 142.7, 119.9, 147.2, 142.1, 150.5, 129.9, 154.0, 129.0, 152.3, 122.8, 135.4, 160.3, 143.9, 138.5, 141.5, 133.8, 122.4, 119.3, 140.3, 143.4, 148.1, 116.4, 142.2, 134.1, 131.7, 135.0, 171.0, 139.6, 142.4, 121.7, 146.4, 126.6, 171.0, 124.0, 146.0, 124.2, 127.5, 121.2, 142.0, 135.7, 159.4, 108.1, 132.6, 136.9, 132.7, 114.2, 145.3, 128.2, 136.9, 118.4, 142.8, 126.1, 139.8, 132.8, 137.6, 130.1, 147.9, 136.1, 158.4, 126.7, 147.5, 117.1, 146.5, 113.3, 145.7, 116.3, 130.3, 120.9, 144.3, 107.3, 143.8, 134.3, 142.0] },
+        { title: 'Group', values: ["Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men", "Women", "Men"] },
+      ]),
+  },
+  {
     id: 'mvCompeting',
     label: 'Competing risks: relapse or death, two treatments',
     description: 'Months to relapse (code 1) or death without relapse (code 2) for 120 invented patients; 0 = still in follow-up. Try Competing risks.',

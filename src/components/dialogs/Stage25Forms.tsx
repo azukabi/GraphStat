@@ -70,6 +70,10 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'response', label: 'Response', def: 'Response' },
     { key: 'group', label: 'Group to compare', def: 'Group', optional: true },
   ],
+  refint: [
+    { key: 'value', label: 'Result from the reference sample', def: 'Value' },
+    { key: 'group', label: 'Group (sex, age band)', def: 'Group', optional: true },
+  ],
   netmeta: [
     { key: 'study', label: 'Study', def: 'Study', optional: true },
     { key: 'treatment1', label: 'First treatment', def: 'Treatment 1' },

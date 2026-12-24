@@ -1524,6 +1524,23 @@ await step('0.33: one curve per well, fitted together', async () => {
   await win.locator('.res-table').getByText('Fold difference in EC50', { exact: false }).first().waitFor();
   await shot('598-hiercurve-groups');
 });
+await step('0.33: a reference interval for a lab test', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvHealthy"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.refint-form').waitFor();
+  await shot('599-refint-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Lower limit', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('600-reference-interval');
+  await win.locator('.tab', { hasText: 'Checks' }).click();
+  await win.locator('.res-table').getByText('Below the lower limit', { exact: false }).first().waitFor();
+  await shot('601-refint-checks');
+  await win.locator('.tab', { hasText: 'By group' }).click();
+  await win.locator('.res-table').getByText("Harris and Boyd's z*", { exact: false }).first().waitFor();
+  await shot('602-refint-groups');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

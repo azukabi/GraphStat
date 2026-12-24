@@ -106,6 +106,7 @@ ANALYSES = {
     "multinom": "multinom.run_multinom",
     "clogit": "matched.run_clogit",
     "hiercurve": "hierarchy.run_hiercurve",
+    "refint": "refint.run_refint",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",
