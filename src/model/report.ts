@@ -123,6 +123,11 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'survey':
       s.push("Internal consistency of the item set was summarised by Cronbach's alpha and by McDonald's omega from a single-factor model fitted to the covariance matrix. For each item the corrected item-rest correlation, the alpha of the remaining items, the factor loading and the difference in mean score between the top and bottom 27% of respondents are reported, together with the percentage giving each response.");
       break;
+    case 'weighted':
+      s.push(p.weights === 'frequency'
+        ? `Observations were weighted by frequency: each row was treated as that many identical observations, so the effective sample size is the sum of the weights, and standard errors were computed accordingly. Weighted means are reported with ${pct(p.ciLevel)} confidence intervals alongside their unweighted counterparts, groups were compared by a Welch-type t test on the weighted means, and any line was fitted by weighted least squares.`
+        : `Observations were weighted by their sampling weights. Means are Hájek (ratio) estimators and their standard errors were obtained by linearisation, so they reflect the number of units actually sampled rather than the population they represent; ${pct(p.ciLevel)} confidence intervals follow. Groups were compared by a Welch-type t test on the weighted means, any line was fitted by weighted least squares with a sandwich (robust) covariance, and the effective sample size is reported beside the nominal one.`);
+      break;
     case 'irt':
       s.push(`Responses were scored as correct or incorrect and fitted by ${p.model === 'twopl' ? 'a two-parameter logistic item response model' : 'the Rasch model'} using marginal maximum likelihood with a 41-point Gauss-Hermite grid over a standard normal ability distribution. Item difficulties${p.model === 'twopl' ? ' and discriminations' : ''} are reported with standard errors from the expected information, together with infit and outfit mean squares. Person abilities are expected a posteriori estimates with their posterior standard deviations. The Rasch and two-parameter models were compared by likelihood ratio. Items answered the same way by everyone were excluded.`);
       break;

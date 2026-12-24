@@ -37,6 +37,12 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'standard', label: 'Standard population', def: 'Standard population', optional: true },
     { key: 'period', label: 'Period, in order', def: 'Period', optional: true },
   ],
+  weighted: [
+    { key: 'value', label: 'Value to average', def: 'Value' },
+    { key: 'weight', label: 'Weight', def: 'Weight' },
+    { key: 'group', label: 'Group', def: 'Group', optional: true },
+    { key: 'x', label: 'Draw a line against (optional)', def: 'X', optional: true },
+  ],
   netmeta: [
     { key: 'study', label: 'Study', def: 'Study', optional: true },
     { key: 'treatment1', label: 'First treatment', def: 'Treatment 1' },

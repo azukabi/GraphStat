@@ -501,10 +501,39 @@ function IrtForm(p: Stage11Props) {
   );
 }
 
+function WeightedForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <>
+      <p className="muted">
+        Pick the column to average and the column that holds each row's weight. What the weights mean changes the
+        error bars, so say which kind they are.
+      </p>
+      <RoleColumns type="weighted" {...p} />
+      <div className="side-head">Settings</div>
+      <Field label="The weights are">
+        <Select
+          className="wt-kind"
+          value={str(params.weights, 'sampling')}
+          onChange={(v) => set({ weights: v })}
+          options={[
+            ['sampling', 'Sampling weights: the row stands for that many people'],
+            ['frequency', 'Frequency weights: the row is that many identical observations'],
+          ]}
+        />
+      </Field>
+      <Field label="Confidence of the intervals">
+        <NumberInput className="wt-level" value={num(params.ciLevel, 0.95)} onChange={(v) => set({ ciLevel: v ?? 0.95 })} />
+      </Field>
+    </>
+  );
+}
+
 export const STAGE29_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   rates: RatesForm,
   netmeta: NetMetaForm,
   irt: IrtForm,
+  weighted: WeightedForm,
   circular: CircularForm,
   growth: GrowthForm,
   diagnostic: DiagnosticForm,

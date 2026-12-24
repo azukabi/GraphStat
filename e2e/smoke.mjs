@@ -3578,6 +3578,40 @@ await step('0.31: a test question by question', async () => {
   await shot('541-two-parameter');
 });
 
+await step('0.31: weights that say how much a row stands for', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvSurveyWeights"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.wt-kind').waitFor();
+  await shot('542-weighted-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Effective sample size', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('543-weighted-summary');
+  const sampling = await win.locator('.res-table tr', { hasText: 'Standard error' }).first().innerText();
+  await win.locator('.tab', { hasText: 'Each group' }).click();
+  await win.locator('.forest-chart, .spec-chart').first().waitFor();
+  await shot('544-weighted-groups');
+  await win.locator('.tab', { hasText: 'Group against group' }).click();
+  await win.locator('.res-table').getByText('Harbour', { exact: false }).first().waitFor();
+  await shot('545-weighted-compared');
+  await win.locator('.tab', { hasText: 'Weighted line' }).click();
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('546-weighted-line');
+  // Frequency weights pretend the sample is as large as the weights add up to, so the error must shrink.
+  await win.getByRole('button', { name: 'Parameters…' }).click();
+  await win.locator('.wt-kind').selectOption('frequency');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.tab', { hasText: 'Weighted summary' }).click();
+  await win.waitForFunction((was) => {
+    const tr = [...document.querySelectorAll('.res-table tr')].find((r) => r.textContent.includes('Standard error'));
+    return tr && tr.innerText !== was;
+  }, sampling, { timeout: 60000 });
+  const freq = await win.locator('.res-table tr', { hasText: 'Standard error' }).first().innerText();
+  const numOf = (t) => Number(t.replace(/[^0-9.eE+-]/g, ' ').trim().split(/\s+/).pop());
+  if (!(numOf(freq) < numOf(sampling))) throw new Error(`frequency SE ${freq} was not smaller than sampling SE ${sampling}`);
+  await shot('547-frequency-weights');
+});
+
 await step('0.31: glass and talk styles for a graph', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-open').click();

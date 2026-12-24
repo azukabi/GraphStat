@@ -889,6 +889,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { per: 1000, ciLevel: 0.95 },
   },
   {
+    type: 'weighted', label: 'Weighted analysis: when some rows stand for more', group: 'Many variables',
+    description: 'A value column and a weight column. Frequency weights count a row as that many identical observations; sampling weights say how many people in a population the row stands for, and keep the error bars honest about the real sample size. Weighted mean with its interval, each group, the groups compared, and a weighted line, each beside the unweighted answer.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { weights: 'sampling', ciLevel: 0.95 },
+  },
+  {
     type: 'irt', label: 'A test, question by question (item response theory)', group: 'Agreement and reliability',
     description: 'Right and wrong answers, one column per question and one row per person. Places the questions and the people on one scale: how hard each question is, how well it separates people, whether it behaves as it should, how exactly the test measures at each level, and each person\'s ability with its error. Rasch and two-parameter models, compared.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1133,6 +1139,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Several treatments at once: ${table.name}`;
     case 'irt':
       return `Question by question: ${table.name}`;
+    case 'weighted':
+      return `Weighted analysis of ${table.name}`;
     case 'circular':
       return `Directions in ${table.name}`;
     case 'growth':
@@ -1437,6 +1445,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Bioequivalence (crossover or parallel)', type: 'bioeq' },
       { label: 'Rates: counts with the time or population behind them', type: 'rates' },
       { label: 'Several treatments at once (network meta-analysis)', type: 'netmeta' },
+      { label: 'Weighted analysis: when some rows stand for more', type: 'weighted' },
       { label: 'Angles, bearings and times of day', type: 'circular' },
       { label: 'Growth curves: lag, rate and ceiling', type: 'growth' },
       { label: 'How good a diagnostic test is', type: 'diagnostic' },

@@ -316,6 +316,30 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (values.weakest) out.push(`${values.weakest} agrees least with the rest; see its item-rest correlation and what alpha would be without it.`);
       break;
     }
+    case 'weighted': {
+      const m = n(values.mean);
+      const plain = n(values.plainMean);
+      const shift = n(values.shift);
+      if (m !== null) out.push(`The weighted mean is ${m.toPrecision(4)}${plain !== null ? `, against ${plain.toPrecision(4)} with every row counted once` : ''}.`);
+      if (shift !== null && plain !== null && plain !== 0)
+        out.push(Math.abs(shift / plain) > 0.02
+          ? 'The weights move the answer enough to matter, so the weighted figure is the one to quote.'
+          : 'The weights barely move the answer, which says the sample was close to the population already.');
+      out.push(values.kind === 'frequency'
+        ? 'These are frequency weights, so the sample counts as the weights added up and the error bars shrink with them.'
+        : 'These are sampling weights, so the error bars are worked out from the rows actually collected, not from the population they stand for.');
+      const eff = n(values.effective);
+      if (eff !== null && values.rows && eff < 0.5 * Number(values.rows))
+        out.push(`Only ${eff.toPrecision(3)} rows' worth of information is left once the weights are counted (out of ${values.rows}), so a few rows carry the estimate.`);
+      const bp = n(values.biggestDiffP);
+      if (values.biggestDiff && bp !== null)
+        out.push(bp < 0.05
+          ? `${values.biggestDiff} is the clearest difference between the weighted group means (P = ${bp < 1e-4 ? '< 0.0001' : bp.toPrecision(3)}).`
+          : 'No pair of groups differs more than chance would explain once the weights are counted.');
+      const sl = n(values.slope);
+      if (sl !== null) out.push(`The weighted line has a slope of ${sl.toPrecision(4)}.`);
+      break;
+    }
     case 'irt': {
       const rel = n(values.reliability);
       out.push(`${values.items} questions were placed on one scale with ${values.people} people, under ${values.model === 'rasch' ? 'the Rasch model' : 'a two-parameter model'}.`);
