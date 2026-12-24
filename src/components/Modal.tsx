@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { focusables, wrapFocus } from '../model/a11y';
 
 export function Modal({
   title,
@@ -21,19 +22,38 @@ export function Modal({
   extraButtons?: ReactNode;
   onApply?: () => void;
 }) {
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         onCancel();
+        return;
+      }
+      // The keyboard stays inside the dialog while it is open (0.31).
+      if (e.key === 'Tab' && box.current) {
+        const go = wrapFocus(focusables(box.current), document.activeElement, e.shiftKey);
+        if (go) {
+          e.preventDefault();
+          go.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onCancel]);
+  useEffect(() => {
+    // Open with the first control focused, and give the focus back when the dialog closes.
+    const came = document.activeElement as HTMLElement | null;
+    const first = box.current ? focusables(box.current)[0] : null;
+    if (first && !box.current?.contains(document.activeElement)) first.focus();
+    return () => {
+      if (came && document.body.contains(came)) came.focus();
+    };
+  }, []);
   return (
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
-      <div className="modal" style={{ width }} role="dialog" aria-label={title}>
+      <div className="modal" ref={box} style={{ width }} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">{title}</div>
         <div className="modal-body">{children}</div>
         <div className="modal-foot">

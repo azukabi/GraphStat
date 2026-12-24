@@ -3657,6 +3657,35 @@ await step('0.31: figure and table numbers that follow the project', async () =>
   await shot('553-numbered-graph');
 });
 
+await step('0.31: the keyboard and the screen reader', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-open').click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Wound closure' }).last().click();
+  await win.locator('.graph-page svg').first().waitFor();
+  // The graph says out loud what it shows.
+  const said = await win.locator('.graph-wrap').first().getAttribute('aria-label');
+  if (!said || !said.includes('Wound closure')) throw new Error(`the graph describes itself as "${said}"`);
+  if ((await win.locator('.navigator[role="listbox"]').count()) !== 1) throw new Error('the navigator is not a list for a screen reader');
+  // Up and down move between sheets.
+  const nav = win.locator('.nav-item.on').first();
+  await nav.focus();
+  await win.keyboard.press('ArrowUp');
+  const moved = await win.locator('.nav-item.on').first().innerText();
+  await shot('554-keyboard-navigator');
+  // A dialog opens with its first control focused, keeps Tab inside it, and closes on Escape.
+  await sendCmd('view.check');
+  await win.locator('.modal').waitFor();
+  const inside = await win.evaluate(() => !!document.querySelector('.modal')?.contains(document.activeElement));
+  if (!inside) throw new Error('the dialog opened without the keyboard inside it');
+  for (let i = 0; i < 40; i++) await win.keyboard.press('Tab');
+  const stillInside = await win.evaluate(() => !!document.querySelector('.modal')?.contains(document.activeElement));
+  if (!stillInside) throw new Error('Tab walked out of the dialog');
+  await shot('555-dialog-focus');
+  await win.keyboard.press('Escape');
+  await win.locator('.modal').waitFor({ state: 'detached' });
+  if (!moved) throw new Error('no sheet was selected after the arrow key');
+});
+
 await step('0.31: glass and talk styles for a graph', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="fourGroups"] .gallery-open').click();

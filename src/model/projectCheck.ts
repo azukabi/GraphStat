@@ -5,6 +5,7 @@ import { analysisChecklist } from './report';
 import { checkTable } from './projectTools';
 import { checkFigure } from '../graph/figureCheck';
 import { columnValues, isExcluded } from './table';
+import { contrast, readable } from './a11y';
 
 export interface ProjectIssue {
   level: 'warn' | 'info' | 'ok';
@@ -56,6 +57,12 @@ function graphIssues(p: Project, out: ProjectIssue[]) {
     const sets = g.dataSetIds.length;
     if (sets > 1 && g.showLegend === false) out.push({ level: 'info', area: 'Graphs', sheet: g.name, sheetId: g.id, text: `The legend is off, and ${sets} data sets are drawn. Make sure they are named somewhere.` });
     if (!sets) out.push({ level: 'warn', area: 'Graphs', sheet: g.name, sheetId: g.id, text: 'No data set is plotted on this graph.' });
+    // 0.31: can the words on the graph be read, by someone with poor sight or on a projector?
+    const page = g.plotBg ?? g.pageBg ?? '#ffffff';
+    const ink = g.textColor ?? '#000000';
+    const ratio = contrast(ink, page);
+    if (ratio !== null && !readable(ink, page, Math.min(g.x.fontSize ?? 12, g.y.fontSize ?? 12)))
+      out.push({ level: 'warn', area: 'Graphs', sheet: g.name, sheetId: g.id, text: `The axis numbers are only ${ratio.toFixed(1)} to 1 against the page behind them; 4.5 to 1 is the usual floor for small type. Darken the text or lighten the panel.` });
   }
 }
 

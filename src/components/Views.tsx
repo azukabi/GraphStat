@@ -4,6 +4,7 @@ import { reimport } from '../file/links';
 import { graphTable } from '../model/table';
 import { filterCount, filterSummary, usable } from '../model/filters';
 import { labelOf } from '../model/numbering';
+import { graphDescription } from '../model/a11y';
 import { SCHEMES, allSchemes, recentSchemeIds, userSchemes, type Scheme } from '../graph/schemes';
 import { edit, openDialog, selectDrawing, setActive, setPicked, sheetKind, sheetName, useStore, showToast } from '../model/store';
 import type { DataTable, Graph, Id, Project, SheetKind } from '../model/types';
@@ -66,6 +67,28 @@ function NavItem({ id, project, icon }: { id: Id; project: Project; icon: string
     <div
       className={`nav-item ${active === id ? 'on' : ''}${dropHere ? ' drop-before' : ''}`}
       data-sheet={id}
+      role="option"
+      aria-selected={active === id}
+      tabIndex={active === id ? 0 : -1}
+      onKeyDown={(e) => {
+        // Up and down move between sheets, Enter and Space open one, F2 renames it (0.31).
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          const all = [...document.querySelectorAll<HTMLElement>('.navigator .nav-item')];
+          const here = all.findIndex((el) => el.dataset.sheet === id);
+          const next = all[here + (e.key === 'ArrowDown' ? 1 : -1)];
+          if (next?.dataset.sheet) {
+            setActive(next.dataset.sheet);
+            next.focus();
+          }
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setActive(id);
+        } else if (e.key === 'F2') {
+          e.preventDefault();
+          setRenaming(name);
+        }
+      }}
       onClick={() => setActive(id)}
       onDoubleClick={() => setRenaming(name)}
       title={project.tables[id] ? 'Double-click to rename. Drag onto a graph to add its data sets, or up and down to reorder.' : project.graphs[id] ? 'Double-click to rename. Drag onto a layout to place it, or up and down to reorder.' : 'Double-click to rename. Drag up and down to reorder.'}
@@ -119,7 +142,7 @@ export function Navigator() {
     { kind: 'info', label: 'Project info', icon: 'i-info' },
   ];
   return (
-    <nav className="navigator" aria-label="Project sheets">
+    <nav className="navigator" role="listbox" aria-label="Project sheets">
       <div className="nav-project">{project.title}</div>
       {kinds.map((k) => {
         const ids = project.order.filter((id) => sheetKind(project, id) === k.kind);
@@ -586,6 +609,8 @@ export function GraphSheet({ id }: { id: Id }) {
           <div
             ref={wrapRef}
             className={`graph-wrap${dropping ? ' drop-target' : ''}`}
+            role="img"
+            aria-label={graphDescription(graph, table)}
             onMouseDown={(e) => {
               // A significance bracket can be dragged where it reads best (0.30); the move is kept with the graph.
               const br = (e.target as Element).closest('[data-br]') as SVGGElement | null;
