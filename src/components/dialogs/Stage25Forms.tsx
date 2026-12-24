@@ -64,6 +64,12 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'fromState', label: 'State left', def: 'From', optional: true },
     { key: 'toState', label: 'State entered (blank = end of follow-up)', def: 'To' },
   ],
+  hiercurve: [
+    { key: 'subject', label: 'Subject (well, animal, patient)', def: 'Subject' },
+    { key: 'dose', label: 'Dose or concentration', def: 'Dose' },
+    { key: 'response', label: 'Response', def: 'Response' },
+    { key: 'group', label: 'Group to compare', def: 'Group', optional: true },
+  ],
   netmeta: [
     { key: 'study', label: 'Study', def: 'Study', optional: true },
     { key: 'treatment1', label: 'First treatment', def: 'Treatment 1' },

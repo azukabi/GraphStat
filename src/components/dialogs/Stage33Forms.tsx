@@ -2,7 +2,8 @@
 import type { ReactNode } from 'react';
 import { Field } from '../Modal';
 import type { AnalysisType } from '../../model/types';
-import { CI, Predictors, VarPick, type Stage11Props } from './Stage11Forms';
+import { CI, Check, Predictors, VarPick, type Stage11Props } from './Stage11Forms';
+import { RoleColumns } from './Stage25Forms';
 
 const str = (v: unknown, d: string) => (typeof v === 'string' ? v : d);
 
@@ -76,7 +77,27 @@ function ClogitForm(p: Stage11Props) {
   );
 }
 
+function HierCurveForm(p: Stage11Props) {
+  return (
+    <div className="form hiercurve-form">
+      <p className="muted">
+        One row per reading: which subject it came from, the dose and the response. Each subject gets its own
+        four-parameter curve, and the curves are fitted as one population, so a subject with few or noisy points is
+        pulled towards the rest instead of giving a wild EC50.
+      </p>
+      <RoleColumns type="hiercurve" {...p} />
+      <span className="hc-logdose">
+        <Check checked={p.params.logDose === true} onChange={(v) => p.set({ logDose: v })}>
+          The dose column already holds the logarithm of the dose
+        </Check>
+      </span>
+      <Level params={p.params} set={p.set} />
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
   clogit: ClogitForm,
+  hiercurve: HierCurveForm,
 };

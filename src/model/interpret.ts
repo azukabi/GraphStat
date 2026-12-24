@@ -119,6 +119,16 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       if (dropped) out.push(`${dropped} set${dropped === 1 ? ' was' : 's were'} left out for holding no case or no control; ${sets ?? 0} set${sets === 1 ? '' : 's'} carried the estimate.`);
       break;
     }
+    case 'hiercurve': {
+      const ec = n(values.ec50);
+      const fold = n(values.foldSpread);
+      const subs = n(values.subjects);
+      const out_ = n(values.left_out);
+      if (ec !== null) out.push(`The population EC50 is ${ec.toPrecision(3)}, from ${subs ?? 0} subjects fitted together.`);
+      if (fold !== null) out.push(fold > 1.5 ? `Subjects differ a lot: the middle half of them spans roughly a ${fold.toFixed(1)}-fold range of EC50. Report the spread, not only the average curve.` : `Subjects agree well: the spread between them is about ${fold.toFixed(2)}-fold.`);
+      if (out_) out.push(`${out_} subject${out_ === 1 ? ' was' : 's were'} left out because its own curve could not be fitted at all; the rest still carry the population curve.`);
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);

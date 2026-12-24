@@ -517,6 +517,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { ciLevel: 0.95 },
   },
   {
+    type: 'hiercurve', label: 'One dose-response curve per subject, fitted together', group: 'Many variables',
+    description: 'Every well, animal or patient keeps its own curve, but the curves are treated as one population: a noisy subject is pulled towards the others, and the population EC50 comes from all of them at once.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { ciLevel: 0.95, logDose: false },
+  },
+  {
     type: 'zeroinfl', label: 'Zero-inflated count regression', group: 'Many variables',
     description: 'Poisson or negative binomial regression with a separate part for extra zeros. Rate ratios, odds ratios of an extra zero, and AIC against the plain model.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1131,6 +1137,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Multinomial regression of ${table.name}`;
     case 'clogit':
       return `Matched case-control of ${table.name}`;
+    case 'hiercurve':
+      return `Curves per subject in ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1490,6 +1498,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Ordinal logistic regression', type: 'ordinal' },
       { label: 'Multinomial logistic regression (unordered choices)', type: 'multinom' },
       { label: 'Matched case-control (conditional logistic)', type: 'clogit' },
+      { label: 'One dose-response curve per subject, fitted together', type: 'hiercurve' },
       { label: 'Poisson regression', type: 'poisson' },
       { label: 'Zero-inflated count regression', type: 'zeroinfl' },
       { label: 'Generalized linear model (GLM)', type: 'glm' },

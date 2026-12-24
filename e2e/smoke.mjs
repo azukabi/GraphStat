@@ -1506,6 +1506,24 @@ await step('0.33: a matched case-control study', async () => {
   await win.locator('.res-table').getByText('1 case to 1 control', { exact: false }).first().waitFor();
   await shot('594-matched-sets');
 });
+await step('0.33: one curve per well, fitted together', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvWells"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.hiercurve-form').waitFor();
+  await shot('595-hiercurve-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('EC50 (or IC50)', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.res-table').getByText('Spread between subjects (fold)', { exact: false }).first().waitFor();
+  await shot('596-hiercurve-population');
+  await win.locator('.tab', { hasText: 'Each subject' }).click();
+  await win.locator('.spec-chart').first().waitFor();
+  await win.locator('.res-table').getByText('Pulled by', { exact: false }).first().waitFor();
+  await shot('597-hiercurve-subjects');
+  await win.locator('.tab', { hasText: 'By group' }).click();
+  await win.locator('.res-table').getByText('Fold difference in EC50', { exact: false }).first().waitFor();
+  await shot('598-hiercurve-groups');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();
