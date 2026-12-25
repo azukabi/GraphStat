@@ -346,6 +346,41 @@ function LatentClassForm(p: Stage11Props) {
   );
 }
 
+function PlsForm(p: Stage11Props) {
+  const { params, set, names, levels } = p;
+  const numbers = names.filter((nm) => !levels[nm]);
+  const out = str(params.outcome, numbers[numbers.length - 1] ?? '');
+  return (
+    <div className="form pls-form">
+      <p className="muted">
+        Every numeric column except the outcome is used as a predictor. The number of components is chosen by
+        cross-validation, so the score you are shown is for rows the fit has not seen.
+      </p>
+      <VarPick label="Outcome (the number to predict)" value={out} names={numbers} onChange={(v) => set({ outcome: v })} />
+      <Field label="Components">
+        <select className="inp pls-components" value={String(params.components ?? 0)} onChange={(e) => set({ components: Number(e.target.value) })}>
+          <option value="0">Choose for me by cross-validation</option>
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((k) => (
+            <option key={k} value={k}>
+              {k}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Cross-validation folds">
+        <select className="inp pls-folds" value={String(params.folds ?? 10)} onChange={(e) => set({ folds: Number(e.target.value) })}>
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="0">Leave one row out</option>
+        </select>
+      </Field>
+      <Check checked={params.oneSe !== false} onChange={(v) => set({ oneSe: v })}>
+        Prefer the simplest model within one standard error of the best
+      </Check>
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
   clogit: ClogitForm,
@@ -358,4 +393,5 @@ export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   diversity: DiversityForm,
   mixture: MixtureForm,
   latentclass: LatentClassForm,
+  pls: PlsForm,
 };

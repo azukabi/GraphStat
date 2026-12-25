@@ -583,6 +583,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { mostGroups: 4, starts: 12, seed: 4 },
   },
   {
+    type: 'pls', label: 'Many correlated predictors (PLS regression)', group: 'Many variables',
+    description: 'For spectra, panels and plate readouts, where the predictors outnumber the rows and move together. A few directions through the predictors are chosen by cross-validation, with an importance score for every predictor and an honest estimate of how well it predicts fresh rows.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { folds: 10, oneSe: true, seed: 6 },
+  },
+  {
     type: 'elisa', label: 'Standard curve assay (ELISA)', group: 'Many variables',
     description: 'Plate assays such as ELISA: subtract the blank, fit a 4PL, 5PL or straight standard curve, read each sample off it, multiply by the dilution and compare the groups.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1203,6 +1209,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Hidden subgroups in ${table.name}`;
     case 'latentclass':
       return `Latent classes in ${table.name}`;
+    case 'pls':
+      return `PLS regression of ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1575,6 +1583,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Communities and diversity', type: 'diversity' },
       { label: 'Hidden subgroups in numbers (finite mixture)', type: 'mixture' },
       { label: 'Hidden subgroups in answers (latent class)', type: 'latentclass' },
+      { label: 'Many correlated predictors (PLS regression)', type: 'pls' },
       { label: 'Compare regression models (AICc table)', type: 'modelcomp' },
       { label: 'Mixed-effects logistic or Poisson regression', type: 'glmm' },
       { label: 'Partial correlation', type: 'partialcorr' },

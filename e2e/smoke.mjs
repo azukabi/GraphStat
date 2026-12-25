@@ -1669,6 +1669,23 @@ await step('0.34: hidden subgroups in answers', async () => {
   await win.locator('.bars-chart').first().waitFor();
   await shot('625-class-answers');
 });
+await step('0.34: many correlated predictors', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvSpectra"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.pls-form').waitFor();
+  await shot('626-pls-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Cross-validated R', { exact: false }).first().waitFor({ timeout: 180000 });
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('627-pls-components');
+  await win.locator('.tab', { hasText: 'What matters' }).click();
+  await win.locator('.res-table').getByText('Where it starts', { exact: false }).first().waitFor();
+  await shot('628-pls-importance');
+  await win.locator('.tab', { hasText: 'How well it predicts' }).click();
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('629-pls-predictions');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

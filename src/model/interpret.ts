@@ -193,6 +193,15 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('Groups found this way are a description of these rows. Before building on them, check that they still appear in fresh data.');
       break;
     }
+    case 'pls': {
+      const k = n(values.components);
+      const q = n(values.q2);
+      if (k !== null && q !== null) out.push(q > 0
+        ? `${k} component${k === 1 ? '' : 's'} through ${values.predictors ?? 'the'} predictors explain ${(100 * q).toFixed(0)}% of the outcome in rows the fit had not seen.`
+        : 'Even the best model predicts no better than the plain average, so these predictors do not carry the outcome.');
+      out.push('Q² is the honest number here, not R². Judge a predictor by its importance score, and remember that correlated predictors share the credit.');
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);
