@@ -1,4 +1,4 @@
-// Downloads the Pyodide distribution once and copies the files Graph stat needs
+// Downloads the Pyodide distribution once and copies the files GraphStat needs
 // (Python runtime + NumPy, SciPy, pandas, statsmodels and their dependencies)
 // into public/pyodide, so the app works fully offline.
 import { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';

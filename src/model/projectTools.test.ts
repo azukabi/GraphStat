@@ -62,7 +62,7 @@ describe('report', () => {
     expect(html).toContain('Treated &lt;A&gt;');
     expect(html).not.toContain('Treated <A>');
     expect(html).toContain('Samples taken on day 4');
-    expect(html).toContain('Graph stat 0.19.0');
+    expect(html).toContain('GraphStat 0.19.0');
     expect(html).toMatch(/<td>Mouse 3<\/td><td>11<\/td><td>21<\/td>/);
   });
 });

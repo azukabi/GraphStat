@@ -1,8 +1,8 @@
 {
-  "name": "graph-stat",
-  "productName": "Graph stat",
+  "name": "graphstat",
+  "productName": "GraphStat",
   "version": "0.33.0",
-  "description": "Graph stat: statistics and scientific graphing",
+  "description": "GraphStat: statistics and scientific graphing",
   "main": "electron/main.js",
   "author": {
     "name": "Amar",
@@ -46,8 +46,8 @@
   "homepage": "https://github.com/azukabi/GraphStat",
   "build": {
     "appId": "io.github.azukabi.graphstat",
-    "productName": "Graph stat",
-    "artifactName": "Graph-stat-${version}-${os}-${arch}.${ext}",
+    "productName": "GraphStat",
+    "artifactName": "GraphStat-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -74,7 +74,7 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Graph stat"
+      "shortcutName": "GraphStat"
     },
     "mac": {
       "target": [
@@ -88,7 +88,7 @@
       "notarize": false
     },
     "dmg": {
-      "title": "Graph stat ${version}"
+      "title": "GraphStat ${version}"
     },
     "linux": {
       "target": [
@@ -101,22 +101,22 @@
       "icon": "build/icon.png",
       "maintainer": "Amar <azukabi@users.noreply.github.com>",
       "synopsis": "Statistics and scientific graphing",
-      "executableName": "graph-stat",
+      "executableName": "graphstat",
       "syncDesktopName": true
     },
     "deb": {
-      "packageName": "graph-stat"
+      "packageName": "graphstat"
     },
     "rpm": {
-      "packageName": "graph-stat"
+      "packageName": "graphstat"
     },
     "fileAssociations": [
       {
         "ext": "gstat",
-        "name": "Graph stat project",
+        "name": "GraphStat project",
         "role": "Editor"
       }
     ]
   },
-  "desktopName": "graph-stat.desktop"
+  "desktopName": "graphstat.desktop"
 }

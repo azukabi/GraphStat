@@ -1,4 +1,4 @@
-# Graph stat
+# GraphStat
 
 Statistics and scientific graphing for Windows, macOS and Linux. Enter data in typed tables, run analyses, and make publication-quality graphs that update by themselves when the data changes. Works fully offline.
 
@@ -13,9 +13,9 @@ Statistics and scientific graphing for Windows, macOS and Linux. Enter data in t
 
 ## License and trademarks
 
-Graph stat is released under the [MIT License](LICENSE). The open-source parts it is built on, and their licenses, are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+GraphStat is released under the [MIT License](LICENSE). The open-source parts it is built on, and their licenses, are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Graph stat is an independent program, not affiliated with, endorsed by or supported by GraphPad Software or Dotmatics. GraphPad and Prism are trademarks of their owner and are named here only to say which file formats Graph stat can import data from.
+GraphStat is an independent program, not affiliated with, endorsed by or supported by GraphPad Software or Dotmatics. GraphPad and Prism are trademarks of their owner and are named here only to say which file formats GraphStat can import data from.
 
 ## Download
 
@@ -25,7 +25,7 @@ Open **[Releases](../../releases/latest)** and pick the file for your computer. 
 
 - [Electron](https://www.electronjs.org) + React + TypeScript for the app.
 - Statistics run in Python ([SciPy](https://scipy.org), [statsmodels](https://www.statsmodels.org), NumPy) through [Pyodide](https://pyodide.org), bundled inside the app. The analysis code is in `python/graphstat/`, and `python/tests/` checks its numbers.
-- Graphs are drawn as SVG by Graph stat's own renderer (`src/graph/`).
+- Graphs are drawn as SVG by GraphStat's own renderer (`src/graph/`).
 
 ## Develop
 

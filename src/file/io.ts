@@ -57,11 +57,11 @@ export function deserialize(bytes: Uint8Array): Project {
   try {
     files = unzipSync(bytes);
   } catch {
-    throw new Error('This is not a Graph stat project file.');
+    throw new Error('This is not a GraphStat project file.');
   }
   const manifest = files['manifest.json'] && JSON.parse(strFromU8(files['manifest.json']));
-  if (!manifest || manifest.kind !== MAGIC) throw new Error('This is not a Graph stat project file.');
-  if (manifest.formatVersion > 1) throw new Error('This project was saved by a newer version of Graph stat. Please update the app.');
+  if (!manifest || manifest.kind !== MAGIC) throw new Error('This is not a GraphStat project file.');
+  if (manifest.formatVersion > 1) throw new Error('This project was saved by a newer version of GraphStat. Please update the app.');
   const project = JSON.parse(strFromU8(files['project.json'])) as Project;
   for (const a of Object.values(project.analyses ?? {})) migrateAnalysis(a);
   return migrate(project);
@@ -104,7 +104,7 @@ export async function openPath(path: string) {
   }
 }
 
-/** File > Open: a Graph stat project replaces the open one (after asking to save). */
+/** File > Open: a GraphStat project replaces the open one (after asking to save). */
 export async function openWithDialog(guard: () => Promise<boolean> = async () => true) {
   const p = await window.gs.openDialog();
   if (!p) return;

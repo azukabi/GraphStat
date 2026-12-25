@@ -33,7 +33,7 @@ export function PrismImportDialog({ fileName, data }: { fileName: string; data: 
     <Modal title={`Import from ${fileName}`} onOk={go} okLabel="Import" okDisabled={!pick.size} onCancel={closeDialog} width={640}>
       <div className="form prism-import">
         <p className="muted">
-          Only the data comes in: values, titles, replicates, row titles and excluded values. Analyses and graphs are not read; make them in Graph stat with Analyze and the graph tools.
+          Only the data comes in: values, titles, replicates, row titles and excluded values. Analyses and graphs are not read; make them in GraphStat with Analyze and the graph tools.
         </p>
         <div className="side-head">Data tables ({data.tables.length})</div>
         <div className="prism-list">

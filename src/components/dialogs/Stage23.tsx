@@ -75,7 +75,7 @@ export function HelpDialog({ page }: { page?: string }) {
   const list = HELP_PAGES.filter((p) => !f || p.title.toLowerCase().includes(f) || p.body.some((b) => b.toLowerCase().includes(f)));
   const cur = HELP_PAGES.find((p) => p.id === id) ?? HELP_PAGES[0];
   return (
-    <Modal title="Graph stat Help" onCancel={closeDialog} onOk={closeDialog} okLabel="Close" width={860}>
+    <Modal title="GraphStat Help" onCancel={closeDialog} onOk={closeDialog} okLabel="Close" width={860}>
       <div className="help-dlg">
         <div className="help-side">
           <input className="inp help-search" placeholder="Search help" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -116,7 +116,7 @@ export function HelpDialog({ page }: { page?: string }) {
 }
 
 const TOUR = [
-  { title: 'Welcome to Graph stat', text: 'Graph stat keeps data, results and graphs together in one project. Change a number and every result and graph that uses it updates by itself.' },
+  { title: 'Welcome to GraphStat', text: 'GraphStat keeps data, results and graphs together in one project. Change a number and every result and graph that uses it updates by itself.' },
   { title: '1. Make a data table', text: 'Choose the kind of table that fits your experiment: Column for groups, XY for curves, Grouped for two factors, and so on. "Start with sample data" fills one in so you can try things.' },
   { title: '2. Analyze', text: 'Press the Analyze button in the Stats group of the toolbar. Not sure which test? Analyze > Which Test? asks a few questions and suggests one.' },
   { title: '3. Graph', text: 'Each table gets a graph straight away. Double-click any part of it to format it, or use Change Graph Type for another kind of graph.' },

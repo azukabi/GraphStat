@@ -1,4 +1,4 @@
-// Built-in help pages (0.23), written for Graph stat. Lines starting with "- " are list items.
+// Built-in help pages (0.23), written for GraphStat. Lines starting with "- " are list items.
 export interface HelpPage {
   id: string;
   title: string;
@@ -12,7 +12,7 @@ export const HELP_PAGES: HelpPage[] = [
     id: 'start',
     title: 'Getting started',
     body: [
-      'A Graph stat project holds data tables, results, graphs, figure pages and notes. Everything that uses a table updates when you change its values.',
+      'A GraphStat project holds data tables, results, graphs, figure pages and notes. Everything that uses a table updates when you change its values.',
       '- Make a table: File > New Data Table, or the + button in the Sheets group of the toolbar.',
       '- Analyze it: the Analyze button in the Stats group. The results appear as a new sheet under Results.',
       '- Graph it: every new table gets a graph. Double-click any part of a graph to format it.',
@@ -115,7 +115,7 @@ export const HELP_PAGES: HelpPage[] = [
       '- Paste the readings of each plate, or load the plate reader\'s Excel or CSV file. Several plates can share one layout.',
       '- Mark the wells: choose Standard, Sample or Blank, drag across wells on the plate, then Apply. Standards can be a dilution series (top concentration and fold) or a typed list. Samples get a name, a group and a dilution factor.',
       '- Save the layout to use it again with the next plate.',
-      'Graph stat subtracts the blank, fits a 4PL, 5PL or straight-line standard curve (with 1/Y² weighting if you want it), back-calculates each standard, reads each sample off the curve and multiplies it by its dilution. Samples outside the standards are flagged, not guessed.',
+      'GraphStat subtracts the blank, fits a 4PL, 5PL or straight-line standard curve (with 1/Y² weighting if you want it), back-calculates each standard, reads each sample off the curve and multiplies it by its dilution. Samples outside the standards are flagged, not guessed.',
       'It then makes a table and graph of the concentration in each group, with a t test or ANOVA and its stars on the graph.',
     ],
     tryIt: ['mvElisa'],
@@ -137,15 +137,15 @@ export const HELP_PAGES: HelpPage[] = [
     body: [
       'File > Project Versions saves a named snapshot of the whole project inside the file. Compare with Now lists what changed since; Restore brings it back (the current state is saved first).',
       'View > Data Change Log lists every change to a data table with its date and time. Undo does not erase it, and it can be exported as CSV.',
-      'File > Export Analysis as Python Script saves a folder with the data, the settings and Graph stat\'s own statistics code. Anyone with Python can run it and get the same numbers.',
+      'File > Export Analysis as Python Script saves a folder with the data, the settings and GraphStat\'s own statistics code. Anyone with Python can run it and get the same numbers.',
     ],
   },
   {
     id: 'cli',
     title: 'Command-line export',
     body: [
-      'Graph stat can export a saved project without opening its window, for scripts and pipelines:',
-      '- graph-stat --export project.gstat --out folder --format csv,png --dpi 600',
+      'GraphStat can export a saved project without opening its window, for scripts and pipelines:',
+      '- graphstat --export project.gstat --out folder --format csv,png --dpi 600',
       'Every data table is written as CSV and every graph as an image. Formats: csv, png, svg, pdf, tif, jpg.',
     ],
   },

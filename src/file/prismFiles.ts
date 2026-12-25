@@ -1,5 +1,5 @@
 // Import only: read the data tables of .prism and .pzfx files. Nothing else is read (no
-// analyses, results, graphs or info sheets), and Graph stat never writes these formats.
+// analyses, results, graphs or info sheets), and GraphStat never writes these formats.
 import { strFromU8, unzipSync } from 'fflate';
 import type { DataSet, DataTable, YFormat } from '../model/types';
 import { newId } from '../model/ids';
@@ -126,7 +126,7 @@ export function readPrism(bytes: Uint8Array): PrismImport {
     const grid = parseDelimited(strFromU8(csv), ',');
     const sets = (t.dataSets ?? []).map((id) => ({ id, s: json<PSet>(`data/sets/${id}.json`) }));
     const rtSet = t.rowTitlesDataSet;
-    if (kind === 'view' || isResult) return; // results are made again in Graph stat
+    if (kind === 'view' || isResult) return; // results are made again in GraphStat
     if (!kind) {
       out.skipped.push(`${title}: Prism table type "${t.format}" is not supported`);
       return;

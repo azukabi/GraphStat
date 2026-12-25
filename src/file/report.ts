@@ -101,7 +101,7 @@ export function buildReportHtml(p: Project, results: Record<string, ResultState>
     }
   }
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)} report</title><style>${CSS}</style></head><body>
-<h1>${esc(title)}</h1><div class="meta">Report made by Graph stat ${esc(o.version)} on ${esc(date)}</div>
+<h1>${esc(title)}</h1><div class="meta">Report made by GraphStat ${esc(o.version)} on ${esc(date)}</div>
 <h3>Contents</h3><ul class="toc">${toc.join('')}</ul>${parts.join('\n')}</body></html>`;
 }
 

@@ -1,5 +1,5 @@
 // Lab assistants (0.25): paste a table from Excel, ImageJ or any software, say which column is
-// which, and Graph stat makes the table, the analysis and a graph of the groups.
+// which, and GraphStat makes the table, the analysis and a graph of the groups.
 import { useMemo, useState } from 'react';
 import { Field, Modal } from '../Modal';
 import { closeDialog, edit, showToast, useStore } from '../../model/store';

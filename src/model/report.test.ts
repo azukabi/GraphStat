@@ -17,7 +17,7 @@ describe('methods paragraph and checklist (0.18)', () => {
     expect(m).toContain('Data: Control and Drug.');
     expect(m).toContain('an unpaired two-sample t test (two-tailed)');
     expect(m).toContain('1 value was excluded');
-    expect(m).toContain('Graph stat 0.18.0');
+    expect(m).toContain('GraphStat 0.18.0');
   });
   it('warns about skew, unequal SDs and far-out values', () => {
     const a: Analysis = { id: 'x', name: 'n', type: 'ttest', tableId: 't', dataSetIds: ['a', 'b'], params: { test: 'unpaired' } };

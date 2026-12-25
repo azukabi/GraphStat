@@ -1,5 +1,5 @@
 // "Which test?" guide: a few plain questions about the data lead to a suggested analysis,
-// the table it needs, and a short reason. Written for Graph stat.
+// the table it needs, and a short reason. Written for GraphStat.
 import type { AnalysisType, DataTable } from './types';
 
 export type TableKind = DataTable['kind'];

@@ -1,4 +1,4 @@
-// Graph stat project model (stage 1: Column tables, two analyses, column graphs).
+// GraphStat project model (stage 1: Column tables, two analyses, column graphs).
 
 export type Id = string;
 

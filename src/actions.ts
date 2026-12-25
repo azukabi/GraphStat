@@ -178,7 +178,7 @@ export async function exportReportWord() {
     }
   }
   const blocks = reportBlocks(p, results, { version, graphImage: (id) => images[id] ?? null });
-  const bytes = buildDocx(blocks, { title: p.title || 'Untitled', subtitle: `Report made by Graph stat ${version} on ${new Date().toLocaleString()}` });
+  const bytes = buildDocx(blocks, { title: p.title || 'Untitled', subtitle: `Report made by GraphStat ${version} on ${new Date().toLocaleString()}` });
   const where = await window.gs.exportSave({ defaultName: `${p.title || 'Untitled'} report.docx`, ext: 'docx', bytes });
   if (where) showToast('Saved the report as a Word document.');
 }
@@ -1067,7 +1067,7 @@ function moreCommands(cmd: string, graphId: Id | null, tableId: Id | null): bool
   }
   if (cmd.startsWith('help.')) {
     const what = cmd.slice('help.'.length);
-    if (what === 'about') void window.gs.info().then((i) => showToast(`Graph stat ${i.version} (${i.platform}). Statistics and graphs for science.`));
+    if (what === 'about') void window.gs.info().then((i) => showToast(`GraphStat ${i.version} (${i.platform}). Statistics and graphs for science.`));
     else if (what === 'shortcuts')
       showToast('Ctrl+N new · Ctrl+O open · Ctrl+S save · Ctrl+T new table · Ctrl+R analyze · Ctrl+E export · Ctrl+Z undo · Ctrl+Y redo · Delete removes the selected object · arrows nudge it');
     else if (what === 'releases' || what === 'issues' || what === 'repo') void window.gs.openLink(what);

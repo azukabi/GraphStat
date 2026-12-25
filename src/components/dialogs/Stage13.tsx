@@ -240,7 +240,7 @@ export function PreferencesDialog() {
             ))}
           </select>
         </label>
-        <p className="muted">Autosave keeps a recovery copy of unsaved work; your project file changes only when you save. Templates and saved methods are kept in the Graph stat settings folder.</p>
+        <p className="muted">Autosave keeps a recovery copy of unsaved work; your project file changes only when you save. Templates and saved methods are kept in the GraphStat settings folder.</p>
       </div>
     </Modal>
   );
@@ -352,7 +352,7 @@ export function LibraryDialog({ kind, tableId }: { kind: 'template' | 'method'; 
         showToast(`New project from the template "${pick}". Type or paste your data into its tables.`);
       } else {
         const m = JSON.parse(new TextDecoder().decode(bytes)) as Method;
-        if (m.kind !== 'graph-stat-method') throw new Error('not a Graph stat method');
+        if (m.kind !== 'graph-stat-method') throw new Error('not a GraphStat method');
         if (!tableId || !table) return;
         if (m.tableKind !== table.kind) {
           showToast(`This method was made for a ${m.tableKind} table, and ${table.name} is a ${table.kind} table.`, 'error');

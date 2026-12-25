@@ -140,7 +140,7 @@ export function WriteupDialog() {
       }
     }
     const blocks = writeupBlocks(project, results, { version: version || '0.29.0', keyNumbers, figures, skipEmpty, graphImage: (id) => images[id] ?? null });
-    const bytes = buildDocx(blocks, { title: project.title || 'Untitled', subtitle: `Draft write-up made by Graph stat ${version} on ${new Date().toLocaleDateString()}` });
+    const bytes = buildDocx(blocks, { title: project.title || 'Untitled', subtitle: `Draft write-up made by GraphStat ${version} on ${new Date().toLocaleDateString()}` });
     const where = await window.gs.exportSave({ defaultName: `${project.title || 'Untitled'} write-up.docx`, ext: 'docx', bytes });
     if (where) showToast('Saved the draft as a Word document.');
   };

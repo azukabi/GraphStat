@@ -204,7 +204,7 @@ export function analysisCode(type: string, columns: string[], long: boolean, par
     case 'forecast':
       return ['library(forecast)', `s <- ts(df$${second}, frequency = ${Number(params.period ?? 12)})`, 'plot(forecast(ets(s)))'];
     default:
-      return [`# Graph stat's "${type}" has no one-line equivalent in base R.`,
+      return [`# GraphStat's "${type}" has no one-line equivalent in base R.`,
               '# The data frame above is ready; fit the model you want from here.'];
   }
 }
@@ -216,9 +216,9 @@ export function rScript(project: Project, analysis: Analysis, table: DataTable):
   const when = new Date().toISOString().slice(0, 10);
   return [
     `# ${analysis.name}`,
-    `# From the Graph stat project "${project.title || 'Untitled'}", table "${table.name}", written ${when}.`,
+    `# From the GraphStat project "${project.title || 'Untitled'}", table "${table.name}", written ${when}.`,
     '# The numbers are in this file, so the script runs on its own.',
-    '# R and Graph stat do not always use the same default settings, so small differences are normal.',
+    '# R and GraphStat do not always use the same default settings, so small differences are normal.',
     '',
     code,
     '',

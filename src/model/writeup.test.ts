@@ -42,7 +42,7 @@ describe('draft write-up', () => {
     const s = writeupSections(p, results, opts);
     expect(s[0].title).toBe('Methods');
     expect(s[0].paragraphs[0]).toContain('Enzyme activity');
-    expect(s[0].paragraphs[0]).toContain('Graph stat 0.29.0');
+    expect(s[0].paragraphs[0]).toContain('GraphStat 0.29.0');
   });
 
   it('says each method once, however many analyses share it', () => {

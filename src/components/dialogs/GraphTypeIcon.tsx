@@ -1,5 +1,5 @@
 // Small line drawings of each graph type for the Change Graph Type strip.
-// Drawn for Graph stat; simple shapes on a 48 × 36 grid.
+// Drawn for GraphStat; simple shapes on a 48 × 36 grid.
 import type { Graph } from '../../model/types';
 
 const K = '#1f2937';

@@ -1,6 +1,6 @@
 # Third-party software
 
-Graph stat is released under the MIT License (see `LICENSE`). It is built with, and its installers include, the open-source software below. Each keeps its own license; the full texts come with each package (in `node_modules/<name>/` or inside the Pyodide packages).
+GraphStat is released under the MIT License (see `LICENSE`). It is built with, and its installers include, the open-source software below. Each keeps its own license; the full texts come with each package (in `node_modules/<name>/` or inside the Pyodide packages).
 
 ## Bundled in the app
 
@@ -32,4 +32,4 @@ TypeScript (Apache-2.0), Vite and @vitejs/plugin-react (MIT), Vitest (MIT), elec
 
 ## Trademarks
 
-GraphPad and Prism are trademarks of their owner. Graph stat is an independent program. It is not made, endorsed or supported by GraphPad Software or Dotmatics. These names appear only to say which file formats Graph stat can import data from.
+GraphPad and Prism are trademarks of their owner. GraphStat is an independent program. It is not made, endorsed or supported by GraphPad Software or Dotmatics. These names appear only to say which file formats GraphStat can import data from.

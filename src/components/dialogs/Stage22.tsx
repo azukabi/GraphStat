@@ -40,7 +40,7 @@ export function PasteDialog() {
   return (
     <Modal title="Paste with Preview" onCancel={closeDialog} onOk={ok} okLabel="Create Table" okDisabled={!res?.columns.length} width={760}>
       <div className="form paste-form">
-        <p className="muted">Paste text copied from a spreadsheet, a web page or an instrument. Graph stat guesses the layout; check the preview, change anything that is wrong, and a new column table is made.</p>
+        <p className="muted">Paste text copied from a spreadsheet, a web page or an instrument. GraphStat guesses the layout; check the preview, change anything that is wrong, and a new column table is made.</p>
         <textarea
           className="inp mono paste-text"
           rows={6}

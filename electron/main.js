@@ -1,4 +1,4 @@
-// Graph stat main process: window, menus, files and exports.
+// GraphStat main process: window, menus, files and exports.
 const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, net, shell, clipboard, nativeImage } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
@@ -8,6 +8,25 @@ const { execFile } = require('node:child_process');
 const APP_DIR = path.join(__dirname, '..', 'dist-app');
 // Tests run with their own settings folder so they never touch real autosaves.
 if (process.env.GS_USER_DATA) app.setPath('userData', process.env.GS_USER_DATA);
+// 0.34: the app was called "Graph stat" until now, and its settings folder was named after it.
+// On the first run under the new name, bring the old settings, recent files and autosaves across.
+(() => {
+  try {
+    const nodeFs = require('node:fs');
+    const now = app.getPath('userData');
+    const before = path.join(path.dirname(now), 'Graph stat');
+    if (process.env.GS_USER_DATA || now === before) return;
+    if (!nodeFs.existsSync(before) || nodeFs.existsSync(path.join(now, 'recent.json'))) return;
+    nodeFs.mkdirSync(now, { recursive: true });
+    for (const name of nodeFs.readdirSync(before)) {
+      const to = path.join(now, name);
+      if (nodeFs.existsSync(to)) continue;
+      nodeFs.cpSync(path.join(before, name), to, { recursive: true });
+    }
+  } catch {
+    // A failed copy is not worth stopping the app for: it starts fresh instead.
+  }
+})();
 const SCHEME = 'app';
 const HOST = 'graphstat';
 const isMac = process.platform === 'darwin';
@@ -77,7 +96,7 @@ function createWindow(openPath) {
     height: 900,
     minWidth: 900,
     minHeight: 600,
-    title: 'Graph stat',
+    title: 'GraphStat',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     show: false,
     backgroundColor: '#f7f8fa',
@@ -510,16 +529,16 @@ async function buildMenu() {
     {
       role: 'help',
       submenu: [
-        item('Graph stat Help', 'help.pages', 'F1'),
+        item('GraphStat Help', 'help.pages', 'F1'),
         item('Quick Tour', 'help.tour'),
         item('Sample Data Gallery…', 'help.samples'),
         item('Keyboard Shortcuts', 'help.shortcuts'),
         { type: 'separator' },
         item('Download the Latest Version', 'help.releases'),
         item('Report a Problem or Ask for a Feature', 'help.issues'),
-        item('Graph stat on GitHub', 'help.repo'),
+        item('GraphStat on GitHub', 'help.repo'),
         { type: 'separator' },
-        item(`About Graph stat ${app.getVersion()}`, 'help.about'),
+        item(`About GraphStat ${app.getVersion()}`, 'help.about'),
       ],
     },
   ];
@@ -528,9 +547,9 @@ async function buildMenu() {
 }
 
 // ---------- IPC ----------
-const FILTERS = [{ name: 'Graph stat project', extensions: ['gstat'] }];
-// Open… is for Graph stat projects only. Data from other programs comes in with Import Data.
-const OPEN_FILTERS = [{ name: 'Graph stat project', extensions: ['gstat'] }];
+const FILTERS = [{ name: 'GraphStat project', extensions: ['gstat'] }];
+// Open… is for GraphStat projects only. Data from other programs comes in with Import Data.
+const OPEN_FILTERS = [{ name: 'GraphStat project', extensions: ['gstat'] }];
 const OPENABLE = /\.gstat$/i;
 
 ipcMain.handle('file:open-dialog', async (e) => {
@@ -1055,7 +1074,7 @@ ipcMain.on('app:set-title', (e, title) => {
 ipcMain.handle('app:info', () => ({ version: app.getVersion(), platform: process.platform }));
 
 // ---------- command line export (0.22) ----------
-// "Graph stat" --export project.gstat --out folder [--format csv,png,svg,pdf] [--dpi 300]
+// "GraphStat" --export project.gstat --out folder [--format csv,png,svg,pdf] [--dpi 300]
 function cliArgs(argv) {
   const i = argv.indexOf('--export');
   if (i < 0) return null;
@@ -1077,7 +1096,7 @@ const cli = cliArgs(process.argv);
 function runCli() {
   const log = (s) => process.stdout.write(s + '\n');
   if (!cli.file || !OPENABLE.test(cli.file)) {
-    log('Usage: graph-stat --export project.gstat [--out folder] [--format csv,png,svg,pdf,tif,jpg] [--dpi 300]');
+    log('Usage: graphstat --export project.gstat [--out folder] [--format csv,png,svg,pdf,tif,jpg] [--dpi 300]');
     app.exit(2);
     return;
   }

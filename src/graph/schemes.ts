@@ -1,4 +1,4 @@
-// Color schemes for data sets. Every scheme is Graph stat's own selection,
+// Color schemes for data sets. Every scheme is GraphStat's own selection,
 // apart from Okabe-Ito and Viridis, which are published open palettes.
 
 export interface Scheme {

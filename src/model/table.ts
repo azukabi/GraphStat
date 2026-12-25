@@ -382,7 +382,7 @@ export function formatCell(v: number | null | undefined): string {
   return String(v);
 }
 
-// ---------- sample data (written for Graph stat) ----------
+// ---------- sample data (written for GraphStat) ----------
 export const SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
   {
     id: 'empty',
@@ -544,7 +544,7 @@ export const SAMPLES: { id: string; label: string; description: string; build: (
   },
 ];
 
-// ---------- XY sample data (written for Graph stat) ----------
+// ---------- XY sample data (written for GraphStat) ----------
 const N = null;
 export const XY_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
   {
@@ -787,7 +787,7 @@ export const GROUPED_SAMPLES: { id: string; label: string; description: string; 
   },
 ];
 
-// Counts and survival times made up for Graph stat.
+// Counts and survival times made up for GraphStat.
 export const CONTINGENCY_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
   {
     id: 'ctVaccine',
@@ -885,7 +885,7 @@ export const SURVIVAL_SAMPLES: { id: string; label: string; description: string;
   },
 ];
 
-// Made up for Graph stat.
+// Made up for GraphStat.
 export const PARTS_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
   {
     id: 'pwDice',

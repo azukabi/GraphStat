@@ -145,7 +145,7 @@ export function readSav(bytes: Uint8Array): Sheets {
     } else if (rec === 999) {
       i32();
       break;
-    } else throw new Error(`This .sav file has a record type (${rec}) that Graph stat does not know.`);
+    } else throw new Error(`This .sav file has a record type (${rec}) that GraphStat does not know.`);
   }
   const text = decoder(encoding === 'ascii' ? 'utf-8' : encoding);
   const longMap = new Map<string, string>();

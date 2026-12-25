@@ -1,4 +1,4 @@
-## Graph stat 0.33
+## GraphStat 0.33
 
 - **Outcomes with more than two choices, and matched studies.** Multinomial logistic regression compares every choice with one reference choice and says how well it predicts; conditional logistic regression handles matched pairs and 1:m sets, telling you which sets carried the comparison.
 - **Curves fitted together, and the normal range.** Fit one dose-response curve per subject and pull the weak ones towards the group, with each subject's own and pulled EC50 side by side; or work out a reference interval from a healthy sample, rank-based, parametric or robust as the sample size allows, with a confidence interval on each end and a test of whether the groups need separate intervals.

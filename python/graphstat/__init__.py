@@ -1,4 +1,4 @@
-"""Graph stat statistics engine. Runs in Pyodide inside the app and on CPython in tests."""
+"""GraphStat statistics engine. Runs in Pyodide inside the app and on CPython in tests."""
 import json
 import importlib
 

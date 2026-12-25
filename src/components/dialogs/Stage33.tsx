@@ -31,7 +31,7 @@ export function RScriptDialog({ analysisId }: { analysisId?: string }) {
       <div className="form rscript-form">
         <p className="muted">
           The script carries the numbers with it, so it runs on its own in R with nothing to import. Where R needs a
-          package the script says which one. R and Graph stat do not always use the same default settings, so expect
+          package the script says which one. R and GraphStat do not always use the same default settings, so expect
           small differences rather than none.
         </p>
         <Field label="Analysis">

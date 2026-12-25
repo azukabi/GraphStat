@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build every Graph stat installer on one Mac, without GitHub Actions.
+# Build every GraphStat installer on one Mac, without GitHub Actions.
 #
 #   scripts/build-all-local.sh            build everything
 #   scripts/build-all-local.sh --skip-linux --skip-win   only the macOS ones
@@ -9,7 +9,7 @@
 #   Windows  x64 and ARM64 installers (.exe) and zips
 #   macOS    Intel, Apple Silicon and Universal .dmg, plus Intel and Apple Silicon zips
 #   Linux    .deb, .rpm, .AppImage and .tar.gz for x64 and arm64 (built in Docker)
-#   Source   graph-stat-<version>-source.tar.gz
+#   Source   graphstat-<version>-source.tar.gz
 #   SHA256SUMS.txt
 #
 # Needs: macOS with the Xcode command line tools, Node.js 22, git, and Docker Desktop (running)
@@ -70,7 +70,7 @@ fi
 
 VERSION="$(node -p 'require("./package.json").version')"
 OUT="$ROOT/release-local/v$VERSION"
-echo "Graph stat $VERSION -> $OUT"
+echo "GraphStat $VERSION -> $OUT"
 # Keep files already built for this version, so a run with --skip-… only adds or replaces its own part.
 rm -rf dist
 mkdir -p "$OUT"
@@ -123,7 +123,7 @@ docker_build() {
   shift
   docker run --rm --platform linux/amd64 \
     -v "$ROOT":/project \
-    -v graph-stat-node-modules:/project/node_modules \
+    -v graphstat-node-modules:/project/node_modules \
     -v "$HOME/.cache/electron":/root/.cache/electron \
     -v "$HOME/.cache/electron-builder":/root/.cache/electron-builder \
     -e CSC_IDENTITY_AUTO_DISCOVERY=false \
@@ -150,7 +150,7 @@ win_nsis() {
     fi
     warn "Docker could not build it either (it needs to reach hub.docker.com the first time)."
   fi
-  warn "No $arch .exe installer this time. The Windows zip is still in the folder: unzip it and run Graph stat.exe."
+  warn "No $arch .exe installer this time. The Windows zip is still in the folder: unzip it and run GraphStat.exe."
   WIN_NSIS_FAILED=1
   return 0
 }
@@ -182,18 +182,18 @@ fi
 # ---------- source ----------
 if [ $SKIP_SOURCE -eq 0 ]; then
   say "Source archive"
-  SRC="$OUT/graph-stat-$VERSION-source.tar.gz"
+  SRC="$OUT/graphstat-$VERSION-source.tar.gz"
   if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     git diff --quiet HEAD 2>/dev/null || warn "You have uncommitted changes; the source archive has the last commit only."
-    git archive --format=tar.gz --prefix="graph-stat-$VERSION/" -o "$SRC" HEAD
+    git archive --format=tar.gz --prefix="graphstat-$VERSION/" -o "$SRC" HEAD
   else
     # Downloaded as a ZIP from GitHub (no .git folder): pack the folder itself, without build output.
     STAGE="$(mktemp -d)"
-    mkdir -p "$STAGE/graph-stat-$VERSION"
+    mkdir -p "$STAGE/graphstat-$VERSION"
     tar -C "$ROOT" \
       --exclude=./node_modules --exclude=./release-local --exclude=./release --exclude=./dist --exclude=./dist-app --exclude=./dist-electron --exclude='__pycache__' --exclude=./.pytest_cache \
-      --exclude=./public/pyodide --exclude=./.DS_Store --exclude='*/.DS_Store' -cf - . | tar -C "$STAGE/graph-stat-$VERSION" -xf -
-    COPYFILE_DISABLE=1 tar -C "$STAGE" -czf "$SRC" "graph-stat-$VERSION"
+      --exclude=./public/pyodide --exclude=./.DS_Store --exclude='*/.DS_Store' -cf - . | tar -C "$STAGE/graphstat-$VERSION" -xf -
+    COPYFILE_DISABLE=1 tar -C "$STAGE" -czf "$SRC" "graphstat-$VERSION"
     rm -rf "$STAGE"
   fi
 fi

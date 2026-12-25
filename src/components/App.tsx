@@ -57,7 +57,7 @@ function Welcome() {
     <div className="welcome">
       <div className="welcome-card">
         <div className="logo" />
-        <h1>Graph stat</h1>
+        <h1>GraphStat</h1>
         <p className="muted">Statistics and scientific graphs. Enter data, analyze it, and make figures that update when the data changes.</p>
         <div className="welcome-buttons">
           <button className="btn primary big" onClick={() => openDialog({ kind: 'newTable' })}>
@@ -260,7 +260,7 @@ function RecoveryBanner() {
   if (!item) return null;
   return (
     <div className="banner">
-      Graph stat found unsaved work from {new Date(item.mtime).toLocaleString()}.
+      GraphStat found unsaved work from {new Date(item.mtime).toLocaleString()}.
       <button className="btn small primary" onClick={() => recover(item.id).then(() => setItem(null))}>
         Recover it
       </button>
@@ -279,7 +279,7 @@ export function App() {
   const kind = active ? sheetKind(project, active) : null;
 
   useEffect(() => {
-    window.gs.setTitle(`${project.title}${dirty ? ' •' : ''} - Graph stat`);
+    window.gs.setTitle(`${project.title}${dirty ? ' •' : ''} - GraphStat`);
   }, [project.title, dirty]);
 
   useEffect(() => {

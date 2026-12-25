@@ -1,4 +1,4 @@
-// Command-line export (0.22): `graph-stat --export project.gstat --out folder --format csv,png`.
+// Command-line export (0.22): `graphstat --export project.gstat --out folder --format csv,png`.
 // A hidden window opens the project, waits for its analyses, writes every table as CSV and every
 // graph in the asked formats, then tells the main process it is done.
 import { useStore } from '../model/store';

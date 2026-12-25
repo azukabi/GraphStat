@@ -18,7 +18,7 @@ function SchildForm({ params, set, names }: Stage11Props) {
   return (
     <div className="form schild-form">
       <p className="muted">
-        X is the log of the agonist concentration. One data set is the curve without antagonist; each other data set is a curve with a fixed antagonist concentration. Graph stat reads the concentrations from data set titles such as “10 nM”, or enter them here.
+        X is the log of the agonist concentration. One data set is the curve without antagonist; each other data set is a curve with a fixed antagonist concentration. GraphStat reads the concentrations from data set titles such as “10 nM”, or enter them here.
       </p>
       <Field label={`Antagonist concentrations (M), one per data set, 0 for the control: ${names.join(', ')}`}>
         <input className="inp schild-concs" value={String(params.concs ?? '')} placeholder="e.g. 0, 1e-8, 1e-7, 1e-6 (blank: read from titles)" onChange={(e) => set({ concs: e.target.value })} />

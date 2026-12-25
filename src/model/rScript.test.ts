@@ -85,7 +85,7 @@ describe('writing an analysis out as R', () => {
     expect(s.trim().endsWith('TukeyHSD(fit)')).toBe(true);
   });
 
-  it('warns that R and Graph stat may differ a little', () => {
+  it('warns that R and GraphStat may differ a little', () => {
     expect(rScript(project, analysis('ttest.unpaired'), columnTable())).toContain('small differences are normal');
   });
 

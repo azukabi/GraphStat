@@ -422,7 +422,7 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
   const ex = table ? excludedCount(table, a.dataSetIds) : 0;
   if (ex) s.push(`${ex} value${ex === 1 ? ' was' : 's were'} excluded from the analysis.`);
   if (what) s.unshift(`Data${what.replace(/^ of/, ':')}.`);
-  s.push(`Analyses were performed with Graph stat ${version}.`);
+  s.push(`Analyses were performed with GraphStat ${version}.`);
   return s.join(' ');
 }
 

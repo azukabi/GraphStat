@@ -1704,7 +1704,7 @@ await step('0.16: import data from a .prism file and a .pzfx file', async () => 
   if (await win.locator('.nav-item', { hasText: 'Prism results' }).count()) throw new Error('Prism results must not be imported');
   await win.locator('.grid-wrap').getByText('Day 7').first().waitFor();
   await shot('157-prism-table');
-  // Graph stat never writes Prism files.
+  // GraphStat never writes Prism files.
   if (await app.evaluate(({ Menu }) => JSON.stringify(Menu.getApplicationMenu()?.items.map((m) => m.submenu?.items.map((i) => i.label))).includes('.prism'))) throw new Error('a Prism export is still in the menu');
   // A .pzfx comes in with Import Data, like other formats (invented values).
   const pz = path.join(userData, 'invented.pzfx');

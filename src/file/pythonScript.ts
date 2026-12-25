@@ -1,4 +1,4 @@
-// Export an analysis as a Python script (0.23): a zip with the data, the parameters, Graph stat's own
+// Export an analysis as a Python script (0.23): a zip with the data, the parameters, GraphStat's own
 // statistics code and a short script that prints the same results, so anyone can check them.
 import { strToU8, zipSync } from 'fflate';
 import type { Analysis, AnalysisResult, Project } from '../model/types';
@@ -11,9 +11,9 @@ function slug(s: string) {
 }
 
 export function scriptText(a: Analysis, projectTitle: string, version: string): string {
-  return `"""Reproduce "${a.name.replace(/"/g, "'")}" from the Graph stat project "${projectTitle.replace(/"/g, "'")}".
+  return `"""Reproduce "${a.name.replace(/"/g, "'")}" from the GraphStat project "${projectTitle.replace(/"/g, "'")}".
 
-Made by Graph stat ${version}. The folder graphstat/ holds the same statistics code the app runs.
+Made by GraphStat ${version}. The folder graphstat/ holds the same statistics code the app runs.
 
 Needs Python 3.10 or later with numpy, scipy, pandas and statsmodels:
     pip install numpy scipy pandas statsmodels

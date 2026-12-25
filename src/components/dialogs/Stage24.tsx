@@ -419,7 +419,7 @@ export function GalleryDialog() {
   return (
     <Modal title="Sample Data Gallery" onCancel={closeDialog} onOk={closeDialog} okLabel="Close" width={860}>
       <div className="form gallery-dlg">
-        <p className="muted">Every example in Graph stat, all with invented numbers. Open one as a new table, or open it with the analysis it was written for.</p>
+        <p className="muted">Every example in GraphStat, all with invented numbers. Open one as a new table, or open it with the analysis it was written for.</p>
         <div className="row-inline">
           <input className="inp gallery-search" placeholder="Search, for example ANOVA, dose, survival" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
           <Select className="gallery-kind" value={kind} onChange={setKind} options={GALLERY_KINDS.map((k) => [k, k === 'all' ? 'All kinds of table' : k] as [string, string])} />

@@ -1,4 +1,4 @@
-"""Graph stat's own way of laying out results (0.24).
+"""GraphStat's own way of laying out results (0.24).
 
 Every analysis builds its rows; this pass then applies one house style to all of them:
 - the estimate and its interval come first, the test after it;

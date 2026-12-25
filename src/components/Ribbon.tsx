@@ -527,10 +527,10 @@ export function Ribbon() {
 
   return (
     <div className="ribbon" role="toolbar" aria-label="Toolbar">
-      <Group name="Graph stat" rows={1}>
+      <Group name="GraphStat" rows={1}>
         <Drop
           icon="logo"
-          title="Graph stat"
+          title="GraphStat"
           items={[
             { label: 'New Project', cmd: 'file.new' },
             { label: 'Open…', cmd: 'file.open' },
@@ -540,7 +540,7 @@ export function Ribbon() {
             { label: 'Export Graph…', cmd: 'file.export' },
             { label: 'Print Graph…', cmd: 'file.print' },
             { sep: true },
-            { label: 'About Graph stat', cmd: 'help.about' },
+            { label: 'About GraphStat', cmd: 'help.about' },
           ]}
         />
       </Group>

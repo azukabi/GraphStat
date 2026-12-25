@@ -63,7 +63,7 @@ export function AnalyzeDialog({ tableId: initialTable, pick }: { tableId?: Id; p
     : !selItem
       ? 'Choose an analysis.'
       : !def
-        ? `${selItem.label} comes in a later version of Graph stat.`
+        ? `${selItem.label} comes in a later version of GraphStat.`
         : !appliesTo(def, table)
           ? `${selItem.label} works on ${(def.tables ?? ['column']).map((k) => KIND_NAMES[k]).join(' and ')} tables. Pick another table or analysis.`
           : def.rawOnly && table.yFormat !== 'raw'
@@ -229,7 +229,7 @@ export function AnalyzeDialog({ tableId: initialTable, pick }: { tableId?: Id; p
           {help && (
             <div className="an-help">
               <strong>{selItem?.label ?? 'Analyze Data'}</strong>
-              <p>{def ? def.description : selItem ? 'This analysis comes in a later version of Graph stat.' : 'Choose an analysis on the left, then the data sets to analyze. OK opens its parameters.'}</p>
+              <p>{def ? def.description : selItem ? 'This analysis comes in a later version of GraphStat.' : 'Choose an analysis on the left, then the data sets to analyze. OK opens its parameters.'}</p>
             </div>
           )}
           {problem && <p className="warn">{problem}</p>}

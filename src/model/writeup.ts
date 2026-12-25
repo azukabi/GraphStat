@@ -60,7 +60,7 @@ export function writeupSections(p: Project, results: Record<string, ResultState>
   if (tables.length) {
     const rows = tables.reduce((a, t) => a + t.rowCount, 0);
     methods.push(
-      `Data were held in ${tables.length} table${tables.length === 1 ? '' : 's'} (${tables.map((t) => t.name).join(', ')}), ${rows} row${rows === 1 ? '' : 's'} in all, and analysed in Graph stat ${o.version}.`,
+      `Data were held in ${tables.length} table${tables.length === 1 ? '' : 's'} (${tables.map((t) => t.name).join(', ')}), ${rows} row${rows === 1 ? '' : 's'} in all, and analysed in GraphStat ${o.version}.`,
     );
   }
   const said = new Set<string>();
@@ -113,7 +113,7 @@ export function writeupSections(p: Project, results: Record<string, ResultState>
 /** The draft as Markdown, ready to paste into a manuscript. */
 export function writeupMarkdown(p: Project, results: Record<string, ResultState>, o: WriteupOptions): string {
   const date = (o.date ?? new Date()).toLocaleDateString();
-  const lines = [`# ${p.title || 'Untitled'}`, '', `*Draft write-up made by Graph stat ${o.version} on ${date}. Check every number and sentence before you use it.*`, ''];
+  const lines = [`# ${p.title || 'Untitled'}`, '', `*Draft write-up made by GraphStat ${o.version} on ${date}. Check every number and sentence before you use it.*`, ''];
   let lastHead = '';
   for (const s of writeupSections(p, results, o)) {
     if (s.title !== lastHead) {
