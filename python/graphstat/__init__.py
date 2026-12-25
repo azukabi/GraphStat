@@ -122,8 +122,8 @@ ANALYSES = {
     "sem": "sem.run_sem",
     "flexsurv": "flexsurv.run_flexsurv",
     "frailty": "flexsurv.run_frailty",
-    "iv": "causal.run_iv",
-    "rdd": "causal.run_rdd",
+    "iv": "ivrdd.run_iv",
+    "rdd": "ivrdd.run_rdd",
     "crt": "crt.run_crt",
     "dta": "dta.run_dta",
     "predictcalc": "predictcalc.run_predict",
@@ -179,7 +179,7 @@ ANALYSES = {
     "pspline": "splines.run_spline",
 }
 
-VERSION = "0.34.0"
+VERSION = "0.35.0"
 
 
 def run(analysis_type, data, params):

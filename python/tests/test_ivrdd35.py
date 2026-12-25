@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from graphstat.causal import first_stage_f, local_linear, rd_bandwidth, run_iv, run_rdd, triangular
+from graphstat.ivrdd import first_stage_f, local_linear, rd_bandwidth, run_iv, run_rdd, triangular
 
 
 def iv_data(n=600, effect=1.5, strength=0.8, confound=0.9, seed=9, second=False, bad=0.0):

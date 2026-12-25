@@ -1,5 +1,6 @@
-## 0.34.0
+## 0.35.0
 
-- Nine new analyses and tools: diversity of a community with ordination and PERMANOVA; hidden subgroups by finite mixtures and latent classes; PLS for wide data; process capability with tolerance intervals; monotone dose-response with Williams and Jonckheere; 3 + 3 against the continual reassessment method, simulated; and plate position, which tests whether the edge, a gradient or where a well sits is moving your readings.
-- **Group and Summarise** in Data Tools: group a table by one or two columns and get n, mean, SD, median and more as a new table in one step.
-- **Learn** in the Help menu replaces the quick tour: twelve lessons that drive the program itself and tick each step off as you do it, a "Show me how" panel on every analysis dialog with a worked example, and a printable quick start sheet. All offline.
+- Eight new analyses: structural equation models with latent factors; flexible spline survival and shared frailty for clustered follow-up; instrumental variables and regression discontinuity; cluster-randomised trials, with the number of clusters a next study would need; meta-analysis of diagnostic tests with a summary ROC curve; and compositional data, which handles parts of a whole by their ratios and shows what the raw percentages would have told you instead.
+- **Prediction calculator**: fit a model to your columns, type the values you care about, and read off the prediction with its interval, plus a table of predictions you can print.
+- Three new graphs: a **mosaic** where every tile's area is its count and the colour says how far it sits from independence, a **treemap**, and a **waffle** of a hundred squares.
+- Two more lessons in the Learn panel, and a "Show me how" entry for each of the new analyses.

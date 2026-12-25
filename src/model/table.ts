@@ -969,7 +969,7 @@ export const NESTED_SAMPLES: { id: string; label: string; description: string; b
 ];
 
 /** Samples that open with another graph type than the default one. */
-export const SAMPLE_GRAPH: Record<string, Graph['type']> = { mvSuperplot: 'superplot', ddClinics: 'dumbbell', mvStages: 'flow', mvSurface: 'contour', xyShare: 'stackedArea', mvSoil: 'ternary', pwWeek: 'waffle', pwBudget: 'treemap', ctTrend: 'mosaic' };
+export const SAMPLE_GRAPH: Record<string, Graph['type']> = { mvSuperplot: 'superplot', ddClinics: 'dumbbell', mvStages: 'flow', mvSurface: 'contour', xyShare: 'stackedArea', mvSoil: 'ternary', pwWeek: 'waffle', ctTrend: 'mosaic' };
 
 export const MULTIVAR_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
   {

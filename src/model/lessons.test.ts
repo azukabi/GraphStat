@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS, doneSteps, lessonById, quickStartHtml } from './lessons';
-import { howTo } from './howTo';
+import { WRITTEN_HOWTO, howTo } from './howTo';
 import { ANALYSES } from './analyses';
 import { findSample } from './gallery';
 import { emptyProject } from './store';
@@ -89,6 +89,27 @@ describe('show me how', () => {
       const ex = howTo(t).example!;
       expect(ex.expect.length).toBeGreaterThanOrEqual(2);
       expect(ex.label.length).toBeGreaterThan(3);
+    }
+  });
+});
+
+describe('0.35 lessons and how-to entries', () => {
+  it('explains every analysis added in 0.35 in its own words', () => {
+    for (const type of ['sem', 'flexsurv', 'frailty', 'iv', 'rdd', 'crt', 'dta', 'composition', 'predictcalc'] as const) {
+      expect(WRITTEN_HOWTO).toContain(type);
+      const h = howTo(type);
+      expect(h.look.length).toBeGreaterThanOrEqual(3);
+      expect(h.watch.length).toBeGreaterThanOrEqual(3);
+      expect(h.needs.length).toBeGreaterThan(40);
+    }
+  });
+
+  it('adds the two new lessons, each with steps that can finish', () => {
+    for (const id of ['predict', 'partsgraph']) {
+      const lesson = LESSONS.find((l) => l.id === id);
+      expect(lesson, id).toBeTruthy();
+      expect((lesson as NonNullable<typeof lesson>).steps.length).toBe(5);
+      for (const s of (lesson as NonNullable<typeof lesson>).steps) expect(s.say.length).toBeGreaterThan(20);
     }
   });
 });

@@ -1761,9 +1761,9 @@ await step('0.35: mosaic, treemap and waffle', async () => {
   await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'A working week' }).last().click();
   await win.locator('.waffle-graph').waitFor({ timeout: 30000 });
   await shot('680-waffle');
-  await sendCmd('help.samples');
-  await win.locator('.gallery-item[data-sample="pwBudget"] .gallery-open').click();
-  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Lab budget' }).last().click();
+  await sendCmd('change.graphType');
+  await win.locator('.cgt-icon[aria-label="Treemap (one rectangle per part)"]').click();
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
   await win.locator('.treemap-graph').waitFor({ timeout: 30000 });
   await shot('681-treemap');
   await sendCmd('help.samples');
