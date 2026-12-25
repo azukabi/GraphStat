@@ -120,6 +120,8 @@ ANALYSES = {
     "escalation": "escalation.run_escalation",
     "plateeffect": "plateeffect.run_plateeffect",
     "sem": "sem.run_sem",
+    "flexsurv": "flexsurv.run_flexsurv",
+    "frailty": "flexsurv.run_frailty",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",

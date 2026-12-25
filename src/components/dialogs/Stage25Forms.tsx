@@ -103,6 +103,17 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'risk', label: 'True chance of harm you want to assume', def: 'Chance of harm' },
     { key: 'skeleton', label: 'Your guess for the CRM', def: 'Guess', optional: true },
   ],
+  flexsurv: [
+    { key: 'time', label: 'Time to the event, or to when you last saw them', def: 'Time' },
+    { key: 'event', label: 'Event: 1 for the event, 0 for still well', def: 'Event' },
+    { key: 'group', label: 'Group to compare', def: 'Group', optional: true },
+  ],
+  frailty: [
+    { key: 'time', label: 'Time to the event, or to when you last saw them', def: 'Time' },
+    { key: 'event', label: 'Event: 1 for the event, 0 for still well', def: 'Event' },
+    { key: 'cluster', label: 'Cluster the subject belongs to', def: 'Cluster' },
+    { key: 'group', label: 'Group to compare', def: 'Group', optional: true },
+  ],
   plateeffect: [
     { key: 'row', label: 'Row (A, B, C or 1, 2, 3)', def: 'Row' },
     { key: 'column', label: 'Column', def: 'Column' },

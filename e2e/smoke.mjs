@@ -1738,6 +1738,32 @@ await step('0.34: 3 + 3 against the CRM', async () => {
   await win.locator('.res-table').getByText('It recommended', { exact: false }).first().waitFor();
   await shot('640-escalation-trial');
 });
+await step('0.35: a survival curve that bends', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvHealing"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.flexsurv-form').waitFor();
+  await shot('655-flexsurv-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Interior knots chosen', { exact: false }).first().waitFor({ timeout: 180000 });
+  await shot('656-flexsurv-knots');
+  await win.locator('.tab', { hasText: 'fitted curve' }).click();
+  await win.locator('.curves-chart, .spec-chart').first().waitFor();
+  await shot('657-flexsurv-curve');
+});
+await step('0.35: survival in clusters', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvWards"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.frailty-form').waitFor();
+  await shot('658-frailty-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Frailty variance', { exact: false }).first().waitFor({ timeout: 180000 });
+  await shot('659-frailty-clusters');
+  await win.locator('.tab', { hasText: 'within a cluster' }).click();
+  await win.locator('.res-table').getByText('Hazard ratio', { exact: false }).first().waitFor();
+  await shot('660-frailty-hazard');
+});
 await step('0.35: factors you cannot measure', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvFactors"] .gallery-analyze').click();

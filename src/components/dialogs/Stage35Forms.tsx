@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Field } from '../Modal';
 import type { AnalysisType } from '../../model/types';
 import type { Stage11Props } from './Stage11Forms';
+import { RoleColumns } from './Stage25Forms';
 
 const FACTOR_COUNT = [1, 2, 3, 4];
 
@@ -126,6 +127,42 @@ function SemForm({ params, set, names: cols }: Stage11Props) {
   );
 }
 
+function FlexSurvForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form flexsurv-form">
+      <p className="muted">
+        The curve is fitted on the log cumulative hazard scale, where survival data lie nearest to a straight line, and the
+        knots let it bend. More knots always fit better, so the program chooses as many as AIC says are earned.
+      </p>
+      <RoleColumns type="flexsurv" {...p} />
+      <Field label="Interior knots">
+        <select className="inp fs-knots" value={String(params.knots ?? 'auto')} onChange={(e) => set({ knots: e.target.value === 'auto' ? 'auto' : Number(e.target.value) })}>
+          <option value="auto">Let AIC choose (0 to 3)</option>
+          <option value="0">None: a Weibull curve</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+      </Field>
+    </div>
+  );
+}
+
+function FrailtyForm(p: Stage11Props) {
+  return (
+    <div className="form frailty-form">
+      <p className="muted">
+        Each cluster gets its own multiplier on the hazard, drawn from a gamma with a mean of 1. Three clusters is the bare
+        minimum and ten or more is where the spread between them can be pinned down.
+      </p>
+      <RoleColumns type="frailty" {...p} />
+    </div>
+  );
+}
+
 export const STAGE35_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   sem: SemForm,
+  flexsurv: FlexSurvForm,
+  frailty: FrailtyForm,
 };

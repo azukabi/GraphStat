@@ -229,6 +229,21 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('These numbers hold only for the chances you typed. Try a second, less favourable set before settling on a design: a rule that wins under one assumption can lose under another.');
       break;
     }
+    case 'flexsurv': {
+      const k = n(values.knots);
+      if (k !== null) out.push(k > 0
+        ? `The curve needed ${k} interior ${k === 1 ? 'knot' : 'knots'}, so its shape is not one a Weibull could hold.`
+        : 'A plain Weibull curve fitted as well as anything more flexible.');
+      break;
+    }
+    case 'frailty': {
+      const v = n(values.frailty);
+      const pv = n(values.frailtyP);
+      if (v !== null && pv !== null) out.push(pv < 0.05
+        ? `The clusters differ (frailty variance ${v.toPrecision(3)}, P = ${pv < 0.0001 ? '< 0.0001' : pv.toPrecision(2)}), so ignoring them would make the intervals too narrow.`
+        : 'Nothing here says the clusters differ.');
+      break;
+    }
     case 'sem': {
       const cfi = n(values.cfi);
       const rmsea = n(values.rmsea);

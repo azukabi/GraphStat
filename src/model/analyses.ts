@@ -565,6 +565,18 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { nboot: 2000, seed: 5, ciLevel: 0.95, standardise: false },
   },
   {
+    type: 'flexsurv', label: 'Flexible survival curve (splines)', group: 'Time to event',
+    description: 'A smooth survival curve fitted on the log cumulative hazard scale, so the shape follows the data instead of being forced into a Weibull. Chooses how many knots it needs by AIC, gives hazard ratios between groups, and can be read at any time, including between events.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { knots: 'auto' },
+  },
+  {
+    type: 'frailty', label: 'Survival in clusters (shared frailty)', group: 'Time to event',
+    description: 'Subjects from the same hospital, litter or family are not independent. Each cluster gets its own multiplier on the hazard, so the intervals tell the truth; reports how much the clusters differ, the agreement within a cluster, and hazard ratios as seen within one.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: {},
+  },
+  {
     type: 'sem', label: 'Factors you cannot measure (structural equation model)', group: 'Many variables',
     description: 'Each factor is something no single column measures \u2014 ability, satisfaction, inflammation \u2014 and several columns are its symptoms. Fits the measurement model and the arrows between the factors together, with standardised loadings, reliability, CFI, TLI, RMSEA, SRMR, where the model misfits, and a diagram.',
     minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1251,6 +1263,10 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Plate position in ${table.name}`;
     case 'sem':
       return `Factor model of ${table.name}`;
+    case 'flexsurv':
+      return `Flexible survival curve of ${table.name}`;
+    case 'frailty':
+      return `Clustered survival in ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1620,6 +1636,8 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'MANOVA (several outcomes)', type: 'manova' },
       { label: 'Mediation analysis', type: 'mediation' },
       { label: 'Path model (several mediators)', type: 'pathmodel' },
+      { label: 'Flexible survival curve (splines)', type: 'flexsurv' },
+      { label: 'Survival in clusters (shared frailty)', type: 'frailty' },
       { label: 'Factors you cannot measure (structural equation model)', type: 'sem' },
       { label: 'Communities and diversity', type: 'diversity' },
       { label: 'Hidden subgroups in numbers (finite mixture)', type: 'mixture' },
