@@ -565,6 +565,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { nboot: 2000, seed: 5, ciLevel: 0.95, standardise: false },
   },
   {
+    type: 'predictcalc', label: 'Prediction calculator', group: 'Many variables',
+    description: 'Fit a model to the columns you choose, then type the values you care about and read off what the model predicts, with an interval around it. Measured outcomes, yes/no outcomes and counts. The last tab is a table you can print and take with you.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { family: 'linear', conf: 95 },
+  },
+  {
     type: 'composition', label: 'Parts of a whole (compositional data)', group: 'Many variables',
     description: 'Percentages that add to 100 are not ordinary numbers: one part cannot rise without another falling. Works in log-ratios instead \u2014 the geometric centre of each group, which parts keep their ratio, a map by Aitchison distance, PERMANOVA between groups, and a tab showing what the raw percentages would have told you.',
     minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1303,6 +1309,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Pooled test accuracy from ${table.name}`;
     case 'composition':
       return `Parts of a whole in ${table.name}`;
+    case 'predictcalc':
+      return `Prediction calculator for ${table.name}`;
     case 'rdd':
       return `Jump at a cutoff in ${table.name}`;
     case 'frailty':
@@ -1677,6 +1685,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Mediation analysis', type: 'mediation' },
       { label: 'Path model (several mediators)', type: 'pathmodel' },
       { label: 'Parts of a whole (compositional data)', type: 'composition' },
+      { label: 'Prediction calculator', type: 'predictcalc' },
       { label: 'Pooling studies of a diagnostic test', type: 'dta' },
       { label: 'Trial that randomised clusters', type: 'crt' },
       { label: 'Instrumental variables (two-stage least squares)', type: 'iv' },

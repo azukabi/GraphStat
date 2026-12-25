@@ -126,6 +126,7 @@ ANALYSES = {
     "rdd": "causal.run_rdd",
     "crt": "crt.run_crt",
     "dta": "dta.run_dta",
+    "predictcalc": "predictcalc.run_predict",
     "composition": "composition.run_composition",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",

@@ -1738,6 +1738,23 @@ await step('0.34: 3 + 3 against the CRM', async () => {
   await win.locator('.res-table').getByText('It recommended', { exact: false }).first().waitFor();
   await shot('640-escalation-trial');
 });
+await step('0.35: prediction calculator', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvWalk"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.predict-form').waitFor();
+  await win.locator('.pc-row', { hasText: 'Dose (mg)' }).locator('.pc-at').fill('12');
+  await win.locator('.pc-row', { hasText: 'Weeks on treatment' }).locator('.pc-at').fill('8');
+  await win.locator('.pc-row', { hasText: 'Site' }).locator('.pc-at').selectOption('Oakfield');
+  await shot('683-predict-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Predicted value', { exact: false }).first().waitFor({ timeout: 180000 });
+  await shot('684-predict-answer');
+  await win.locator('.tab', { hasText: 'moves the answer' }).click();
+  await shot('685-predict-moves');
+  await win.locator('.tab', { hasText: 'to print' }).click();
+  await shot('686-predict-table');
+});
 await step('0.35: mosaic, treemap and waffle', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="pwWeek"] .gallery-open').click();

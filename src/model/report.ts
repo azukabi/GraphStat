@@ -123,6 +123,12 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'escalation':
       s.push(`Operating characteristics of the 3 + 3 design and of a one-parameter continual reassessment method (power model, normal prior on the model parameter, no dose skipping, target toxicity ${Number(p.target ?? 0.25)}) were obtained from ${Number(p.sims ?? 1000)} simulated trials under the stated true toxicity probabilities, with cohorts of ${Number(p.cohort ?? 3)} and at most ${Number(p.mostPatients ?? 30)} patients for the CRM.`);
       break;
+    case 'predictcalc': {
+      const fam = String(p.family ?? 'linear');
+      const how = fam === 'logistic' ? 'logistic regression' : fam === 'poisson' ? 'Poisson regression with a log link' : 'ordinary least squares';
+      s.push(`Predictions were read off a model fitted by ${how} to the chosen columns, with ${Number(p.conf ?? 95)}% intervals. Categorical columns entered as indicator variables against their first level, and any value left blank was held at its average in the data.`);
+      break;
+    }
     case 'composition':
       s.push(`The data were treated as compositions: rows were closed to a constant sum, zeros replaced multiplicatively at ${Number(p.zeroFraction ?? 0.65)} of the smallest observed part, and the analysis carried out on centred log-ratios. Groups were compared by PERMANOVA on Aitchison distances with ${Number(p.reps ?? 999)} permutations, and individual parts by tests on their centred log-ratios with Benjamini-Hochberg q values.`);
       break;

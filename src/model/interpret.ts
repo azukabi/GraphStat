@@ -229,6 +229,17 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('These numbers hold only for the chances you typed. Try a second, less favourable set before settling on a design: a rule that wins under one assumption can lose under another.');
       break;
     }
+    case 'predictcalc': {
+      const pv = n(values.predicted);
+      const lo = n(values.lowCI);
+      const hi = n(values.highCI);
+      if (pv !== null && lo !== null && hi !== null) {
+        const unit = values.family === 'logistic' ? '%' : '';
+        out.push(`At the values you set the model predicts ${pv.toPrecision(4)}${unit}, and the data are consistent with anything from ${lo.toPrecision(4)}${unit} to ${hi.toPrecision(4)}${unit}.`);
+      }
+      out.push('A prediction is only as good as the model behind it: check the second tab before quoting the number.');
+      break;
+    }
     case 'composition': {
       const gp = n(values.groupP);
       if (gp !== null) out.push(gp < 0.05 ? 'The groups differ in make-up, judged on the ratios between the parts.' : 'Nothing here says the groups differ in make-up.');

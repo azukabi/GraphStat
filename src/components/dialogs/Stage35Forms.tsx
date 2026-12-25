@@ -269,6 +269,89 @@ function CompositionForm({ params, set, names: cols }: Stage11Props) {
   );
 }
 
+function PredictForm({ params, set, names: cols, levels }: Stage11Props) {
+  const outcome = String(params.outcome ?? cols[0] ?? '');
+  const rest = cols.filter((c) => c !== outcome);
+  const chosen = (params.predictors as string[] | undefined) ?? rest;
+  const family = String(params.family ?? 'linear');
+  const at = (params.at as Record<string, string> | undefined) ?? {};
+  const setAt = (key: string, v: string) => set({ at: { ...at, [key]: v } });
+  const outLevels = levels[outcome] ?? [];
+  return (
+    <div className="form predict-form">
+      <Field label="What you want to predict">
+        <select className="inp pc-outcome" value={outcome} onChange={(e) => set({ outcome: e.target.value, predictors: undefined, at: {} })}>
+          {cols.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="What kind of outcome it is">
+        <select className="inp pc-family" value={family} onChange={(e) => set({ family: e.target.value })}>
+          <option value="linear">A measured number</option>
+          <option value="logistic">A yes/no answer</option>
+          <option value="poisson">A count of events</option>
+        </select>
+      </Field>
+      {family === 'logistic' && outLevels.length ? (
+        <Field label="Which answer counts as the event">
+          <select className="inp pc-event" value={String(params.event ?? outLevels[outLevels.length - 1])} onChange={(e) => set({ event: e.target.value })}>
+            {outLevels.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </Field>
+      ) : null}
+      <p className="muted">Tick the columns to predict from, then type the values you want the prediction for. Anything left blank is held at its average in the data.</p>
+      <div className="pc-list">
+        {rest.map((c) => {
+          const on = chosen.includes(c);
+          const key = `col${cols.indexOf(c)}`;
+          const lv = levels[c] ?? [];
+          return (
+            <div key={c} className="pc-row">
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={on}
+                  onChange={(e) => set({ predictors: e.target.checked ? [...chosen, c] : chosen.filter((x) => x !== c) })}
+                />{' '}
+                {c}
+              </label>
+              {on ? (
+                lv.length ? (
+                  <select className="inp pc-at" value={at[key] ?? ''} onChange={(e) => setAt(key, e.target.value)}>
+                    <option value="">(the first group)</option>
+                    {lv.map((l) => (
+                      <option key={l} value={l}>
+                        {l}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input className="inp pc-at" value={at[key] ?? ''} placeholder="average" onChange={(e) => setAt(key, e.target.value)} />
+                )
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+      <Field label="How sure the interval should be">
+        <select className="inp pc-conf" value={String(params.conf ?? 95)} onChange={(e) => set({ conf: Number(e.target.value) })}>
+          <option value="80">80%</option>
+          <option value="90">90%</option>
+          <option value="95">95%</option>
+          <option value="99">99%</option>
+        </select>
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE35_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   sem: SemForm,
   flexsurv: FlexSurvForm,
@@ -278,4 +361,5 @@ export const STAGE35_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   crt: CrtForm,
   dta: DtaForm,
   composition: CompositionForm,
+  predictcalc: PredictForm,
 };
