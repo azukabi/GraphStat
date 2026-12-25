@@ -117,6 +117,7 @@ ANALYSES = {
     "pls": "pls.run_pls",
     "capability": "capability.run_capability",
     "trend": "trend.run_trend",
+    "escalation": "escalation.run_escalation",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",

@@ -1720,6 +1720,24 @@ await step('0.34: the lowest dose that does anything', async () => {
   await win.locator('.spec-chart').first().waitFor();
   await shot('636-isotonic-fit');
 });
+await step('0.34: 3 + 3 against the CRM', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvEscalate"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.escalation-form').waitFor();
+  await win.locator('.es-sims').selectOption('500');
+  await shot('637-escalation-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Dose closest to the target', { exact: false }).first().waitFor({ timeout: 180000 });
+  await win.locator('.bars-chart').first().waitFor();
+  await shot('638-escalation-picks');
+  await win.locator('.tab', { hasText: 'What it costs' }).click();
+  await win.locator('.res-table').getByText('Patients harmed', { exact: false }).first().waitFor();
+  await shot('639-escalation-cost');
+  await win.locator('.tab', { hasText: 'One trial of each' }).click();
+  await win.locator('.res-table').getByText('It recommended', { exact: false }).first().waitFor();
+  await shot('640-escalation-trial');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

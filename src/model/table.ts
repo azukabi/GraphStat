@@ -1290,6 +1290,16 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvEscalate',
+    label: 'Five doses with assumed chances of harm',
+    description: 'An invented first-in-human ladder: five doses and the chance of harm you want to assume at each. Try Dose escalation.',
+    build: () =>
+      makeMultivarTable('Dose escalation plan', [
+        { title: 'Dose', values: ['10 mg', '20 mg', '40 mg', '80 mg', '160 mg'] },
+        { title: 'Chance of harm', values: [0.02, 0.06, 0.15, 0.28, 0.45] },
+      ]),
+  },
+  {
     id: 'mvCompeting',
     label: 'Competing risks: relapse or death, two treatments',
     description: 'Months to relapse (code 1) or death without relapse (code 2) for 120 invented patients; 0 = still in follow-up. Try Competing risks.',

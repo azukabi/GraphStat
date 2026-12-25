@@ -98,6 +98,11 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'value', label: 'What was measured', def: 'Response' },
     { key: 'dose', label: 'Dose (the control first)', def: 'Dose' },
   ],
+  escalation: [
+    { key: 'dose', label: 'Dose', def: 'Dose' },
+    { key: 'risk', label: 'True chance of harm you want to assume', def: 'Chance of harm' },
+    { key: 'skeleton', label: 'Your guess for the CRM', def: 'Guess', optional: true },
+  ],
   netmeta: [
     { key: 'study', label: 'Study', def: 'Study', optional: true },
     { key: 'treatment1', label: 'First treatment', def: 'Treatment 1' },

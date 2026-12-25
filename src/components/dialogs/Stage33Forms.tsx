@@ -452,6 +452,52 @@ function TrendForm(p: Stage11Props) {
   );
 }
 
+function EscalationForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form escalation-form">
+      <p className="muted">
+        One row per dose, lowest first, with the chance of harm you want to assume at that dose, written as 0.25 for a
+        quarter. Nothing here is measured data: this is a rehearsal, run before anyone is treated.
+      </p>
+      <RoleColumns type="escalation" {...p} />
+      <Field label="Chance of harm you are aiming at">
+        <select className="inp es-target" value={String(params.target ?? 0.25)} onChange={(e) => set({ target: Number(e.target.value) })}>
+          <option value="0.17">About 1 in 6 (0.17)</option>
+          <option value="0.2">1 in 5 (0.20)</option>
+          <option value="0.25">1 in 4 (0.25)</option>
+          <option value="0.33">1 in 3 (0.33)</option>
+        </select>
+      </Field>
+      <Field label="Patients per cohort">
+        <select className="inp es-cohort" value={String(params.cohort ?? 3)} onChange={(e) => set({ cohort: Number(e.target.value) })}>
+          {[1, 2, 3, 4, 5, 6].map((k) => (
+            <option key={k} value={k}>
+              {k}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Most patients the CRM may treat">
+        <select className="inp es-most" value={String(params.mostPatients ?? 30)} onChange={(e) => set({ mostPatients: Number(e.target.value) })}>
+          {[18, 24, 30, 36, 48, 60].map((k) => (
+            <option key={k} value={k}>
+              {k}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Trials to simulate">
+        <select className="inp es-sims" value={String(params.sims ?? 1000)} onChange={(e) => set({ sims: Number(e.target.value) })}>
+          <option value="500">500 (quick)</option>
+          <option value="1000">1000</option>
+          <option value="4000">4000 (slow, steadier numbers)</option>
+        </select>
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
   clogit: ClogitForm,
@@ -467,4 +513,5 @@ export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   pls: PlsForm,
   capability: CapabilityForm,
   trend: TrendForm,
+  escalation: EscalationForm,
 };

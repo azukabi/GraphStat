@@ -601,6 +601,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { direction: 'auto', alpha: 0.05, reps: 1999, seed: 17 },
   },
   {
+    type: 'escalation', label: 'Dose escalation: 3 + 3 against CRM', group: 'Study planning',
+    description: 'Run both escalation rules against doses whose true chance of harm you state, many times over: which dose each rule recommends, how many patients it treats, how many are harmed, and how often it stops with no dose at all.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { target: 0.25, cohort: 3, mostPatients: 30, sims: 1000, seed: 23 },
+  },
+  {
     type: 'elisa', label: 'Standard curve assay (ELISA)', group: 'Many variables',
     description: 'Plate assays such as ELISA: subtract the blank, fit a 4PL, 5PL or straight standard curve, read each sample off it, multiply by the dilution and compare the groups.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1227,6 +1233,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Tolerance and capability of ${table.name}`;
     case 'trend':
       return `Dose trend in ${table.name}`;
+    case 'escalation':
+      return `Dose escalation from ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1681,7 +1689,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'One series, before and after a change', type: 'its' },
     ],
   },
-  { label: 'Study planning', items: [{ label: 'Interim looks: when a study may stop', type: 'interim' }, { label: 'Sample size from a pilot', type: 'pilotn' }] },
+  { label: 'Study planning', items: [{ label: 'Interim looks: when a study may stop', type: 'interim' }, { label: 'Sample size from a pilot', type: 'pilotn' }, { label: 'Dose escalation: 3 + 3 against CRM', type: 'escalation' }] },
   { label: 'Simulate data', items: [{ label: 'Simulate XY data', type: 'simXY' }, { label: 'Simulate column data', type: 'simColumn' }, { label: 'Simulate 2x2 contingency table', type: 'sim2x2' }, { label: 'Monte Carlo analysis', type: 'montecarlo' }] },
   {
     label: 'Lab assays',

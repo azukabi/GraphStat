@@ -222,6 +222,13 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
         : 'Even the highest dose does not differ from the control, so no lowest effective dose can be named.');
       break;
     }
+    case 'escalation': {
+      const crm = n(values.crmRight);
+      const three = n(values.threeRight);
+      if (crm !== null && three !== null) out.push(`Against the chances of harm you assumed, the CRM recommends ${values.best} in ${crm.toFixed(0)}% of trials and 3 + 3 in ${three.toFixed(0)}%.`);
+      out.push('These numbers hold only for the chances you typed. Try a second, less favourable set before settling on a design: a rule that wins under one assumption can lose under another.');
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);
