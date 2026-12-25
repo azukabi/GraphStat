@@ -103,6 +103,13 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'risk', label: 'True chance of harm you want to assume', def: 'Chance of harm' },
     { key: 'skeleton', label: 'Your guess for the CRM', def: 'Guess', optional: true },
   ],
+  dta: [
+    { key: 'study', label: 'Study', def: 'Study', optional: true },
+    { key: 'tp', label: 'True positives', def: 'TP' },
+    { key: 'fp', label: 'False positives', def: 'FP' },
+    { key: 'fn', label: 'False negatives', def: 'FN' },
+    { key: 'tn', label: 'True negatives', def: 'TN' },
+  ],
   crt: [
     { key: 'outcome', label: 'Outcome', def: 'Outcome' },
     { key: 'group', label: 'Arm the cluster was assigned to', def: 'Group' },

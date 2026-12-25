@@ -222,6 +222,18 @@ function CrtForm(p: Stage11Props) {
   );
 }
 
+function DtaForm(p: Stage11Props) {
+  return (
+    <div className="form dta-form">
+      <p className="muted">
+        One row per study, with its four counts: true positives, false positives, false negatives and true negatives. Counts,
+        not percentages. A study with an empty cell gets a half added to all four, which is what keeps its logits finite.
+      </p>
+      <RoleColumns type="dta" {...p} />
+    </div>
+  );
+}
+
 export const STAGE35_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   sem: SemForm,
   flexsurv: FlexSurvForm,
@@ -229,4 +241,5 @@ export const STAGE35_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   iv: IvForm,
   rdd: RddForm,
   crt: CrtForm,
+  dta: DtaForm,
 };

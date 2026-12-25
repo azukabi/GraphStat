@@ -229,6 +229,15 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('These numbers hold only for the chances you typed. Try a second, less favourable set before settling on a design: a rule that wins under one assumption can lose under another.');
       break;
     }
+    case 'dta': {
+      const se = n(values.sens);
+      const sp = n(values.spec);
+      const lp = n(values.lrPos);
+      const ln = n(values.lrNeg);
+      if (se !== null && sp !== null) out.push(`Pooled across the studies, the test finds ${se.toFixed(0)}% of those with the condition and clears ${sp.toFixed(0)}% of those without.`);
+      if (lp !== null && ln !== null && lp < 10 && ln > 0.1) out.push('Neither likelihood ratio is decisive on its own, so the test belongs beside other evidence.');
+      break;
+    }
     case 'crt': {
       const icc = n(values.icc);
       const de = n(values.designEffect);

@@ -1738,6 +1738,22 @@ await step('0.34: 3 + 3 against the CRM', async () => {
   await win.locator('.res-table').getByText('It recommended', { exact: false }).first().waitFor();
   await shot('640-escalation-trial');
 });
+await step('0.35: pooling studies of one test', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvTestStudies"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.dta-form').waitFor();
+  await shot('671-dta-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Study 1', { exact: false }).first().waitFor({ timeout: 180000 });
+  await shot('672-dta-studies');
+  await win.locator('.tab', { hasText: 'The pooled test' }).click();
+  await win.locator('.res-table').getByText('Positive likelihood ratio', { exact: false }).first().waitFor();
+  await shot('673-dta-pooled');
+  await win.locator('.tab', { hasText: 'summary ROC' }).click();
+  await win.locator('.curves-chart, .spec-chart').first().waitFor();
+  await shot('674-dta-sroc');
+});
 await step('0.35: a trial that randomised whole schools', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvSchools"] .gallery-analyze').click();

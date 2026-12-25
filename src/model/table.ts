@@ -1300,6 +1300,19 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvTestStudies',
+    label: 'Sixteen studies of one rapid test',
+    description: 'Invented counts from 16 studies of the same rapid test, at slightly different thresholds. Try Pooling studies of a diagnostic test.',
+    build: () =>
+      makeMultivarTable('Test accuracy studies', [
+        { title: "Study", values: ["Study 1", "Study 2", "Study 3", "Study 4", "Study 5", "Study 6", "Study 7", "Study 8", "Study 9", "Study 10", "Study 11", "Study 12", "Study 13", "Study 14", "Study 15", "Study 16"] },
+        { title: "TP", values: [102, 77, 32, 147, 114, 89, 121, 64, 60, 39, 123, 107, 65, 31, 98, 123] },
+        { title: "FP", values: [11, 35, 1, 31, 11, 4, 20, 6, 0, 14, 30, 45, 43, 3, 15, 29] },
+        { title: "FN", values: [26, 7, 14, 10, 11, 35, 14, 28, 27, 6, 18, 4, 11, 35, 18, 11] },
+        { title: "TN", values: [188, 145, 65, 123, 52, 84, 91, 97, 87, 151, 183, 124, 106, 115, 187, 85] },
+      ]),
+  },
+  {
     id: 'mvSchools',
     label: 'A handwashing programme in 26 schools',
     description: 'Invented days absent for pupils in 26 schools, the programme given to whole schools. Try Trial that randomised clusters.',

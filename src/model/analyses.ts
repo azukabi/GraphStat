@@ -565,6 +565,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { nboot: 2000, seed: 5, ciLevel: 0.95, standardise: false },
   },
   {
+    type: 'dta', label: 'Pooling studies of a diagnostic test', group: 'Many variables',
+    description: 'Sensitivity and specificity pooled together by a bivariate random-effects model, since a looser threshold raises one and lowers the other. Gives each study, the pooled pair with likelihood ratios, how much the studies differ, the range the next study would land in, and the summary ROC curve.',
+    minSets: 4, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: {},
+  },
+  {
     type: 'crt', label: 'Trial that randomised clusters', group: 'Study planning',
     description: 'For a trial that assigned schools, wards or villages instead of people: the intraclass correlation with its interval, the design effect, what the trial is worth in independent subjects, the answer by cluster summary, mixed model and permutation beside the naive one, and how many clusters the next trial would need.',
     minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1287,6 +1293,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Instrumental variables in ${table.name}`;
     case 'crt':
       return `Cluster trial in ${table.name}`;
+    case 'dta':
+      return `Pooled test accuracy from ${table.name}`;
     case 'rdd':
       return `Jump at a cutoff in ${table.name}`;
     case 'frailty':
@@ -1660,6 +1668,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'MANOVA (several outcomes)', type: 'manova' },
       { label: 'Mediation analysis', type: 'mediation' },
       { label: 'Path model (several mediators)', type: 'pathmodel' },
+      { label: 'Pooling studies of a diagnostic test', type: 'dta' },
       { label: 'Trial that randomised clusters', type: 'crt' },
       { label: 'Instrumental variables (two-stage least squares)', type: 'iv' },
       { label: 'Jump at a cutoff (regression discontinuity)', type: 'rdd' },
