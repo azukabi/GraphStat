@@ -531,7 +531,7 @@ async function buildMenu() {
       role: 'help',
       submenu: [
         item('GraphStat Help', 'help.pages', 'F1'),
-        item('Quick Tour', 'help.tour'),
+        item('Learn GraphStat', 'help.learn'),
         item('Sample Data Gallery…', 'help.samples'),
         item('Keyboard Shortcuts', 'help.shortcuts'),
         { type: 'separator' },

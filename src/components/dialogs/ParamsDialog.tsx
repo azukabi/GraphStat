@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { ShowMeHow } from './ShowMeHow';
 import { Field, Modal, NumberInput, Tabs } from '../Modal';
 import { closeDialog, edit, useStore } from '../../model/store';
 import { analysisDef, analysisName } from '../../model/analyses';
@@ -188,6 +189,7 @@ export function ParamsDialog({ analysisId, draft }: { analysisId?: Id; draft?: {
   return (
     <Modal title={`Parameters: ${def.label}`} onOk={ok} onCancel={closeDialog} width={640}>
       {body}
+      <ShowMeHow type={type} />
     </Modal>
   );
 }

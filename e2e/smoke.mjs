@@ -1738,6 +1738,32 @@ await step('0.34: 3 + 3 against the CRM', async () => {
   await win.locator('.res-table').getByText('It recommended', { exact: false }).first().waitFor();
   await shot('640-escalation-trial');
 });
+await step('0.34: the Learn panel teaches by doing', async () => {
+  await sendCmd('help.learn');
+  await win.locator('.learn-panel').waitFor();
+  await shot('647-learn-lessons');
+  await win.locator('.learn-item[data-lesson="first"]').click();
+  await win.locator('.learn-steps').waitFor();
+  await shot('648-learn-lesson');
+  await win.locator('.learn-next').click();
+  await win.locator('.learn-step.on').waitFor();
+  await win.locator('.learn-all').click();
+  await win.locator('.learn-list').waitFor();
+  await win.locator('.learn-close').click();
+  await win.locator('.learn-panel').waitFor({ state: 'detached' });
+});
+await step('0.34: show me how, inside an analysis dialog', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="twoGroups"] .gallery-open').click();
+  await win.locator('.g-cell').first().waitFor();
+  await sendCmd('analyze.new');
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.how-toggle').waitFor();
+  await win.locator('.how-toggle').click();
+  await win.locator('.how-body').getByText('What it needs', { exact: false }).first().waitFor();
+  await shot('649-show-me-how');
+  await win.locator('.modal').getByRole('button', { name: 'Cancel', exact: true }).click();
+});
 await step('0.34: group and summarise a table', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvPlateRead"] .gallery-open').click();

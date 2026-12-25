@@ -1,4 +1,4 @@
-// 0.23 dialogs: the data change log, help pages and the first-run tour.
+// 0.23 dialogs: the data change log and the help pages. The first-run tour became the Learn panel in 0.34.
 import { useMemo, useState } from 'react';
 import { Modal } from '../Modal';
 import { closeDialog, showToast, useStore } from '../../model/store';
@@ -109,36 +109,6 @@ export function HelpDialog({ page }: { page?: string }) {
               })}
             </div>
           )}
-        </div>
-      </div>
-    </Modal>
-  );
-}
-
-const TOUR = [
-  { title: 'Welcome to GraphStat', text: 'GraphStat keeps data, results and graphs together in one project. Change a number and every result and graph that uses it updates by itself.' },
-  { title: '1. Make a data table', text: 'Choose the kind of table that fits your experiment: Column for groups, XY for curves, Grouped for two factors, and so on. "Start with sample data" fills one in so you can try things.' },
-  { title: '2. Analyze', text: 'Press the Analyze button in the Stats group of the toolbar. Not sure which test? Analyze > Which Test? asks a few questions and suggests one.' },
-  { title: '3. Graph', text: 'Each table gets a graph straight away. Double-click any part of it to format it, or use Change Graph Type for another kind of graph.' },
-  { title: '4. Share', text: 'Put graphs on a figure page (Insert > Layout) at journal sizes, then export as PDF, TIFF or PNG. Ctrl+K finds any command by name.' },
-];
-
-export function TourDialog() {
-  const [i, setI] = useState(0);
-  const done = () => {
-    localStorage.setItem('gs.tourDone', '1');
-    closeDialog();
-  };
-  const last = i === TOUR.length - 1;
-  return (
-    <Modal title="Quick Tour" onCancel={done} onOk={last ? done : () => setI(i + 1)} okLabel={last ? 'Start' : 'Next'} width={520} extraButtons={i > 0 ? <button className="btn" onClick={() => setI(i - 1)}>Back</button> : undefined}>
-      <div className="tour-step">
-        <h2>{TOUR[i].title}</h2>
-        <p>{TOUR[i].text}</p>
-        <div className="tour-dots">
-          {TOUR.map((_, k) => (
-            <span key={k} className={k === i ? 'on' : ''} />
-          ))}
         </div>
       </div>
     </Modal>

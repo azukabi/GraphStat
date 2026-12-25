@@ -10,7 +10,7 @@ import { CaptionDialog } from './dialogs/Stage28b';
 import { StartTemplateDialog } from './dialogs/Stage28c';
 import { WorkflowDialog } from './dialogs/Stage28d';
 import { DataToolsDialog } from './dialogs/DataTools';
-import { openDialog, sheetKind, useStore } from '../model/store';
+import { openDialog, openLearn, sheetKind, useStore } from '../model/store';
 import { SheetNotes } from './SheetNotes';
 import { startLinks } from '../file/links';
 import { startCli } from '../file/cli';
@@ -34,12 +34,13 @@ import { ColorSchemeDialog, DefineSchemeDialog, FormatPointDialog, FormatTablePo
 import { runCommand, guardUnsaved } from '../actions';
 import { CommandPalette, CvdBanner, CvdFilters, PlateDialog, WhichTestDialog } from './dialogs/Stage21';
 import { CleaningDialog, PasteDialog, VersionsDialog } from './dialogs/Stage22';
-import { AuditDialog, HelpDialog, TourDialog } from './dialogs/Stage23';
+import { AuditDialog, HelpDialog } from './dialogs/Stage23';
 import { ElisaDialog, GalleryDialog } from './dialogs/Stage24';
 import { AssayDialog, FigureCheckDialog } from './dialogs/Stage25';
 import { ImportFolderDialog, ProjectSummaryDialog } from './dialogs/Stage25b';
 import { CellTintDialog, RScriptDialog } from './dialogs/Stage33';
 import { SummariseDialog } from './dialogs/Stage34';
+import { LearnPanel } from './LearnPanel';
 import { discardRecovery, openPath, recover, recoverable, save, startAutosave } from '../file/io';
 
 function Welcome() {
@@ -74,11 +75,9 @@ function Welcome() {
         <button className="btn welcome-gallery" onClick={() => openDialog({ kind: 'gallery' })}>
           Browse the sample data gallery
         </button>
-        {!localStorage.getItem('gs.tourDone') && (
-          <button className="btn welcome-tour" onClick={() => openDialog({ kind: 'tour' })}>
-            New here? Take the 1-minute tour
-          </button>
-        )}
+        <button className="btn welcome-tour" onClick={() => openLearn()}>
+          New here? Learn GraphStat step by step
+        </button>
         {recent.length > 0 && (
           <div className="welcome-recent">
             <div className="side-head">Recent projects</div>
@@ -233,8 +232,6 @@ function DialogHost() {
       return <AuditDialog />;
     case 'help':
       return <HelpDialog page={d.page} />;
-    case 'tour':
-      return <TourDialog />;
   }
 }
 
@@ -328,6 +325,7 @@ export function App() {
           {!kind && <Welcome />}
           {kind && <SheetNotes key={`n-${active}`} id={active!} />}
         </main>
+        <LearnPanel />
       </div>
       <DialogHost />
       <Toast />

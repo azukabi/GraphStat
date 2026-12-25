@@ -8,7 +8,7 @@ import { resultsSheets } from './file/resultsWorkbook';
 import { showSheetNotes } from './components/SheetNotes';
 import { readImportFile } from './file/importData';
 import { runOnce } from './stats/engine';
-import { closeDialog, deleteSheet, edit, emptyProject, loadProject, openDialog, redo, selectDrawing, selectedIds, setActive, setSnap, setTool, showToast, undo, useStore, type DrawTool } from './model/store';
+import { closeDialog, deleteSheet, edit, emptyProject, loadProject, openDialog, openLearn, redo, selectDrawing, selectedIds, setActive, setSnap, setTool, showToast, undo, useStore, type DrawTool } from './model/store';
 import type { AnalysisType, DataTable, Drawing, Graph, Id, Project } from './model/types';
 import UTIF from 'utif';
 import { copyGraphImage, exportGraph, graphSvg } from './graph/export';
@@ -418,7 +418,8 @@ export function runCommand(cmd: string) {
   if (cmd === 'file.versions') return openDialog({ kind: 'versions' });
   if (cmd === 'view.audit') return openDialog({ kind: 'audit' });
   if (cmd === 'help.pages') return openDialog({ kind: 'help' });
-  if (cmd === 'help.tour') return openDialog({ kind: 'tour' });
+  if (cmd === 'help.tour') return openLearn();
+  if (cmd === 'help.learn') return openLearn();
   if (cmd === 'file.exportPython') return void exportPythonScript(active);
   if (cmd.startsWith('view.cvd:')) {
     const mode = cmd.slice('view.cvd:'.length) as 'none' | 'deutan' | 'protan' | 'tritan' | 'gray';

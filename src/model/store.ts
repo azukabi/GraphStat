@@ -84,7 +84,6 @@ export type Dialog =
   | { kind: 'versions' }
   | { kind: 'audit' }
   | { kind: 'help'; page?: string }
-  | { kind: 'tour' }
   | { kind: 'elisa' }
   | { kind: 'assay'; type: import('./types').AnalysisType }
   | { kind: 'figureCheck'; layoutId: Id }
@@ -120,6 +119,8 @@ interface State {
   cvd: 'none' | 'deutan' | 'protan' | 'tritan' | 'gray';
   /** Rows lit up in a data table, after picking points on a graph (0.28; not saved). */
   picked: { tableId: Id; rows: number[] } | null;
+  /** The Learn panel (0.34): null when it is closed, lessonId '' for the list of lessons. */
+  learn: { lessonId: string; step: number } | null;
 }
 
 export function emptyProject(): Project {
@@ -143,7 +144,17 @@ export const useStore = create<State>(() => ({
   rulers: typeof localStorage !== 'undefined' && localStorage.getItem('gs.rulers') === '1',
   cvd: 'none',
   picked: null,
+  learn: null,
 }));
+
+/** Open the Learn panel: with no lesson, on the list of lessons. */
+export function openLearn(lessonId = '') {
+  set({ learn: { lessonId, step: 0 } });
+}
+
+export function closeLearn() {
+  set({ learn: null });
+}
 
 /** Light up these rows of a data table, or clear the lighting with null. */
 export function setPicked(picked: { tableId: Id; rows: number[] } | null) {
