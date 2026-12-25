@@ -1738,6 +1738,23 @@ await step('0.34: 3 + 3 against the CRM', async () => {
   await win.locator('.res-table').getByText('It recommended', { exact: false }).first().waitFor();
   await shot('640-escalation-trial');
 });
+await step('0.35: mosaic, treemap and waffle', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="pwWeek"] .gallery-open').click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'A working week' }).last().click();
+  await win.locator('.waffle-graph').waitFor({ timeout: 30000 });
+  await shot('680-waffle');
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="pwBudget"] .gallery-open').click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Lab budget' }).last().click();
+  await win.locator('.treemap-graph').waitFor({ timeout: 30000 });
+  await shot('681-treemap');
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="ctTrend"] .gallery-open').click();
+  await win.locator('.nav-section').nth(2).locator('.nav-item', { hasText: 'Response by dose' }).last().click();
+  await win.locator('.mosaic-graph').waitFor({ timeout: 30000 });
+  await shot('682-mosaic');
+});
 await step('0.35: parts of a whole', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvSoilParts"] .gallery-analyze').click();

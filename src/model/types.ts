@@ -120,7 +120,8 @@ export type ColumnGraphType =
   // survival family
   | 'survival' | 'survivalCI' | 'survivalPoints'
   // parts of whole family
-  | 'pie' | 'donut' | 'partsBar'
+  | 'pie' | 'donut' | 'partsBar' | 'treemap' | 'waffle'
+  | 'mosaic'
   // nested family
   | 'nestedScatter' | 'nestedMeans'
   // grouped family

@@ -909,6 +909,15 @@ export const PARTS_SAMPLES: { id: string; label: string; description: string; bu
         { title: 'South clinic', values: [188, 171, 66, 25] },
       ]),
   },
+  {
+    id: 'pwWeek',
+    label: 'How a working week is spent',
+    description: 'Invented hours in a 45-hour week, by the kind of work. Try a waffle chart or a treemap.',
+    build: () =>
+      makePartsTable('A working week', ['At the bench', 'Analysis', 'Writing', 'Meetings', 'Teaching', 'Admin'], [
+        { title: 'Hours', values: [16, 9, 7, 6, 4, 3] },
+      ]),
+  },
 ];
 
 export const ROC_SAMPLE = {
@@ -960,7 +969,7 @@ export const NESTED_SAMPLES: { id: string; label: string; description: string; b
 ];
 
 /** Samples that open with another graph type than the default one. */
-export const SAMPLE_GRAPH: Record<string, Graph['type']> = { mvSuperplot: 'superplot', ddClinics: 'dumbbell', mvStages: 'flow', mvSurface: 'contour', xyShare: 'stackedArea', mvSoil: 'ternary' };
+export const SAMPLE_GRAPH: Record<string, Graph['type']> = { mvSuperplot: 'superplot', ddClinics: 'dumbbell', mvStages: 'flow', mvSurface: 'contour', xyShare: 'stackedArea', mvSoil: 'ternary', pwWeek: 'waffle', pwBudget: 'treemap', ctTrend: 'mosaic' };
 
 export const MULTIVAR_SAMPLES: { id: string; label: string; description: string; build: () => DataTable }[] = [
   {

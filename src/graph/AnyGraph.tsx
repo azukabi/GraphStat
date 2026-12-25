@@ -16,6 +16,7 @@ import { UpSetGraph, VennGraph } from './SetsGraph';
 import { RidgeGraph } from './RidgeGraph';
 import { RadarGraph, SlopeGraph } from './SlopeRadar';
 import { DumbbellGraph, LollipopGraph } from './DumbbellGraph';
+import { MosaicGraph, TreemapGraph, WaffleGraph } from './PartsExtra';
 import { FlowGraph } from './FlowGraph';
 import { Scatter3D, TernaryGraph } from './Ternary3D';
 import { ContourGraph, StackedArea, SurfacePlot } from './SurfaceGraph';
@@ -33,6 +34,9 @@ export function AnyGraph({ graph, table, events, brackets, fits }: { graph: Grap
   if (graph.type === 'ternary' && table.kind === 'multivar') return <TernaryGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'scatter3d' && table.kind === 'multivar') return <Scatter3D graph={graph} table={table} events={events} />;
   if (graph.type === 'stackedArea' && table.kind === 'xy') return <StackedArea graph={graph} table={table} events={events} />;
+  if (graph.type === 'mosaic' && (table.kind === 'contingency' || table.kind === 'grouped')) return <MosaicGraph graph={graph} table={table} events={events} />;
+  if (graph.type === 'treemap') return <TreemapGraph graph={graph} table={table} events={events} />;
+  if (graph.type === 'waffle') return <WaffleGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'flow' && table.kind === 'multivar') return <FlowGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'dumbbell' && (table.kind === 'column' || table.kind === 'multivar')) return <DumbbellGraph graph={graph} table={table} events={events} />;
   if (graph.type === 'lollipop' && (table.kind === 'column' || table.kind === 'multivar')) return <LollipopGraph graph={graph} table={table} events={events} />;

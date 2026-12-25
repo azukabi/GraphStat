@@ -395,6 +395,34 @@ export function GraphTypeIcon({ type }: { type: Graph['type'] }) {
           <line x1={8} x2={44} y1={32} y2={32} stroke="#1b1b3a" />
         </svg>
       );
+    case 'mosaic':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          <rect x={6} y={6} width={16} height={14} fill="#0057ff" fillOpacity={0.45} stroke="#1b1b3a" strokeWidth={0.7} />
+          <rect x={6} y={21} width={16} height={9} fill="#0057ff" fillOpacity={0.18} stroke="#1b1b3a" strokeWidth={0.7} />
+          <rect x={23} y={6} width={9} height={8} fill="#ff1e56" fillOpacity={0.3} stroke="#1b1b3a" strokeWidth={0.7} />
+          <rect x={23} y={15} width={9} height={15} fill="#ff1e56" fillOpacity={0.5} stroke="#1b1b3a" strokeWidth={0.7} />
+          <rect x={33} y={6} width={9} height={18} fill="#9aa1a9" fillOpacity={0.35} stroke="#1b1b3a" strokeWidth={0.7} />
+          <rect x={33} y={25} width={9} height={5} fill="#9aa1a9" fillOpacity={0.2} stroke="#1b1b3a" strokeWidth={0.7} />
+        </svg>
+      );
+    case 'treemap':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          <rect x={6} y={6} width={20} height={24} fill="#0057ff" fillOpacity={0.5} stroke="#fff" strokeWidth={1.2} />
+          <rect x={27} y={6} width={15} height={13} fill="#ff1e56" fillOpacity={0.5} stroke="#fff" strokeWidth={1.2} />
+          <rect x={27} y={20} width={8} height={10} fill="#00c2a8" fillOpacity={0.6} stroke="#fff" strokeWidth={1.2} />
+          <rect x={36} y={20} width={6} height={10} fill="#ffb300" fillOpacity={0.6} stroke="#fff" strokeWidth={1.2} />
+        </svg>
+      );
+    case 'waffle':
+      return (
+        <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>
+          {Array.from({ length: 25 }, (_, i) => (
+            <rect key={i} x={10 + (i % 5) * 6} y={6 + Math.floor(i / 5) * 6} width={5} height={5} rx={1} fill={i < 9 ? '#0057ff' : i < 16 ? '#ff1e56' : '#9aa1a9'} fillOpacity={0.75} />
+          ))}
+        </svg>
+      );
     case 'flow':
       return (
         <svg width="48" height="36" viewBox="0 0 48 36" aria-hidden>

@@ -374,6 +374,7 @@ export const GRAPH_CATALOG: Record<GraphFamily, { label: string; tabs: GraphTab[
           { id: 'groupedBar', label: 'Interleaved bars', rawOnly: false },
           { id: 'separatedBar', label: 'Separated bars', rawOnly: false },
           { id: 'stackedBar', label: 'Stacked bars', rawOnly: false },
+          { id: 'mosaic', label: 'Mosaic (every tile\u2019s area is its count)', rawOnly: false },
           { id: 'groupedLine', label: 'Points connected across rows', rawOnly: false },
         ],
       },
@@ -393,6 +394,7 @@ export const GRAPH_CATALOG: Record<GraphFamily, { label: string; tabs: GraphTab[
           { id: 'groupedBar', label: 'Interleaved bars', rawOnly: false },
           { id: 'separatedBar', label: 'Separated bars', rawOnly: false },
           { id: 'stackedBar', label: 'Stacked bars', rawOnly: false },
+          { id: 'mosaic', label: 'Mosaic (every tile\u2019s area is its count)', rawOnly: false },
         ],
       },
       { id: 'heat', label: 'Heat Map', plot: 'heat', types: [{ id: 'heatmap', label: 'Heat map', rawOnly: false }] },
@@ -409,6 +411,8 @@ export const GRAPH_CATALOG: Record<GraphFamily, { label: string; tabs: GraphTab[
           { id: 'pie', label: 'Pie chart', rawOnly: false },
           { id: 'donut', label: 'Donut chart', rawOnly: false },
           { id: 'partsBar', label: 'Stacked bar (100%)', rawOnly: false },
+          { id: 'treemap', label: 'Treemap (one rectangle per part)', rawOnly: false },
+          { id: 'waffle', label: 'Waffle (a hundred squares)', rawOnly: false },
         ],
       },
     ],
@@ -525,6 +529,9 @@ export function typeLabel(type: Graph['type']): string {
   if (type === 'scatter3d') return '3D scatter';
   if (type === 'stackedArea') return 'Stacked area';
   if (type === 'radar') return 'Radar chart';
+  if (type === 'mosaic') return 'Mosaic plot';
+  if (type === 'treemap') return 'Treemap';
+  if (type === 'waffle') return 'Waffle chart';
   for (const f of Object.values(GRAPH_CATALOG)) for (const t of f.tabs) for (const x of t.types) if (x.id === type) return x.label;
   return type;
 }
