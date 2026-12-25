@@ -381,6 +381,43 @@ function PlsForm(p: Stage11Props) {
   );
 }
 
+function CapabilityForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form capability-form">
+      <p className="muted">
+        A confidence interval says where the average sits. This says where the results themselves will fall, and
+        whether they fit the limits you were given. Subgroups are optional: with them, the short-term spread comes
+        from within a batch rather than from the whole run.
+      </p>
+      <RoleColumns type="capability" {...p} />
+      <Field label="The range should hold">
+        <select className="inp cap-coverage" value={String(params.coverage ?? 0.99)} onChange={(e) => set({ coverage: Number(e.target.value) })}>
+          <option value="0.9">90% of future results</option>
+          <option value="0.95">95% of future results</option>
+          <option value="0.99">99% of future results</option>
+        </select>
+      </Field>
+      <Field label="Confidence">
+        <select className="inp cap-confidence" value={String(params.confidence ?? 0.95)} onChange={(e) => set({ confidence: Number(e.target.value) })}>
+          <option value="0.9">90%</option>
+          <option value="0.95">95%</option>
+          <option value="0.99">99%</option>
+        </select>
+      </Field>
+      <Field label="Lower specification limit" hint="Leave blank if there is none.">
+        <input className="inp cap-lower" value={str(params.lower as string, '')} onChange={(e) => set({ lower: e.target.value })} />
+      </Field>
+      <Field label="Upper specification limit">
+        <input className="inp cap-upper" value={str(params.upper as string, '')} onChange={(e) => set({ upper: e.target.value })} />
+      </Field>
+      <Field label="Target" hint="Only used for Cpm.">
+        <input className="inp cap-target" value={str(params.target as string, '')} onChange={(e) => set({ target: e.target.value })} />
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
   clogit: ClogitForm,
@@ -394,4 +431,5 @@ export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   mixture: MixtureForm,
   latentclass: LatentClassForm,
   pls: PlsForm,
+  capability: CapabilityForm,
 };

@@ -589,6 +589,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { folds: 10, oneSe: true, seed: 6 },
   },
   {
+    type: 'capability', label: 'Where future results will fall (tolerance and capability)', group: 'Many variables',
+    description: 'The range that holds a stated share of future results, normal-based or distribution-free, and Cp, Cpk, Pp, Ppk and Cpm against your own specification limits, with the short-term spread taken from within subgroups.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { coverage: 0.99, confidence: 0.95 },
+  },
+  {
     type: 'elisa', label: 'Standard curve assay (ELISA)', group: 'Many variables',
     description: 'Plate assays such as ELISA: subtract the blank, fit a 4PL, 5PL or straight standard curve, read each sample off it, multiply by the dilution and compare the groups.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1211,6 +1217,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Latent classes in ${table.name}`;
     case 'pls':
       return `PLS regression of ${table.name}`;
+    case 'capability':
+      return `Tolerance and capability of ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1584,6 +1592,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Hidden subgroups in numbers (finite mixture)', type: 'mixture' },
       { label: 'Hidden subgroups in answers (latent class)', type: 'latentclass' },
       { label: 'Many correlated predictors (PLS regression)', type: 'pls' },
+      { label: 'Where future results will fall (tolerance and capability)', type: 'capability' },
       { label: 'Compare regression models (AICc table)', type: 'modelcomp' },
       { label: 'Mixed-effects logistic or Poisson regression', type: 'glmm' },
       { label: 'Partial correlation', type: 'partialcorr' },

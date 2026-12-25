@@ -202,6 +202,16 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('Q² is the honest number here, not R². Judge a predictor by its importance score, and remember that correlated predictors share the credit.');
       break;
     }
+    case 'capability': {
+      const lo = n(values.low);
+      const hi = n(values.high);
+      if (lo !== null && hi !== null) out.push(`Future results should fall between ${lo.toPrecision(4)} and ${hi.toPrecision(4)}. This is where the results land, not where the average sits, so it is much wider than a confidence interval.`);
+      const cpk = n(values.cpk);
+      if (cpk !== null) out.push(cpk >= 1.33
+        ? `Cpk is ${cpk.toFixed(2)}, comfortably above the usual bar of 1.33.`
+        : `Cpk is ${cpk.toFixed(2)}, below the usual bar of 1.33: either the spread is too wide or the average is not centred between the limits.`);
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);

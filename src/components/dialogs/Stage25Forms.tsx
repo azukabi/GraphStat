@@ -90,6 +90,10 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'model', label: 'Predicted chance', def: 'Predicted' },
     { key: 'model2', label: 'A second predicted chance', def: 'Predicted 2', optional: true },
   ],
+  capability: [
+    { key: 'value', label: 'The result measured', def: 'Value' },
+    { key: 'group', label: 'Subgroup (batch, day, run)', def: 'Subgroup', optional: true },
+  ],
   netmeta: [
     { key: 'study', label: 'Study', def: 'Study', optional: true },
     { key: 'treatment1', label: 'First treatment', def: 'Treatment 1' },

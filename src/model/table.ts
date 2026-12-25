@@ -1270,6 +1270,16 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvFill',
+    label: '25 batches of four fills each',
+    description: 'An invented fill weight for 100 containers in 25 batches, with limits of 97 and 104. Try Where future results will fall.',
+    build: () =>
+      makeMultivarTable('Fill weight', [
+        { title: 'Value', values: [100.17, 100.22, 99.6, 99.3, 100.69, 101.37, 100.62, 100.45, 100.55, 101.76, 99.83, 101.87, 100.49, 99.21, 100.64, 103.27, 100.14, 101.01, 101.67, 101.72, 99.09, 99.23, 100.32, 98.18, 100.33, 100.82, 102.85, 99.94, 99.85, 101.24, 99.86, 100.89, 101.44, 99.77, 98.94, 100.64, 101.72, 100.47, 100.33, 100.1, 101.02, 100.75, 100.34, 101.2, 99.9, 102.02, 101.27, 101.55, 101.78, 99.88, 100.9, 99.37, 99.46, 102.2, 101.04, 97.75, 100.29, 100.15, 102.21, 103.19, 100.51, 99.94, 102.63, 101.5, 101.94, 99.98, 100.26, 98.72, 100.1, 100.15, 99.31, 99.58, 100.06, 100.57, 100.72, 100.78, 100.97, 102.4, 101.48, 99.75, 100.67, 99.99, 101.68, 98.27, 101.17, 99.21, 99.08, 103.11, 100.92, 99.54, 101.52, 100.05, 100.99, 101.69, 100.39, 98.77, 98.89, 101.72, 100.04, 99.43] },
+        { title: 'Subgroup', values: ["Batch 1", "Batch 1", "Batch 1", "Batch 1", "Batch 2", "Batch 2", "Batch 2", "Batch 2", "Batch 3", "Batch 3", "Batch 3", "Batch 3", "Batch 4", "Batch 4", "Batch 4", "Batch 4", "Batch 5", "Batch 5", "Batch 5", "Batch 5", "Batch 6", "Batch 6", "Batch 6", "Batch 6", "Batch 7", "Batch 7", "Batch 7", "Batch 7", "Batch 8", "Batch 8", "Batch 8", "Batch 8", "Batch 9", "Batch 9", "Batch 9", "Batch 9", "Batch 10", "Batch 10", "Batch 10", "Batch 10", "Batch 11", "Batch 11", "Batch 11", "Batch 11", "Batch 12", "Batch 12", "Batch 12", "Batch 12", "Batch 13", "Batch 13", "Batch 13", "Batch 13", "Batch 14", "Batch 14", "Batch 14", "Batch 14", "Batch 15", "Batch 15", "Batch 15", "Batch 15", "Batch 16", "Batch 16", "Batch 16", "Batch 16", "Batch 17", "Batch 17", "Batch 17", "Batch 17", "Batch 18", "Batch 18", "Batch 18", "Batch 18", "Batch 19", "Batch 19", "Batch 19", "Batch 19", "Batch 20", "Batch 20", "Batch 20", "Batch 20", "Batch 21", "Batch 21", "Batch 21", "Batch 21", "Batch 22", "Batch 22", "Batch 22", "Batch 22", "Batch 23", "Batch 23", "Batch 23", "Batch 23", "Batch 24", "Batch 24", "Batch 24", "Batch 24", "Batch 25", "Batch 25", "Batch 25", "Batch 25"] },
+      ]),
+  },
+  {
     id: 'mvCompeting',
     label: 'Competing risks: relapse or death, two treatments',
     description: 'Months to relapse (code 1) or death without relapse (code 2) for 120 invented patients; 0 = still in follow-up. Try Competing risks.',

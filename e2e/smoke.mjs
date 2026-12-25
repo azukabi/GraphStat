@@ -1686,6 +1686,23 @@ await step('0.34: many correlated predictors', async () => {
   await win.locator('.spec-chart').first().waitFor();
   await shot('629-pls-predictions');
 });
+await step('0.34: where future results will fall', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvFill"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.capability-form').waitFor();
+  await win.locator('.cap-lower').fill('97');
+  await win.locator('.cap-upper').fill('104');
+  await win.locator('.cap-target').fill('100.5');
+  await shot('630-capability-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Normal-based', { exact: false }).first().waitFor({ timeout: 120000 });
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('631-tolerance-interval');
+  await win.locator('.tab', { hasText: 'Capability' }).click();
+  await win.locator('.res-table').getByText('Cpk (does it fit where it sits)', { exact: false }).first().waitFor();
+  await shot('632-capability');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

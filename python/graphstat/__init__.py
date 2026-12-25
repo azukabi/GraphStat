@@ -115,6 +115,7 @@ ANALYSES = {
     "mixture": "subgroups.run_mixture",
     "latentclass": "subgroups.run_latentclass",
     "pls": "pls.run_pls",
+    "capability": "capability.run_capability",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",
