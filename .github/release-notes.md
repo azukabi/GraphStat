@@ -1,7 +1,5 @@
-## GraphStat 0.33
+## 0.34.0
 
-- **Outcomes with more than two choices, and matched studies.** Multinomial logistic regression compares every choice with one reference choice and says how well it predicts; conditional logistic regression handles matched pairs and 1:m sets, telling you which sets carried the comparison.
-- **Curves fitted together, and the normal range.** Fit one dose-response curve per subject and pull the weak ones towards the group, with each subject's own and pulled EC50 side by side; or work out a reference interval from a healthy sample, rank-based, parametric or robust as the sample size allows, with a confidence interval on each end and a test of whether the groups need separate intervals.
-- **Before and after, with something to compare against.** Difference in differences for a treated group and a control group, with a check on whether they were moving in step beforehand, and interrupted time series for one series measured many times, giving the jump, the change in slope and where the old path would have put it.
-- **Is the test worth using?** Decision curve analysis weighs the cases a test finds against the people it treats for nothing, at the threshold you would act at, beside treating everybody and treating nobody.
-- **Path models and two conveniences.** Every route from cause to outcome through a chain of mediators, each with its own effect and interval, drawn as a diagram; plus exporting any analysis as a standalone R script, and colouring data cells by their value.
+- Nine new analyses and tools: diversity of a community with ordination and PERMANOVA; hidden subgroups by finite mixtures and latent classes; PLS for wide data; process capability with tolerance intervals; monotone dose-response with Williams and Jonckheere; 3 + 3 against the continual reassessment method, simulated; and plate position, which tests whether the edge, a gradient or where a well sits is moving your readings.
+- **Group and Summarise** in Data Tools: group a table by one or two columns and get n, mean, SD, median and more as a new table in one step.
+- **Learn** in the Help menu replaces the quick tour: twelve lessons that drive the program itself and tick each step off as you do it, a "Show me how" panel on every analysis dialog with a worked example, and a printable quick start sheet. All offline.

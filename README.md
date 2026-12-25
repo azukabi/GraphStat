@@ -2,7 +2,7 @@
 
 Statistics and scientific graphing for Windows, macOS and Linux. Enter data in typed tables, run analyses, and make publication-quality graphs that update by themselves when the data changes. Works fully offline.
 
-**Version 0.33**
+**Version 0.34**
 
 - **Data tables:** column, XY, grouped, contingency, survival, parts of whole, nested and multiple variables.
 - **Analyses:** t tests, ANOVA, nonparametric tests, regression and curve fitting, penalised regression, survival, mixed models, Bayes factors, study planning, diagnostic tests, growth curves, circular data, rates, network meta-analysis, meta-regression with subgroups, item response theory, weighted analyses, survey designs with strata and clusters, repeated events and multi-state models, multinomial and conditional logistic regression, hierarchical dose-response, reference intervals, difference in differences, interrupted time series, decision curves, path models, flexible curves, qPCR, ELISA, western blot, cell viability (IC50), enzyme kinetics, pharmacokinetics, stability, bioequivalence, method validation, time series, model checking, questionnaires and more, with plain-language notes and a guide to choosing a test.

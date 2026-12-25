@@ -2957,10 +2957,9 @@ await step('0.23: change log, version differences, Python script, help and tour'
   await shot('351-help');
   await win.locator('.modal').getByRole('button', { name: 'Close', exact: true }).click();
   await sendCmd('help.tour');
-  await win.locator('.tour-step').waitFor();
-  await win.getByRole('button', { name: 'Next' }).click();
-  await win.locator('.tour-step h2', { hasText: '1. Make a data table' }).waitFor();
-  await win.locator('.modal').getByRole('button', { name: 'Cancel' }).click();
+  await win.locator('.learn-panel').waitFor();
+  await win.locator('.learn-close').click();
+  await win.locator('.learn-panel').waitFor({ state: 'detached' });
 });
 await step('0.24: ELISA assistant: plate layout, standard curve, unknowns and group graph', async () => {
   await sendCmd('analyze.elisa');
