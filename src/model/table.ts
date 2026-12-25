@@ -1189,6 +1189,24 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvCommunity',
+    label: 'Gut community of 14 mice, before and after',
+    description: 'An invented count of eight kinds of bacteria in 14 samples, before and after a treatment. Try Communities and diversity.',
+    build: () =>
+      makeMultivarTable('Gut community', [
+        { title: 'Sample', values: ["Mouse 1", "Mouse 2", "Mouse 3", "Mouse 4", "Mouse 5", "Mouse 6", "Mouse 7", "Mouse 8", "Mouse 9", "Mouse 10", "Mouse 11", "Mouse 12", "Mouse 13", "Mouse 14"] },
+        { title: 'Site', values: ["After", "Before", "After", "Before", "After", "Before", "After", "Before", "After", "Before", "After", "Before", "After", "Before"] },
+        { title: "Bacteroides", values: [244, 397, 147, 301, 218, 486, 162, 360, 176, 473, 205, 479, 169, 318] },
+        { title: "Prevotella", values: [118, 211, 122, 265, 203, 351, 120, 240, 171, 180, 71, 178, 114, 226] },
+        { title: "Faecalibacterium", values: [515, 176, 291, 162, 270, 241, 362, 124, 305, 154, 322, 148, 433, 185] },
+        { title: "Lactobacillus", values: [48, 85, 71, 92, 57, 81, 78, 65, 56, 97, 42, 88, 78, 77] },
+        { title: "Streptococcus", values: [69, 99, 48, 57, 49, 79, 48, 53, 31, 72, 39, 52, 51, 40] },
+        { title: "Akkermansia", values: [172, 63, 143, 39, 119, 52, 198, 58, 180, 38, 107, 42, 165, 31] },
+        { title: "Roseburia", values: [114, 38, 129, 38, 117, 78, 81, 43, 84, 35, 81, 49, 152, 19] },
+        { title: "Bifidobacterium", values: [75, 17, 45, 16, 35, 25, 63, 24, 28, 11, 59, 15, 50, 13] },
+      ]),
+  },
+  {
     id: 'mvCompeting',
     label: 'Competing risks: relapse or death, two treatments',
     description: 'Months to relapse (code 1) or death without relapse (code 2) for 120 invented patients; 0 = still in follow-up. Try Competing risks.',

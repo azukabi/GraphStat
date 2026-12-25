@@ -565,6 +565,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { nboot: 2000, seed: 5, ciLevel: 0.95, standardise: false },
   },
   {
+    type: 'diversity', label: 'Communities and diversity', group: 'Many variables',
+    description: 'For counts of species, taxa or cell types, one row per sample: richness, Chao1, Shannon, Simpson and evenness per sample, rarefaction curves, Bray-Curtis or Jaccard distances, a map of the samples, and PERMANOVA with a check on how scattered each group is.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { distance: 'bray', reps: 999, seed: 11 },
+  },
+  {
     type: 'elisa', label: 'Standard curve assay (ELISA)', group: 'Many variables',
     description: 'Plate assays such as ELISA: subtract the blank, fit a 4PL, 5PL or straight standard curve, read each sample off it, multiply by the dilution and compare the groups.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1179,6 +1185,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Is it worth using? ${table.name}`;
     case 'pathmodel':
       return `Path model of ${table.name}`;
+    case 'diversity':
+      return `Diversity in ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1548,6 +1556,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'MANOVA (several outcomes)', type: 'manova' },
       { label: 'Mediation analysis', type: 'mediation' },
       { label: 'Path model (several mediators)', type: 'pathmodel' },
+      { label: 'Communities and diversity', type: 'diversity' },
       { label: 'Compare regression models (AICc table)', type: 'modelcomp' },
       { label: 'Mixed-effects logistic or Poisson regression', type: 'glmm' },
       { label: 'Partial correlation', type: 'partialcorr' },

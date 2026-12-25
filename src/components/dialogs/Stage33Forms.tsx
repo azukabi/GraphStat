@@ -237,6 +237,43 @@ function PathForm(p: Stage11Props) {
   );
 }
 
+function DiversityForm(p: Stage11Props) {
+  const { params, set, names, levels } = p;
+  const textCols = names.filter((nm) => levels[nm]);
+  const group = str(params.group, textCols[textCols.length - 1] ?? '');
+  return (
+    <div className="form diversity-form">
+      <p className="muted">
+        One row per sample, one column of counts per species, taxon or cell type. Text columns are not counted: one of
+        them can name the samples and another can say which group each belongs to.
+      </p>
+      <Field label="Group (optional)" hint="Leave empty to describe the samples without comparing groups.">
+        <select className="inp dv-group" value={group} onChange={(e) => set({ group: e.target.value })}>
+          <option value="">(no groups)</option>
+          {textCols.map((nm) => (
+            <option key={nm} value={nm}>
+              {nm}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="How far apart two samples are">
+        <select className="inp dv-distance" value={str(params.distance, 'bray')} onChange={(e) => set({ distance: e.target.value })}>
+          <option value="bray">Bray-Curtis: which kinds, and how much of each</option>
+          <option value="jaccard">Jaccard: only which kinds are there</option>
+        </select>
+      </Field>
+      <Field label="Permutations for the group test">
+        <select className="inp dv-reps" value={String(params.reps ?? 999)} onChange={(e) => set({ reps: Number(e.target.value) })}>
+          <option value="199">199 (quick)</option>
+          <option value="999">999 (the usual choice)</option>
+          <option value="4999">4999 (slow, for a close call)</option>
+        </select>
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
   clogit: ClogitForm,
@@ -246,4 +283,5 @@ export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   its: ItsForm,
   dca: DcaForm,
   pathmodel: PathForm,
+  diversity: DiversityForm,
 };

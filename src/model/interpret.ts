@@ -173,6 +173,13 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('Each route is a product of coefficients, so a route is only as believable as the weakest arrow in it. Read the "What it assumes" tab before quoting these.');
       break;
     }
+    case 'diversity': {
+      const k = n(values.kinds);
+      const s = n(values.samples);
+      if (k !== null && s !== null) out.push(`${s} samples, ${k} kinds counted. Richness counts the kinds; Shannon and Simpson also take in how evenly they are spread.`);
+      out.push('Compare richness between samples only once the rarefaction curves have levelled off, because a sample counted twice as deeply will almost always show more kinds.');
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);

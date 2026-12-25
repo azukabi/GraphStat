@@ -1622,6 +1622,26 @@ await step('0.33: colour the cells by their value', async () => {
   await win.locator('.g-cell').first().waitFor();
   await shot('615-tinted-table');
 });
+await step('0.34: diversity of a community', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvCommunity"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.diversity-form').waitFor();
+  await win.locator('.dv-reps').selectOption('199');
+  await shot('616-diversity-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Evenness', { exact: false }).first().waitFor({ timeout: 120000 });
+  await shot('617-diversity-samples');
+  await win.locator('.tab', { hasText: 'Did you count deep enough' }).click();
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('618-rarefaction');
+  await win.locator('.tab', { hasText: 'Map of the samples' }).click();
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('619-sample-map');
+  await win.locator('.tab', { hasText: 'Do the groups differ' }).click();
+  await win.locator('.res-table').getByText('Pseudo-F', { exact: false }).first().waitFor();
+  await shot('620-permanova');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

@@ -108,7 +108,7 @@ def run_dca(data, params):
     w = at / (1.0 - at)
     rows = [row("How many rows", n, fmt="int"),
             row("How many had the event", int(y.sum()), fmt="int"),
-            row("How often the event happened", num(prev), fmt="pct"),
+            row("How often the event happened", num(100 * prev), fmt="pct"),
             row(f"At a threshold of {at:g} ({_one_in(at)})", section=True)]
     best_name, best_nb = "Treat nobody", 0.0
     nb_all = _nb_all(y, at)
@@ -156,7 +156,7 @@ def run_dca(data, params):
             if len(d) > 20:
                 loq, hiq = (float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5)))
                 share = float(np.mean(d > 0))
-                rows.append(row_cells(nm, [{"low": num(loq), "high": num(hiq)}, num(share)], ["ci", "pct"]))
+                rows.append(row_cells(nm, [{"low": num(loq), "high": num(hiq)}, num(100 * share)], ["ci", "pct"]))
         rows.append(row("Reading it", "The interval is for the gain in net benefit over treating everybody; the last column is how often the resampled data kept that gain.", fmt="text"))
 
     tabs = [{"title": "Net benefit", "columns": ["Strategy", "Net benefit", "Gain over treating everybody"], "rows": rows,

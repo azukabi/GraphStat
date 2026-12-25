@@ -102,6 +102,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'pathmodel':
       s.push(`A recursive path model was estimated by ordinary least squares, one equation per endogenous variable, with the mediators ordered as specified. Direct, specific indirect, total indirect and total effects were obtained as products and sums of the path coefficients, and ${Math.round(100 * Number(p.ciLevel ?? 0.95))}% percentile confidence intervals were obtained from ${Number(p.nboot ?? 2000)} nonparametric bootstrap resamples of complete cases.`);
       break;
+    case 'diversity':
+      s.push(`Alpha diversity was summarised per sample as observed richness, the Chao1 estimator, the Shannon and Simpson indices and Pielou's evenness, with analytical rarefaction curves to assess sampling depth. Between-sample dissimilarity used the ${String(p.distance ?? 'bray') === 'jaccard' ? 'Jaccard' : 'Bray-Curtis'} index, visualised by principal coordinates analysis, and differences between groups were tested by PERMANOVA with ${Number(p.reps ?? 999)} permutations, alongside a permutation test of multivariate dispersion.`);
+      break;
     case 'surveydesign':
       s.push(`Estimates allowed for the survey design: ${p.statistic === 'total' ? 'population totals were estimated by the Horvitz-Thompson estimator' : p.statistic === 'proportion' ? 'shares were estimated by the Hajek (weighted) estimator' : 'means were estimated by the Hajek (weighted) estimator'}, with standard errors obtained by Taylor linearisation between primary sampling units within strata${''}. Degrees of freedom were taken as the number of clusters minus the number of strata, and groups were compared as subpopulations of the same design with a design-based Wald test. The design effect and effective sample size are reported alongside.`);
       break;

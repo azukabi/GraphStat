@@ -111,6 +111,7 @@ ANALYSES = {
     "its": "beforeafter.run_its",
     "dca": "decision.run_dca",
     "pathmodel": "pathmodel.run_path",
+    "diversity": "diversity.run_diversity",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",
