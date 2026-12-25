@@ -21,7 +21,7 @@ export const SAMPLE_ANALYSIS: Record<string, AnalysisType> = {
   pwDice: 'obsexp', pwBudget: 'fraction', pwBlood: 'fraction', rocMarker: 'roc', baMethods: 'blandAltman',
   nestT: 'nestedt', nestAnova: 'nested1',
   mvCox: 'cox', mvLogistic: 'mlogistic', mvFactorial: 'multifactor', mvFlowers: 'hclust', mvRaters: 'icc', mvCounts: 'poisson',
-  mvMeta: 'meta', mvDoseTrials: 'metareg', mvChoices: 'multinom', mvMatched: 'clogit', mvWells: 'hiercurve', mvHealthy: 'refint', mvRota: 'did', mvDecide: 'dca', mvPaths: 'pathmodel', mvCommunity: 'diversity', mvInterrupt: 'its', mvVillages: 'surveydesign', mvFlareUps: 'recurrent', mvIllness: 'multistate', mvCompeting: 'cmprisk', mvRepeated: 'lmm', mvDiagnostic: 'rocCompare', mvPlants: 'mlr', mvQpcr: 'qpcr',
+  mvMeta: 'meta', mvDoseTrials: 'metareg', mvChoices: 'multinom', mvMatched: 'clogit', mvWells: 'hiercurve', mvHealthy: 'refint', mvRota: 'did', mvDecide: 'dca', mvPaths: 'pathmodel', mvCommunity: 'diversity', mvCells: 'mixture', mvAnswers: 'latentclass', mvInterrupt: 'its', mvVillages: 'surveydesign', mvFlareUps: 'recurrent', mvIllness: 'multistate', mvCompeting: 'cmprisk', mvRepeated: 'lmm', mvDiagnostic: 'rocCompare', mvPlants: 'mlr', mvQpcr: 'qpcr',
   mvVisits: 'rmcorr', mvLeaves: 'manova', mvOrdinal: 'ordinal', mvZeros: 'zeroinfl', mvMediation: 'mediation', mvSurvey: 'factor', mvElisa: 'elisa',
   mvCochran: 'cochranq', mvStrata: 'mh', mvDiary: 'glmm', mvChildren: 'partialcorr', mvFish: 'modelcomp',
   mvMissed: 'mmrm', mvBench: 'bmd', mvPlates: 'batchfix',

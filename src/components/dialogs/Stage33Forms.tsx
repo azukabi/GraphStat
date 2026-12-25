@@ -274,6 +274,78 @@ function DiversityForm(p: Stage11Props) {
   );
 }
 
+function HowMany({ params, set, most }: Pick<Stage11Props, 'params' | 'set'> & { most: number }) {
+  return (
+    <>
+      <Field label="How many groups" hint="Left to the fit, BIC chooses between 1 and the limit below.">
+        <select className="inp sg-groups" value={String(params.groups ?? 0)} onChange={(e) => set({ groups: Number(e.target.value) })}>
+          <option value="0">Choose for me</option>
+          {[1, 2, 3, 4, 5, 6].map((k) => (
+            <option key={k} value={k}>
+              {k}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Try at most">
+        <select className="inp sg-most" value={String(params.mostGroups ?? most)} onChange={(e) => set({ mostGroups: Number(e.target.value) })}>
+          {[2, 3, 4, 5, 6].map((k) => (
+            <option key={k} value={k}>
+              {k} groups
+            </option>
+          ))}
+        </select>
+      </Field>
+    </>
+  );
+}
+
+function MixtureForm(p: Stage11Props) {
+  const { params, set, names, levels } = p;
+  const numbers = names.filter((nm) => !levels[nm]);
+  const chosen = (params.variables as string[] | undefined) ?? numbers;
+  return (
+    <div className="form mixture-form">
+      <p className="muted">
+        For measurements that may come from two or more kinds of thing mixed together. Each group is fitted as a bell,
+        and every row gets the chance of belonging to each. A fitted group is a description, not proof: the tables say
+        how separate the groups are, so you can judge that yourself.
+      </p>
+      <div className="side-head">Measurements to use</div>
+      {numbers.map((nm) => (
+        <div key={nm} className="pred-row">
+          <Check checked={chosen.includes(nm)} onChange={(v) => set({ variables: numbers.filter((o) => (o === nm ? v : chosen.includes(o))) })}>
+            {nm}
+          </Check>
+        </div>
+      ))}
+      <HowMany params={params} set={set} most={5} />
+    </div>
+  );
+}
+
+function LatentClassForm(p: Stage11Props) {
+  const { params, set, names } = p;
+  const chosen = (params.variables as string[] | undefined) ?? names;
+  return (
+    <div className="form latentclass-form">
+      <p className="muted">
+        For a set of questions with two to six answers each. Columns with more answers than that, or with numbers that
+        run freely, are left out.
+      </p>
+      <div className="side-head">Questions to use</div>
+      {names.map((nm) => (
+        <div key={nm} className="pred-row">
+          <Check checked={chosen.includes(nm)} onChange={(v) => set({ variables: names.filter((o) => (o === nm ? v : chosen.includes(o))) })}>
+            {nm}
+          </Check>
+        </div>
+      ))}
+      <HowMany params={params} set={set} most={4} />
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
   clogit: ClogitForm,
@@ -284,4 +356,6 @@ export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   dca: DcaForm,
   pathmodel: PathForm,
   diversity: DiversityForm,
+  mixture: MixtureForm,
+  latentclass: LatentClassForm,
 };

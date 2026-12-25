@@ -1642,6 +1642,33 @@ await step('0.34: diversity of a community', async () => {
   await win.locator('.res-table').getByText('Pseudo-F', { exact: false }).first().waitFor();
   await shot('620-permanova');
 });
+await step('0.34: hidden subgroups in numbers', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvCells"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.mixture-form').waitFor();
+  await win.locator('.sg-most').selectOption('3');
+  await shot('621-mixture-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('How clearly rows belong to one group', { exact: false }).first().waitFor({ timeout: 180000 });
+  await shot('622-how-many-groups');
+  await win.locator('.tab', { hasText: 'Which row went where' }).click();
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('623-subgroup-scatter');
+});
+await step('0.34: hidden subgroups in answers', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvAnswers"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.latentclass-form').waitFor();
+  await win.locator('.sg-most').selectOption('3');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('How clearly rows belong to one class', { exact: false }).first().waitFor({ timeout: 180000 });
+  await shot('624-latent-classes');
+  await win.locator('.tab', { hasText: 'What each class looks like' }).click();
+  await win.locator('.bars-chart').first().waitFor();
+  await shot('625-class-answers');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

@@ -112,6 +112,8 @@ ANALYSES = {
     "dca": "decision.run_dca",
     "pathmodel": "pathmodel.run_path",
     "diversity": "diversity.run_diversity",
+    "mixture": "subgroups.run_mixture",
+    "latentclass": "subgroups.run_latentclass",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",

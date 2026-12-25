@@ -180,6 +180,19 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('Compare richness between samples only once the rarefaction curves have levelled off, because a sample counted twice as deeply will almost always show more kinds.');
       break;
     }
+    case 'mixture':
+    case 'latentclass': {
+      const k = n(values.groups ?? values.classes);
+      const c = n(values.clarity);
+      if (k !== null) out.push(k <= 1
+        ? 'One group fits best, so nothing here says the rows fall into kinds.'
+        : `${k} groups fit better than one, by BIC.`);
+      if (c !== null && k !== null && k > 1) out.push(c > 0.8
+        ? 'The groups are well separated: almost every row belongs plainly to one of them.'
+        : 'The groups overlap a good deal, so treat the labels as a working split rather than a finding.');
+      out.push('Groups found this way are a description of these rows. Before building on them, check that they still appear in fresh data.');
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);

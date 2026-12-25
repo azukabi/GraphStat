@@ -105,6 +105,12 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'diversity':
       s.push(`Alpha diversity was summarised per sample as observed richness, the Chao1 estimator, the Shannon and Simpson indices and Pielou's evenness, with analytical rarefaction curves to assess sampling depth. Between-sample dissimilarity used the ${String(p.distance ?? 'bray') === 'jaccard' ? 'Jaccard' : 'Bray-Curtis'} index, visualised by principal coordinates analysis, and differences between groups were tested by PERMANOVA with ${Number(p.reps ?? 999)} permutations, alongside a permutation test of multivariate dispersion.`);
       break;
+    case 'mixture':
+      s.push(`A finite Gaussian mixture was fitted by expectation-maximisation from ${Number(p.starts ?? 10)} random starts, with the number of components chosen by the Bayesian information criterion. Posterior probabilities of component membership are reported for every row, together with the normalised entropy as a measure of separation.`);
+      break;
+    case 'latentclass':
+      s.push(`A latent class model was fitted by expectation-maximisation from ${Number(p.starts ?? 12)} random starts, with the number of classes chosen by the Bayesian information criterion. Item-response probabilities are reported for each class, with posterior class membership and the normalised entropy.`);
+      break;
     case 'surveydesign':
       s.push(`Estimates allowed for the survey design: ${p.statistic === 'total' ? 'population totals were estimated by the Horvitz-Thompson estimator' : p.statistic === 'proportion' ? 'shares were estimated by the Hajek (weighted) estimator' : 'means were estimated by the Hajek (weighted) estimator'}, with standard errors obtained by Taylor linearisation between primary sampling units within strata${''}. Degrees of freedom were taken as the number of clusters minus the number of strata, and groups were compared as subpopulations of the same design with a design-based Wald test. The design effect and effective sample size are reported alongside.`);
       break;

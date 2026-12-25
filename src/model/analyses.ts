@@ -571,6 +571,18 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { distance: 'bray', reps: 999, seed: 11 },
   },
   {
+    type: 'mixture', label: 'Hidden subgroups in numbers (finite mixture)', group: 'Many variables',
+    description: 'Find groups nobody labelled: each group is a bell, or an ellipse across several measurements. The number of groups is chosen by BIC, every row is placed with how sure the fit is, and the tables say how separate the groups really are.',
+    minSets: 1, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { mostGroups: 5, starts: 10, seed: 3 },
+  },
+  {
+    type: 'latentclass', label: 'Hidden subgroups in answers (latent class)', group: 'Many variables',
+    description: 'Groups of people who answer a set of yes/no or multiple-choice questions the same way. The number of classes is chosen by BIC, with the usual answer of each class and where every row was placed.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { mostGroups: 4, starts: 12, seed: 4 },
+  },
+  {
     type: 'elisa', label: 'Standard curve assay (ELISA)', group: 'Many variables',
     description: 'Plate assays such as ELISA: subtract the blank, fit a 4PL, 5PL or straight standard curve, read each sample off it, multiply by the dilution and compare the groups.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1187,6 +1199,10 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Path model of ${table.name}`;
     case 'diversity':
       return `Diversity in ${table.name}`;
+    case 'mixture':
+      return `Hidden subgroups in ${table.name}`;
+    case 'latentclass':
+      return `Latent classes in ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1557,6 +1573,8 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Mediation analysis', type: 'mediation' },
       { label: 'Path model (several mediators)', type: 'pathmodel' },
       { label: 'Communities and diversity', type: 'diversity' },
+      { label: 'Hidden subgroups in numbers (finite mixture)', type: 'mixture' },
+      { label: 'Hidden subgroups in answers (latent class)', type: 'latentclass' },
       { label: 'Compare regression models (AICc table)', type: 'modelcomp' },
       { label: 'Mixed-effects logistic or Poisson regression', type: 'glmm' },
       { label: 'Partial correlation', type: 'partialcorr' },
