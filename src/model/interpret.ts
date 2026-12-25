@@ -212,6 +212,16 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
         : `Cpk is ${cpk.toFixed(2)}, below the usual bar of 1.33: either the spread is too wide or the average is not centred between the limits.`);
       break;
     }
+    case 'trend': {
+      const pv = n(values.p);
+      if (pv !== null) out.push(pv < 0.05
+        ? `The response moves steadily ${values.direction === 'down' ? 'down' : 'up'} with the dose (Jonckheere-Terpstra).`
+        : 'Nothing here says the response moves steadily with the dose.');
+      out.push(values.loel
+        ? `The lowest dose with an effect is ${values.loel}; ${values.noel} is the highest dose without one.`
+        : 'Even the highest dose does not differ from the control, so no lowest effective dose can be named.');
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);

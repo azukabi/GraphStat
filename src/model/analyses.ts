@@ -595,6 +595,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { coverage: 0.99, confidence: 0.95 },
   },
   {
+    type: 'trend', label: 'Dose trend and the lowest effective dose', group: 'Many variables',
+    description: 'A dose-response that only goes one way: the Jonckheere-Terpstra trend test, averages pushed into order by pool-adjacent-violators, and a Williams step-down from the highest dose to find the lowest dose with an effect and the highest without one.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { direction: 'auto', alpha: 0.05, reps: 1999, seed: 17 },
+  },
+  {
     type: 'elisa', label: 'Standard curve assay (ELISA)', group: 'Many variables',
     description: 'Plate assays such as ELISA: subtract the blank, fit a 4PL, 5PL or straight standard curve, read each sample off it, multiply by the dilution and compare the groups.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1219,6 +1225,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `PLS regression of ${table.name}`;
     case 'capability':
       return `Tolerance and capability of ${table.name}`;
+    case 'trend':
+      return `Dose trend in ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1593,6 +1601,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Hidden subgroups in answers (latent class)', type: 'latentclass' },
       { label: 'Many correlated predictors (PLS regression)', type: 'pls' },
       { label: 'Where future results will fall (tolerance and capability)', type: 'capability' },
+      { label: 'Dose trend and the lowest effective dose', type: 'trend' },
       { label: 'Compare regression models (AICc table)', type: 'modelcomp' },
       { label: 'Mixed-effects logistic or Poisson regression', type: 'glmm' },
       { label: 'Partial correlation', type: 'partialcorr' },

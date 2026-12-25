@@ -1703,6 +1703,23 @@ await step('0.34: where future results will fall', async () => {
   await win.locator('.res-table').getByText('Cpk (does it fit where it sits)', { exact: false }).first().waitFor();
   await shot('632-capability');
 });
+await step('0.34: the lowest dose that does anything', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvDoseTrend"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.trend-form').waitFor();
+  await win.locator('.tr-reps').selectOption('499');
+  await shot('633-trend-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Jonckheere-Terpstra', { exact: false }).first().waitFor({ timeout: 180000 });
+  await shot('634-dose-trend');
+  await win.locator('.tab', { hasText: 'Lowest dose with an effect' }).click();
+  await win.locator('.res-table').getByText('Lowest dose with an effect', { exact: false }).first().waitFor();
+  await shot('635-lowest-effective-dose');
+  await win.locator('.tab', { hasText: 'The fitted shape' }).click();
+  await win.locator('.spec-chart').first().waitFor();
+  await shot('636-isotonic-fit');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

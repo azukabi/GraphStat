@@ -94,6 +94,10 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'value', label: 'The result measured', def: 'Value' },
     { key: 'group', label: 'Subgroup (batch, day, run)', def: 'Subgroup', optional: true },
   ],
+  trend: [
+    { key: 'value', label: 'What was measured', def: 'Response' },
+    { key: 'dose', label: 'Dose (the control first)', def: 'Dose' },
+  ],
   netmeta: [
     { key: 'study', label: 'Study', def: 'Study', optional: true },
     { key: 'treatment1', label: 'First treatment', def: 'Treatment 1' },

@@ -117,6 +117,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'capability':
       s.push(`A ${Math.round(100 * Number(p.coverage ?? 0.99))}% / ${Math.round(100 * Number(p.confidence ?? 0.95))}% tolerance interval was computed using Howe's normal-theory factor, alongside a distribution-free interval from the order statistics where the sample size allowed. Process capability indices (Cp, Cpk, Pp, Ppk${p.target ? ', Cpm' : ''}) were computed against the stated specification limits, with the short-term standard deviation estimated from subgroup ranges and the long-term standard deviation from all observations.`);
       break;
+    case 'trend':
+      s.push(`A monotone dose-response was assumed. Trend across doses was tested by the Jonckheere-Terpstra test with a tie correction, group means were order-restricted by the pool-adjacent-violators algorithm, and the lowest effective dose was identified by a step-down Williams procedure from the highest dose, with P values obtained from ${Number(p.reps ?? 1999)} permutations of the observations across doses at a level of ${Number(p.alpha ?? 0.05)}.`);
+      break;
     case 'surveydesign':
       s.push(`Estimates allowed for the survey design: ${p.statistic === 'total' ? 'population totals were estimated by the Horvitz-Thompson estimator' : p.statistic === 'proportion' ? 'shares were estimated by the Hajek (weighted) estimator' : 'means were estimated by the Hajek (weighted) estimator'}, with standard errors obtained by Taylor linearisation between primary sampling units within strata${''}. Degrees of freedom were taken as the number of clusters minus the number of strata, and groups were compared as subpopulations of the same design with a design-based Wald test. The design effect and effective sample size are reported alongside.`);
       break;

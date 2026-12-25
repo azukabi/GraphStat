@@ -116,6 +116,7 @@ ANALYSES = {
     "latentclass": "subgroups.run_latentclass",
     "pls": "pls.run_pls",
     "capability": "capability.run_capability",
+    "trend": "trend.run_trend",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",

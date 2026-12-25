@@ -1280,6 +1280,16 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvDoseTrend',
+    label: 'Six doses, seven animals each',
+    description: 'An invented measurement at six doses including a control, rising with the dose. Try Dose trend and the lowest effective dose.',
+    build: () =>
+      makeMultivarTable('Dose trend', [
+        { title: 'Dose', values: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0] },
+        { title: 'Response', values: [22.83, 23.14, 22.31, 24.71, 23.37, 25.48, 25.53, 23.39, 26.6, 22.49, 21.79, 22.68, 23.3, 25.21, 28.02, 24.02, 25.78, 25.86, 26.08, 25.55, 26.38, 27.33, 27.36, 26.96, 29.35, 25.55, 26.78, 25.33, 31.7, 33.02, 34.39, 31.6, 35.28, 31.94, 34.34, 44.03, 40.64, 43.32, 40.87, 40.19, 40.62, 41.38] },
+      ]),
+  },
+  {
     id: 'mvCompeting',
     label: 'Competing risks: relapse or death, two treatments',
     description: 'Months to relapse (code 1) or death without relapse (code 2) for 120 invented patients; 0 = still in follow-up. Try Competing risks.',

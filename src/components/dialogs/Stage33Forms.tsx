@@ -418,6 +418,40 @@ function CapabilityForm(p: Stage11Props) {
   );
 }
 
+function TrendForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form trend-form">
+      <p className="muted">
+        For a dose-response that is not expected to turn back on itself. Numeric doses are put in order by their
+        value; doses written as words keep the order they appear in the table, so the control must come first.
+      </p>
+      <RoleColumns type="trend" {...p} />
+      <Field label="Which way the response should move">
+        <select className="inp tr-direction" value={str(params.direction, 'auto')} onChange={(e) => set({ direction: e.target.value })}>
+          <option value="auto">Work it out from the data</option>
+          <option value="up">Up with the dose</option>
+          <option value="down">Down with the dose</option>
+        </select>
+      </Field>
+      <Field label="Call it an effect below">
+        <select className="inp tr-alpha" value={String(params.alpha ?? 0.05)} onChange={(e) => set({ alpha: Number(e.target.value) })}>
+          <option value="0.05">0.05</option>
+          <option value="0.01">0.01</option>
+          <option value="0.1">0.10</option>
+        </select>
+      </Field>
+      <Field label="Permutations">
+        <select className="inp tr-reps" value={String(params.reps ?? 1999)} onChange={(e) => set({ reps: Number(e.target.value) })}>
+          <option value="499">499 (quick)</option>
+          <option value="1999">1999 (the usual choice)</option>
+          <option value="4999">4999 (slow, for a close call)</option>
+        </select>
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
   clogit: ClogitForm,
@@ -432,4 +466,5 @@ export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   latentclass: LatentClassForm,
   pls: PlsForm,
   capability: CapabilityForm,
+  trend: TrendForm,
 };
