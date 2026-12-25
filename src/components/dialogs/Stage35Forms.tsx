@@ -192,10 +192,41 @@ function RddForm(p: Stage11Props) {
   );
 }
 
+function CrtForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form crt-form">
+      <p className="muted">
+        One row per subject, with the cluster it belongs to and the arm that cluster was assigned to. Every subject in a
+        cluster must share the arm; if they do not, it was not a cluster-randomised trial and the tables will say so.
+      </p>
+      <RoleColumns type="crt" {...p} />
+      <Field label="Difference the next trial should detect" hint="Leave at 0 to plan around the difference this trial saw.">
+        <input className="inp crt-delta" value={String(params.delta ?? 0)} onChange={(e) => set({ delta: Number(e.target.value) })} />
+      </Field>
+      <Field label="Power for that plan">
+        <select className="inp crt-power" value={String(params.power ?? 0.8)} onChange={(e) => set({ power: Number(e.target.value) })}>
+          <option value="0.8">80%</option>
+          <option value="0.9">90%</option>
+          <option value="0.95">95%</option>
+        </select>
+      </Field>
+      <Field label="Permutations">
+        <select className="inp crt-reps" value={String(params.reps ?? 1999)} onChange={(e) => set({ reps: Number(e.target.value) })}>
+          <option value="499">499 (quick)</option>
+          <option value="1999">1999 (the usual choice)</option>
+          <option value="4999">4999</option>
+        </select>
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE35_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   sem: SemForm,
   flexsurv: FlexSurvForm,
   frailty: FrailtyForm,
   iv: IvForm,
   rdd: RddForm,
+  crt: CrtForm,
 };

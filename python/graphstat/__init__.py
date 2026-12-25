@@ -124,6 +124,7 @@ ANALYSES = {
     "frailty": "flexsurv.run_frailty",
     "iv": "causal.run_iv",
     "rdd": "causal.run_rdd",
+    "crt": "crt.run_crt",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",

@@ -229,6 +229,15 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('These numbers hold only for the chances you typed. Try a second, less favourable set before settling on a design: a rule that wins under one assumption can lose under another.');
       break;
     }
+    case 'crt': {
+      const icc = n(values.icc);
+      const de = n(values.designEffect);
+      const cp = n(values.clusterP);
+      const np_ = n(values.naiveP);
+      if (icc !== null && de !== null) out.push(`Subjects in a cluster are alike (ICC ${icc.toPrecision(2)}), so the trial is worth about ${(100 / de).toFixed(0)}% of its size.`);
+      if (cp !== null && np_ !== null && np_ < 0.05 && cp >= 0.05) out.push('Ignoring the clusters would have called this significant; allowing for them, it is not.');
+      break;
+    }
     case 'iv': {
       const iv = n(values.iv);
       const ols = n(values.ols);

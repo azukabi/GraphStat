@@ -1738,6 +1738,23 @@ await step('0.34: 3 + 3 against the CRM', async () => {
   await win.locator('.res-table').getByText('It recommended', { exact: false }).first().waitFor();
   await shot('640-escalation-trial');
 });
+await step('0.35: a trial that randomised whole schools', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvSchools"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.crt-form').waitFor();
+  await win.locator('.crt-reps').selectOption('499');
+  await shot('667-crt-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Intraclass correlation', { exact: false }).first().waitFor({ timeout: 240000 });
+  await shot('668-crt-icc');
+  await win.locator('.tab', { hasText: 'What the trial found' }).click();
+  await win.locator('.res-table').getByText('Cluster-level summary', { exact: false }).first().waitFor();
+  await shot('669-crt-answers');
+  await win.locator('.tab', { hasText: 'How many clusters' }).click();
+  await win.locator('.res-table').getByText('per cluster', { exact: false }).first().waitFor();
+  await shot('670-crt-plan');
+});
 await step('0.35: an instrument for a treatment nobody assigned', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvTraining"] .gallery-analyze').click();

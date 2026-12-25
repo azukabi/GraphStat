@@ -123,6 +123,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'escalation':
       s.push(`Operating characteristics of the 3 + 3 design and of a one-parameter continual reassessment method (power model, normal prior on the model parameter, no dose skipping, target toxicity ${Number(p.target ?? 0.25)}) were obtained from ${Number(p.sims ?? 1000)} simulated trials under the stated true toxicity probabilities, with cohorts of ${Number(p.cohort ?? 3)} and at most ${Number(p.mostPatients ?? 30)} patients for the CRM.`);
       break;
+    case 'crt':
+      s.push(`Clustering was quantified by the intraclass correlation from a one-way analysis of variance, with a design effect allowing for the mean and the coefficient of variation of the cluster sizes. The arms were compared at the cluster level (Welch's t test on cluster means), with a random-intercept mixed model, and by permuting the arm labels between clusters (${Number(p.reps ?? 1999)} permutations).`);
+      break;
     case 'iv':
       s.push('The effect was estimated by two-stage least squares, with the instruments entered in the first stage alongside any covariates. Instrument strength was judged by the first-stage F for the excluded instruments, endogeneity by the Wu-Hausman test, and, where the model was over-identified, instrument validity by the Sargan test.');
       break;

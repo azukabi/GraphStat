@@ -103,6 +103,11 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'risk', label: 'True chance of harm you want to assume', def: 'Chance of harm' },
     { key: 'skeleton', label: 'Your guess for the CRM', def: 'Guess', optional: true },
   ],
+  crt: [
+    { key: 'outcome', label: 'Outcome', def: 'Outcome' },
+    { key: 'group', label: 'Arm the cluster was assigned to', def: 'Group' },
+    { key: 'cluster', label: 'Cluster (school, ward, village)', def: 'Cluster' },
+  ],
   iv: [
     { key: 'outcome', label: 'Outcome', def: 'Outcome' },
     { key: 'treatment', label: 'Treatment, the part you suspect was chosen', def: 'Treatment' },

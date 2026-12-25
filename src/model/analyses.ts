@@ -565,6 +565,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { nboot: 2000, seed: 5, ciLevel: 0.95, standardise: false },
   },
   {
+    type: 'crt', label: 'Trial that randomised clusters', group: 'Study planning',
+    description: 'For a trial that assigned schools, wards or villages instead of people: the intraclass correlation with its interval, the design effect, what the trial is worth in independent subjects, the answer by cluster summary, mixed model and permutation beside the naive one, and how many clusters the next trial would need.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { reps: 1999, seed: 17, power: 0.8, delta: 0 },
+  },
+  {
     type: 'iv', label: 'Instrumental variables (two-stage least squares)', group: 'Many variables',
     description: 'When the treatment was chosen rather than assigned, an instrument \u2014 something that moved the treatment but has no other way to the outcome \u2014 recovers the effect. Gives the two-stage estimate beside the plain regression, the strength of the instrument, the Wu-Hausman test, and Sargan when there is more than one.',
     minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1279,6 +1285,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Flexible survival curve of ${table.name}`;
     case 'iv':
       return `Instrumental variables in ${table.name}`;
+    case 'crt':
+      return `Cluster trial in ${table.name}`;
     case 'rdd':
       return `Jump at a cutoff in ${table.name}`;
     case 'frailty':
@@ -1652,6 +1660,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'MANOVA (several outcomes)', type: 'manova' },
       { label: 'Mediation analysis', type: 'mediation' },
       { label: 'Path model (several mediators)', type: 'pathmodel' },
+      { label: 'Trial that randomised clusters', type: 'crt' },
       { label: 'Instrumental variables (two-stage least squares)', type: 'iv' },
       { label: 'Jump at a cutoff (regression discontinuity)', type: 'rdd' },
       { label: 'Flexible survival curve (splines)', type: 'flexsurv' },
