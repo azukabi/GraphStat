@@ -5,8 +5,8 @@
   "description": "GraphStat: statistics and scientific graphing",
   "main": "electron/main.js",
   "author": {
-    "name": "Amar",
-    "email": "azukabi@users.noreply.github.com"
+    "name": "GraphStat",
+    "email": "graphstat@users.noreply.github.com"
   },
   "license": "MIT",
   "private": true,
@@ -99,7 +99,7 @@
       ],
       "category": "Education;Science",
       "icon": "build/icon.png",
-      "maintainer": "Amar <azukabi@users.noreply.github.com>",
+      "maintainer": "GraphStat <graphstat@users.noreply.github.com>",
       "synopsis": "Statistics and scientific graphing",
       "executableName": "graphstat",
       "syncDesktopName": true
