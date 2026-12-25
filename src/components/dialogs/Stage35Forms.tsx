@@ -234,6 +234,41 @@ function DtaForm(p: Stage11Props) {
   );
 }
 
+function CompositionForm({ params, set, names: cols }: Stage11Props) {
+  return (
+    <div className="form composition-form">
+      <p className="muted">
+        One row per sample, one column per part. Percentages, counts or weights all work: only the ratios matter. Every text
+        column is taken as a label, and the first or the one named below as the group.
+      </p>
+      <Field label="Group the samples by">
+        <select className="inp comp-group" value={String(params.group ?? '')} onChange={(e) => set({ group: e.target.value })}>
+          <option value="">(the first text column)</option>
+          {cols.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Permutations">
+        <select className="inp comp-reps" value={String(params.reps ?? 999)} onChange={(e) => set({ reps: Number(e.target.value) })}>
+          <option value="299">299 (quick)</option>
+          <option value="999">999 (the usual choice)</option>
+          <option value="4999">4999</option>
+        </select>
+      </Field>
+      <Field label="Replace a zero with this share of the smallest part seen">
+        <select className="inp comp-zero" value={String(params.zeroFraction ?? 0.65)} onChange={(e) => set({ zeroFraction: Number(e.target.value) })}>
+          <option value="0.5">Half</option>
+          <option value="0.65">65% (the usual choice)</option>
+          <option value="0.8">80%</option>
+        </select>
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE35_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   sem: SemForm,
   flexsurv: FlexSurvForm,
@@ -242,4 +277,5 @@ export const STAGE35_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   rdd: RddForm,
   crt: CrtForm,
   dta: DtaForm,
+  composition: CompositionForm,
 };

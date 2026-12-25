@@ -565,6 +565,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { nboot: 2000, seed: 5, ciLevel: 0.95, standardise: false },
   },
   {
+    type: 'composition', label: 'Parts of a whole (compositional data)', group: 'Many variables',
+    description: 'Percentages that add to 100 are not ordinary numbers: one part cannot rise without another falling. Works in log-ratios instead \u2014 the geometric centre of each group, which parts keep their ratio, a map by Aitchison distance, PERMANOVA between groups, and a tab showing what the raw percentages would have told you.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { reps: 999, seed: 11, zeroFraction: 0.65 },
+  },
+  {
     type: 'dta', label: 'Pooling studies of a diagnostic test', group: 'Many variables',
     description: 'Sensitivity and specificity pooled together by a bivariate random-effects model, since a looser threshold raises one and lowers the other. Gives each study, the pooled pair with likelihood ratios, how much the studies differ, the range the next study would land in, and the summary ROC curve.',
     minSets: 4, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1295,6 +1301,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Cluster trial in ${table.name}`;
     case 'dta':
       return `Pooled test accuracy from ${table.name}`;
+    case 'composition':
+      return `Parts of a whole in ${table.name}`;
     case 'rdd':
       return `Jump at a cutoff in ${table.name}`;
     case 'frailty':
@@ -1668,6 +1676,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'MANOVA (several outcomes)', type: 'manova' },
       { label: 'Mediation analysis', type: 'mediation' },
       { label: 'Path model (several mediators)', type: 'pathmodel' },
+      { label: 'Parts of a whole (compositional data)', type: 'composition' },
       { label: 'Pooling studies of a diagnostic test', type: 'dta' },
       { label: 'Trial that randomised clusters', type: 'crt' },
       { label: 'Instrumental variables (two-stage least squares)', type: 'iv' },

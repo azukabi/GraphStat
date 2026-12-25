@@ -229,6 +229,12 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('These numbers hold only for the chances you typed. Try a second, less favourable set before settling on a design: a rule that wins under one assumption can lose under another.');
       break;
     }
+    case 'composition': {
+      const gp = n(values.groupP);
+      if (gp !== null) out.push(gp < 0.05 ? 'The groups differ in make-up, judged on the ratios between the parts.' : 'Nothing here says the groups differ in make-up.');
+      out.push('Everything here is worked out from ratios between parts, so it does not change if the totals do.');
+      break;
+    }
     case 'dta': {
       const se = n(values.sens);
       const sp = n(values.spec);

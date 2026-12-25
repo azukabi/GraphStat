@@ -1300,6 +1300,20 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvSoilParts',
+    label: 'Soil make-up on two slopes',
+    description: 'Invented soil composition for 36 plots: sand, silt, clay and organic matter, which add to 100%. Try Parts of a whole.',
+    build: () =>
+      makeMultivarTable('Soil composition', [
+        { title: "Sample", values: ["Plot 1", "Plot 2", "Plot 3", "Plot 4", "Plot 5", "Plot 6", "Plot 7", "Plot 8", "Plot 9", "Plot 10", "Plot 11", "Plot 12", "Plot 13", "Plot 14", "Plot 15", "Plot 16", "Plot 17", "Plot 18", "Plot 19", "Plot 20", "Plot 21", "Plot 22", "Plot 23", "Plot 24", "Plot 25", "Plot 26", "Plot 27", "Plot 28", "Plot 29", "Plot 30", "Plot 31", "Plot 32", "Plot 33", "Plot 34", "Plot 35", "Plot 36"] },
+        { title: "Group", values: ["Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank", "Hillside", "Riverbank"] },
+        { title: "Sand", values: [54.35, 30.44, 66.51, 28.98, 54.68, 39.45, 64.18, 30.94, 60.35, 31.23, 53.28, 34.31, 58.07, 37.16, 61.47, 33.96, 48.08, 38.32, 55.1, 35.33, 52.0, 37.58, 59.16, 35.04, 52.34, 36.85, 53.75, 35.59, 58.66, 34.83, 51.05, 35.51, 68.17, 33.05, 50.92, 35.11] },
+        { title: "Silt", values: [25.57, 37.5, 19.05, 34.91, 25.05, 31.82, 19.01, 34.88, 18.86, 41.0, 26.36, 40.34, 21.88, 26.59, 21.84, 33.38, 26.38, 30.65, 26.78, 32.36, 26.83, 26.0, 22.81, 36.93, 20.78, 31.61, 24.76, 35.81, 24.49, 29.59, 26.76, 37.37, 17.29, 36.08, 25.37, 39.99] },
+        { title: "Clay", values: [13.98, 24.39, 10.56, 28.64, 15.43, 20.66, 13.1, 26.32, 14.82, 20.14, 13.72, 18.29, 13.69, 28.23, 12.99, 22.68, 17.38, 23.83, 13.42, 23.5, 15.25, 25.61, 12.94, 18.4, 22.52, 24.08, 15.73, 20.32, 12.81, 23.93, 17.99, 20.02, 9.95, 22.52, 19.43, 16.71] },
+        { title: "Organic matter", values: [6.1, 7.67, 3.89, 7.47, 4.84, 8.08, 3.71, 7.86, 5.97, 7.63, 6.63, 7.06, 6.36, 8.02, 3.7, 9.98, 8.16, 7.2, 4.7, 8.81, 5.92, 10.81, 5.09, 9.63, 4.36, 7.46, 5.76, 8.28, 4.04, 11.64, 4.21, 7.1, 4.59, 8.35, 4.27, 8.19] },
+      ]),
+  },
+  {
     id: 'mvTestStudies',
     label: 'Sixteen studies of one rapid test',
     description: 'Invented counts from 16 studies of the same rapid test, at slightly different thresholds. Try Pooling studies of a diagnostic test.',

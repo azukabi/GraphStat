@@ -1738,6 +1738,26 @@ await step('0.34: 3 + 3 against the CRM', async () => {
   await win.locator('.res-table').getByText('It recommended', { exact: false }).first().waitFor();
   await shot('640-escalation-trial');
 });
+await step('0.35: parts of a whole', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvSoilParts"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.composition-form').waitFor();
+  await win.locator('.comp-reps').selectOption('299');
+  await shot('675-composition-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Geometric centre', { exact: false }).first().waitFor({ timeout: 180000 });
+  await shot('676-composition-centre');
+  await win.locator('.tab', { hasText: 'move together' }).click();
+  await win.locator('.matrix-heat').first().waitFor();
+  await shot('677-composition-ratios');
+  await win.locator('.tab', { hasText: 'groups differ' }).click();
+  await win.locator('.res-table').getByText('PERMANOVA', { exact: false }).first().waitFor();
+  await shot('678-composition-groups');
+  await win.locator('.tab', { hasText: 'mislead' }).click();
+  await win.locator('.res-table').getByText('Average correlation', { exact: false }).first().waitFor();
+  await shot('679-composition-trap');
+});
 await step('0.35: pooling studies of one test', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvTestStudies"] .gallery-analyze').click();
