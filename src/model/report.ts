@@ -123,6 +123,12 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'escalation':
       s.push(`Operating characteristics of the 3 + 3 design and of a one-parameter continual reassessment method (power model, normal prior on the model parameter, no dose skipping, target toxicity ${Number(p.target ?? 0.25)}) were obtained from ${Number(p.sims ?? 1000)} simulated trials under the stated true toxicity probabilities, with cohorts of ${Number(p.cohort ?? 3)} and at most ${Number(p.mostPatients ?? 30)} patients for the CRM.`);
       break;
+    case 'iv':
+      s.push('The effect was estimated by two-stage least squares, with the instruments entered in the first stage alongside any covariates. Instrument strength was judged by the first-stage F for the excluded instruments, endogeneity by the Wu-Hausman test, and, where the model was over-identified, instrument validity by the Sargan test.');
+      break;
+    case 'rdd':
+      s.push(`The effect at the cutoff was estimated by local linear regression on each side with a triangular kernel and a bandwidth of ${Number(p.bandwidth) > 0 ? Number(p.bandwidth) : 'that chosen automatically'}. Robustness was examined across bandwidths, at placebo cutoffs away from the threshold using only same-side observations, and by testing for bunching on one side of the cutoff.`);
+      break;
     case 'flexsurv':
       s.push('Survival was modelled with restricted cubic splines for the log cumulative hazard (a Royston-Parmar flexible parametric model), with the number of interior knots chosen by AIC and knots placed at quantiles of the log event times. Hazard ratios were estimated on the proportional-hazards scale.');
       break;

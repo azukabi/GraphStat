@@ -1738,6 +1738,33 @@ await step('0.34: 3 + 3 against the CRM', async () => {
   await win.locator('.res-table').getByText('It recommended', { exact: false }).first().waitFor();
   await shot('640-escalation-trial');
 });
+await step('0.35: an instrument for a treatment nobody assigned', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvTraining"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.iv-form').waitFor();
+  await shot('661-iv-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Two-stage least squares', { exact: false }).first().waitFor({ timeout: 180000 });
+  await shot('662-iv-effect');
+  await win.locator('.tab', { hasText: 'instrument hold' }).click();
+  await win.locator('.res-table').getByText('first stage', { exact: false }).first().waitFor();
+  await shot('663-iv-checks');
+});
+await step('0.35: the jump at a cutoff', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvBursary"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.rdd-form').waitFor();
+  await win.locator('.rd-cutoff').fill('55');
+  await shot('664-rdd-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('The jump', { exact: false }).first().waitFor({ timeout: 180000 });
+  await shot('665-rdd-jump');
+  await win.locator('.tab', { hasText: 'Checks on the design' }).click();
+  await win.locator('.res-table').getByText('Pretend cutoff', { exact: false }).first().waitFor();
+  await shot('666-rdd-checks');
+});
 await step('0.35: a survival curve that bends', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvHealing"] .gallery-analyze').click();

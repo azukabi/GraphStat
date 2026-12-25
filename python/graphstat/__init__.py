@@ -122,6 +122,8 @@ ANALYSES = {
     "sem": "sem.run_sem",
     "flexsurv": "flexsurv.run_flexsurv",
     "frailty": "flexsurv.run_frailty",
+    "iv": "causal.run_iv",
+    "rdd": "causal.run_rdd",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",

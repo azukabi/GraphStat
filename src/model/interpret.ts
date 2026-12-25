@@ -229,6 +229,24 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('These numbers hold only for the chances you typed. Try a second, less favourable set before settling on a design: a rule that wins under one assumption can lose under another.');
       break;
     }
+    case 'iv': {
+      const iv = n(values.iv);
+      const ols = n(values.ols);
+      const f = n(values.firstF);
+      if (iv !== null && ols !== null) out.push(`The instrument puts the effect at ${iv.toPrecision(3)}, against ${ols.toPrecision(3)} from the plain regression.`);
+      if (f !== null && f < 10) out.push('The instrument is weak (first-stage F below 10), so treat this as a hint rather than an answer.');
+      break;
+    }
+    case 'rdd': {
+      const j = n(values.jump);
+      const pv = n(values.jumpP);
+      if (j !== null && pv !== null) out.push(pv < 0.05
+        ? `The outcome jumps by ${j.toPrecision(3)} at the cutoff, which is the effect for people right at it.`
+        : 'No jump worth reporting at the cutoff.');
+      const fake = n(values.fakeJumps);
+      if (fake !== null && fake > 0) out.push('Some pretend cutoffs jump too, so the real one is not as special as it looks.');
+      break;
+    }
     case 'flexsurv': {
       const k = n(values.knots);
       if (k !== null) out.push(k > 0

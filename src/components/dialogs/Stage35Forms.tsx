@@ -161,8 +161,41 @@ function FrailtyForm(p: Stage11Props) {
   );
 }
 
+function IvForm(p: Stage11Props) {
+  return (
+    <div className="form iv-form">
+      <p className="muted">
+        An instrument must do two things: move the treatment, and have no other way of touching the outcome. The first can be
+        tested and is shown as the first-stage F. The second cannot be tested at all \u2014 it is an argument you have to make.
+      </p>
+      <RoleColumns type="iv" {...p} />
+    </div>
+  );
+}
+
+function RddForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form rdd-form">
+      <p className="muted">
+        Give the number the rule looked at \u2014 a score, an age, a date as a number \u2014 and where the cutoff sat. Everyone on one
+        side was treated; the jump at the cutoff is the effect for the people right at it.
+      </p>
+      <RoleColumns type="rdd" {...p} />
+      <Field label="The cutoff">
+        <input className="inp rd-cutoff" value={String(params.cutoff ?? 0)} onChange={(e) => set({ cutoff: Number(e.target.value) })} />
+      </Field>
+      <Field label="Bandwidth: how far either side to look" hint="Leave at 0 and the program picks one, then shows the answer at half and twice that.">
+        <input className="inp rd-bandwidth" value={String(params.bandwidth ?? 0)} onChange={(e) => set({ bandwidth: Number(e.target.value) })} />
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE35_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   sem: SemForm,
   flexsurv: FlexSurvForm,
   frailty: FrailtyForm,
+  iv: IvForm,
+  rdd: RddForm,
 };

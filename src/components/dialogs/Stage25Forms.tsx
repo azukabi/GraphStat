@@ -103,6 +103,18 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'risk', label: 'True chance of harm you want to assume', def: 'Chance of harm' },
     { key: 'skeleton', label: 'Your guess for the CRM', def: 'Guess', optional: true },
   ],
+  iv: [
+    { key: 'outcome', label: 'Outcome', def: 'Outcome' },
+    { key: 'treatment', label: 'Treatment, the part you suspect was chosen', def: 'Treatment' },
+    { key: 'instrument', label: 'Instrument', def: 'Instrument' },
+    { key: 'instrument2', label: 'A second instrument', def: 'Instrument 2', optional: true },
+    { key: 'covariate', label: 'Something to hold steady', def: 'Covariate', optional: true },
+    { key: 'covariate2', label: 'And another', def: 'Covariate 2', optional: true },
+  ],
+  rdd: [
+    { key: 'outcome', label: 'Outcome', def: 'Outcome' },
+    { key: 'running', label: 'The number the rule looked at', def: 'Running' },
+  ],
   flexsurv: [
     { key: 'time', label: 'Time to the event, or to when you last saw them', def: 'Time' },
     { key: 'event', label: 'Event: 1 for the event, 0 for still well', def: 'Event' },

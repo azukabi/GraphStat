@@ -565,6 +565,18 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { nboot: 2000, seed: 5, ciLevel: 0.95, standardise: false },
   },
   {
+    type: 'iv', label: 'Instrumental variables (two-stage least squares)', group: 'Many variables',
+    description: 'When the treatment was chosen rather than assigned, an instrument \u2014 something that moved the treatment but has no other way to the outcome \u2014 recovers the effect. Gives the two-stage estimate beside the plain regression, the strength of the instrument, the Wu-Hausman test, and Sargan when there is more than one.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: {},
+  },
+  {
+    type: 'rdd', label: 'Jump at a cutoff (regression discontinuity)', group: 'Many variables',
+    description: 'A rule decided who was treated at some cutoff, so the people just either side are as good as randomised. Fits a line each side with a triangular weight, reads the jump at the cutoff, and checks it at other bandwidths, at pretend cutoffs, and for crowding on one side.',
+    minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { cutoff: 0, bandwidth: 0 },
+  },
+  {
     type: 'flexsurv', label: 'Flexible survival curve (splines)', group: 'Time to event',
     description: 'A smooth survival curve fitted on the log cumulative hazard scale, so the shape follows the data instead of being forced into a Weibull. Chooses how many knots it needs by AIC, gives hazard ratios between groups, and can be read at any time, including between events.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1265,6 +1277,10 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Factor model of ${table.name}`;
     case 'flexsurv':
       return `Flexible survival curve of ${table.name}`;
+    case 'iv':
+      return `Instrumental variables in ${table.name}`;
+    case 'rdd':
+      return `Jump at a cutoff in ${table.name}`;
     case 'frailty':
       return `Clustered survival in ${table.name}`;
     case 'zeroinfl':
@@ -1636,6 +1652,8 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'MANOVA (several outcomes)', type: 'manova' },
       { label: 'Mediation analysis', type: 'mediation' },
       { label: 'Path model (several mediators)', type: 'pathmodel' },
+      { label: 'Instrumental variables (two-stage least squares)', type: 'iv' },
+      { label: 'Jump at a cutoff (regression discontinuity)', type: 'rdd' },
       { label: 'Flexible survival curve (splines)', type: 'flexsurv' },
       { label: 'Survival in clusters (shared frailty)', type: 'frailty' },
       { label: 'Factors you cannot measure (structural equation model)', type: 'sem' },
