@@ -607,6 +607,12 @@ export const ANALYSES: AnalysisDef[] = [
     defaults: { target: 0.25, cohort: 3, mostPatients: 30, sims: 1000, seed: 23 },
   },
   {
+    type: 'plateeffect', label: 'Is it the treatment, or where the well sits?', group: 'Lab assays',
+    description: 'Takes a plate as it was read and asks whether position is doing the work: the outer ring against the rest, ring by ring, a slope across the rows or columns, whether neighbouring wells agree (Moran\u2019s I), and what the group averages become once the row and column are allowed for.',
+    minSets: 3, maxSets: 999, rawOnly: true, tables: ['multivar'],
+    defaults: { reps: 999, seed: 29 },
+  },
+  {
     type: 'elisa', label: 'Standard curve assay (ELISA)', group: 'Many variables',
     description: 'Plate assays such as ELISA: subtract the blank, fit a 4PL, 5PL or straight standard curve, read each sample off it, multiply by the dilution and compare the groups.',
     minSets: 2, maxSets: 999, rawOnly: true, tables: ['multivar'],
@@ -1235,6 +1241,8 @@ export function analysisName(type: AnalysisType, table: DataTable, params: Recor
       return `Dose trend in ${table.name}`;
     case 'escalation':
       return `Dose escalation from ${table.name}`;
+    case 'plateeffect':
+      return `Plate position in ${table.name}`;
     case 'zeroinfl':
       return `Zero-inflated regression of ${table.name}`;
     case 'mediation':
@@ -1616,6 +1624,7 @@ export const ANALYZE_TREE: AnalyzeGroup[] = [
       { label: 'Repeated visits with missing readings (MMRM)', type: 'mmrm' },
       { label: 'Groups that were not randomised (propensity score)', type: 'propensity' },
       { label: 'Stability and shelf life', type: 'shelflife' },
+      { label: 'Is it the treatment, or where the well sits?', type: 'plateeffect' },
       { label: 'Bioequivalence (crossover or parallel)', type: 'bioeq' },
       { label: 'Rates: counts with the time or population behind them', type: 'rates' },
       { label: 'Several treatments at once (network meta-analysis)', type: 'netmeta' },

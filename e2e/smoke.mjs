@@ -1738,6 +1738,24 @@ await step('0.34: 3 + 3 against the CRM', async () => {
   await win.locator('.res-table').getByText('It recommended', { exact: false }).first().waitFor();
   await shot('640-escalation-trial');
 });
+await step('0.34: the treatment or the well position', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvPlateRead"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.plateeffect-form').waitFor();
+  await win.locator('.pe-reps').selectOption('299');
+  await shot('641-plate-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('The outer ring against the rest', { exact: false }).first().waitFor({ timeout: 180000 });
+  await win.locator('.matrix-heat').first().waitFor();
+  await shot('642-plate-edge');
+  await win.locator('.tab', { hasText: 'Gradients and clumping' }).click();
+  await win.locator('.res-table').getByText("Moran's I", { exact: false }).first().waitFor();
+  await shot('643-plate-gradient');
+  await win.locator('.tab', { hasText: 'Treatments and position' }).click();
+  await win.locator('.res-table').getByText('Allowing for position', { exact: false }).first().waitFor();
+  await shot('644-plate-treatments');
+});
 await step('0.15: significance brackets on a grouped graph', async () => {
   await menuPick('New sheet', 'New Data Table');
   await win.locator('.kind', { hasText: 'Grouped' }).click();

@@ -103,6 +103,12 @@ export const ASSAY_ROLES: Partial<Record<AnalysisType, Role[]>> = {
     { key: 'risk', label: 'True chance of harm you want to assume', def: 'Chance of harm' },
     { key: 'skeleton', label: 'Your guess for the CRM', def: 'Guess', optional: true },
   ],
+  plateeffect: [
+    { key: 'row', label: 'Row (A, B, C or 1, 2, 3)', def: 'Row' },
+    { key: 'column', label: 'Column', def: 'Column' },
+    { key: 'value', label: 'What the well read', def: 'Value' },
+    { key: 'treatment', label: 'Treatment in the well', def: 'Treatment', optional: true },
+  ],
   netmeta: [
     { key: 'study', label: 'Study', def: 'Study', optional: true },
     { key: 'treatment1', label: 'First treatment', def: 'Treatment 1' },

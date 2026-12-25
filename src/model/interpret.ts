@@ -229,6 +229,16 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('These numbers hold only for the chances you typed. Try a second, less favourable set before settling on a design: a rule that wins under one assumption can lose under another.');
       break;
     }
+    case 'plateeffect': {
+      const d = n(values.edgeDiff);
+      const pe = n(values.edgeP);
+      if (d !== null && pe !== null) out.push(pe < 0.05
+        ? `The outer ring reads ${Math.abs(d).toPrecision(3)} ${d > 0 ? 'higher' : 'lower'} than the wells inside it.`
+        : 'The outer ring reads much like the wells inside it.');
+      const mp = n(values.moranP);
+      if (mp !== null && mp < 0.05) out.push('Neighbouring wells agree more than wells far apart, so position is doing some of the work. Compare the groups with the row and column in the model.');
+      break;
+    }
     case 'surveydesign': {
       const deff = n(values.deff);
       const neff = n(values.neff);

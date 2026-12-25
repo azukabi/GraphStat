@@ -1300,6 +1300,18 @@ export const MULTIVAR_SAMPLES: { id: string; label: string; description: string;
       ]),
   },
   {
+    id: 'mvPlateRead',
+    label: 'A 96-well plate as it was read',
+    description: 'An invented reading for every well of a 96-well plate, with the treatment in each. Try Is it the treatment, or where the well sits?',
+    build: () =>
+      makeMultivarTable('Plate reading', [
+        { title: 'Row', values: ["A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "B", "C", "C", "C", "C", "C", "C", "C", "C", "C", "C", "C", "C", "D", "D", "D", "D", "D", "D", "D", "D", "D", "D", "D", "D", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "E", "F", "F", "F", "F", "F", "F", "F", "F", "F", "F", "F", "F", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "G", "H", "H", "H", "H", "H", "H", "H", "H", "H", "H", "H", "H"] },
+        { title: 'Column', values: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] },
+        { title: 'Value', values: [1.116, 1.155, 1.075, 1.123, 1.185, 1.16, 1.168, 1.183, 1.178, 1.191, 1.26, 1.275, 1.114, 0.995, 0.906, 0.983, 1.007, 1.063, 1.015, 0.997, 1.046, 1.031, 1.064, 1.288, 1.121, 0.932, 0.966, 0.975, 0.947, 0.946, 1.05, 1.041, 1.041, 1.055, 1.109, 1.264, 1.099, 0.979, 0.977, 1.021, 1.035, 0.973, 0.963, 0.945, 1.065, 0.938, 1.109, 1.165, 1.113, 0.949, 1.02, 0.985, 0.911, 1.009, 0.908, 0.993, 0.98, 1.008, 0.986, 1.301, 1.11, 0.884, 0.887, 0.984, 1.017, 0.968, 0.988, 0.995, 1.048, 1.067, 1.096, 1.272, 1.123, 0.87, 1.017, 0.923, 1.009, 0.91, 0.98, 0.995, 1.021, 1.025, 0.999, 1.232, 1.186, 1.095, 1.123, 1.127, 1.206, 1.193, 1.147, 1.213, 1.249, 1.222, 1.312, 1.247] },
+        { title: 'Treatment', values: ["Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C", "Vehicle", "Compound A", "Compound B", "Compound C"] },
+      ]),
+  },
+  {
     id: 'mvCompeting',
     label: 'Competing risks: relapse or death, two treatments',
     description: 'Months to relapse (code 1) or death without relapse (code 2) for 120 invented patients; 0 = still in follow-up. Try Competing risks.',

@@ -123,6 +123,9 @@ export function methodsParagraph(a: Analysis, table: DataTable | undefined, vers
     case 'escalation':
       s.push(`Operating characteristics of the 3 + 3 design and of a one-parameter continual reassessment method (power model, normal prior on the model parameter, no dose skipping, target toxicity ${Number(p.target ?? 0.25)}) were obtained from ${Number(p.sims ?? 1000)} simulated trials under the stated true toxicity probabilities, with cohorts of ${Number(p.cohort ?? 3)} and at most ${Number(p.mostPatients ?? 30)} patients for the CRM.`);
       break;
+    case 'plateeffect':
+      s.push(`Plate position effects were examined by comparing perimeter wells with interior wells (Welch's t test), by ring from the perimeter inwards, and by regressing the reading on row and column index. Spatial autocorrelation was quantified by Moran's I with rook adjacency and ${Number(p.reps ?? 999)} permutations, and treatment means were additionally estimated with row and column in the model.`);
+      break;
     case 'surveydesign':
       s.push(`Estimates allowed for the survey design: ${p.statistic === 'total' ? 'population totals were estimated by the Horvitz-Thompson estimator' : p.statistic === 'proportion' ? 'shares were estimated by the Hajek (weighted) estimator' : 'means were estimated by the Hajek (weighted) estimator'}, with standard errors obtained by Taylor linearisation between primary sampling units within strata${''}. Degrees of freedom were taken as the number of clusters minus the number of strata, and groups were compared as subpopulations of the same design with a design-based Wald test. The design effect and effective sample size are reported alongside.`);
       break;

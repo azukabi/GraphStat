@@ -118,6 +118,7 @@ ANALYSES = {
     "capability": "capability.run_capability",
     "trend": "trend.run_trend",
     "escalation": "escalation.run_escalation",
+    "plateeffect": "plateeffect.run_plateeffect",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",

@@ -498,6 +498,26 @@ function EscalationForm(p: Stage11Props) {
   );
 }
 
+function PlateEffectForm(p: Stage11Props) {
+  const { params, set } = p;
+  return (
+    <div className="form plateeffect-form">
+      <p className="muted">
+        One row per well: which row and column it sat in, and what it read. Rows may be letters or numbers. Add the
+        treatment column and this also says whether the treatments were spread over the plate or sat together.
+      </p>
+      <RoleColumns type="plateeffect" {...p} />
+      <Field label="Permutations for the neighbour test">
+        <select className="inp pe-reps" value={String(params.reps ?? 999)} onChange={(e) => set({ reps: Number(e.target.value) })}>
+          <option value="299">299 (quick)</option>
+          <option value="999">999 (the usual choice)</option>
+          <option value="4999">4999 (slow, for a close call)</option>
+        </select>
+      </Field>
+    </div>
+  );
+}
+
 export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
   multinom: MultinomForm,
   clogit: ClogitForm,
@@ -514,4 +534,5 @@ export const STAGE33_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => Re
   capability: CapabilityForm,
   trend: TrendForm,
   escalation: EscalationForm,
+  plateeffect: PlateEffectForm,
 };
