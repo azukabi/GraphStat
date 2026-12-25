@@ -229,6 +229,18 @@ export function interpret(a: Analysis, values: V | undefined): string[] {
       out.push('These numbers hold only for the chances you typed. Try a second, less favourable set before settling on a design: a rule that wins under one assumption can lose under another.');
       break;
     }
+    case 'sem': {
+      const cfi = n(values.cfi);
+      const rmsea = n(values.rmsea);
+      const srmr = n(values.srmr);
+      if (cfi !== null && rmsea !== null && srmr !== null) {
+        out.push(cfi >= 0.95 && rmsea <= 0.06 && srmr <= 0.08
+          ? `The model fits the data well (CFI ${cfi.toFixed(3)}, RMSEA ${rmsea.toFixed(3)}, SRMR ${srmr.toFixed(3)}).`
+          : `The model fits poorly (CFI ${cfi.toFixed(3)}, RMSEA ${rmsea.toFixed(3)}, SRMR ${srmr.toFixed(3)}); read the misfit table before the arrows.`);
+      }
+      out.push('Loadings and paths are standardised, so each one is on the scale of a correlation.');
+      break;
+    }
     case 'plateeffect': {
       const d = n(values.edgeDiff);
       const pe = n(values.edgeP);

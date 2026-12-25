@@ -1738,6 +1738,28 @@ await step('0.34: 3 + 3 against the CRM', async () => {
   await win.locator('.res-table').getByText('It recommended', { exact: false }).first().waitFor();
   await shot('640-escalation-trial');
 });
+await step('0.35: factors you cannot measure', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvFactors"] .gallery-analyze').click();
+  await win.locator('.modal[aria-label="Analyze Data"]').getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.sem-form').waitFor();
+  await win.locator('.sem-name[data-factor="1"]').fill('Training');
+  await win.locator('.sem-name[data-factor="2"]').fill('Confidence');
+  await win.locator('.sem-name[data-factor="3"]').fill('Quality of care');
+  await shot('650-sem-dialog');
+  await win.getByRole('button', { name: 'OK', exact: true }).click();
+  await win.locator('.res-table').getByText('Training', { exact: false }).first().waitFor({ timeout: 180000 });
+  await shot('651-sem-loadings');
+  await win.locator('.tab', { hasText: 'act on one another' }).click();
+  await win.locator('.res-table').getByText('Share of', { exact: false }).first().waitFor();
+  await shot('652-sem-paths');
+  await win.locator('.tab', { hasText: 'Does the model fit' }).click();
+  await win.locator('.res-table').getByText('RMSEA', { exact: false }).first().waitFor();
+  await shot('653-sem-fit');
+  await win.locator('.tab', { hasText: 'misfits' }).click();
+  await win.locator('.res-table').getByText('agree', { exact: false }).first().waitFor();
+  await shot('654-sem-misfit');
+});
 await step('0.34: the Learn panel teaches by doing', async () => {
   await sendCmd('help.learn');
   await win.locator('.learn-panel').waitFor();

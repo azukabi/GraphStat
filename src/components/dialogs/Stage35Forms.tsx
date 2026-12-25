@@ -1,0 +1,131 @@
+// Parameter forms for the 0.35 analyses.
+import { useEffect, type ReactNode } from 'react';
+import { Field } from '../Modal';
+import type { AnalysisType } from '../../model/types';
+import type { Stage11Props } from './Stage11Forms';
+
+const FACTOR_COUNT = [1, 2, 3, 4];
+
+function rec(v: unknown): Record<string, number> {
+  return v && typeof v === 'object' ? (v as Record<string, number>) : {};
+}
+function names(v: unknown): Record<string, string> {
+  return v && typeof v === 'object' ? (v as Record<string, string>) : {};
+}
+function list(v: unknown): string[] {
+  return Array.isArray(v) ? (v as string[]).map(String) : [];
+}
+
+function SemForm({ params, set, names: cols }: Stage11Props) {
+  const assign = rec(params.itemFactor);
+  // Nothing assigned yet: split the measures into two or three even groups, in the order they sit in the table.
+  useEffect(() => {
+    if (Object.keys(assign).length || cols.length < 4) return;
+    const k = cols.length % 3 === 0 && cols.length >= 6 ? 3 : 2;
+    const per = Math.ceil(cols.length / k);
+    const next: Record<string, number> = {};
+    cols.forEach((c, i) => {
+      next[c] = Math.min(k, Math.floor(i / per) + 1);
+    });
+    set({ itemFactor: next, paths: k === 3 ? ['1>2', '2>3'] : ['1>2'] });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const labels = names(params.factorNames);
+  const paths = list(params.paths);
+  const used = [...new Set(Object.values(assign).filter((f) => Number(f) >= 1).map(Number))].sort();
+  const count = Math.max(used.length ? Math.max(...used) : 2, 2);
+  const factors = Array.from({ length: count }, (_, i) => i + 1);
+  const labelOf = (f: number) => labels[String(f)] || `Factor ${f}`;
+
+  const setFactorCount = (n: number) => {
+    const next = { ...assign };
+    for (const k of Object.keys(next)) if (Number(next[k]) > n) delete next[k];
+    set({ itemFactor: next, paths: paths.filter((p) => p.split('>').every((x) => Number(x) <= n)) });
+  };
+  const assignTo = (col: string, f: number) => {
+    const next = { ...assign };
+    if (f < 1) delete next[col];
+    else next[col] = f;
+    set({ itemFactor: next });
+  };
+  const togglePath = (a: number, b: number) => {
+    const key = `${a}>${b}`;
+    const other = `${b}>${a}`;
+    const next = paths.includes(key) ? paths.filter((p) => p !== key) : [...paths.filter((p) => p !== other), key];
+    set({ paths: next });
+  };
+
+  return (
+    <div className="form sem-form">
+      <p className="muted">
+        Say which measures belong to which factor. Three measures for a factor is the comfortable minimum, two will do at a
+        pinch, and one tells you nothing the column does not already say. Then draw the arrows you want tested between the
+        factors; factors with no arrow between them are simply allowed to correlate.
+      </p>
+      <Field label="How many factors">
+        <select className="inp sem-count" value={String(count)} onChange={(e) => setFactorCount(Number(e.target.value))}>
+          {FACTOR_COUNT.filter((n) => n >= 2).map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Name the factors">
+        <div className="sem-names">
+          {factors.map((f) => (
+            <input
+              key={f}
+              className="inp sem-name"
+              data-factor={f}
+              placeholder={`Factor ${f}`}
+              value={labels[String(f)] ?? ''}
+              onChange={(e) => set({ factorNames: { ...labels, [String(f)]: e.target.value } })}
+            />
+          ))}
+        </div>
+      </Field>
+      <Field label="Which factor each measure belongs to">
+        <div className="sem-items">
+          {cols.map((c) => (
+            <label key={c} className="sem-item">
+              <span className="sem-item-name">{c}</span>
+              <select className="inp sem-pick" data-col={c} value={String(assign[c] ?? 0)} onChange={(e) => assignTo(c, Number(e.target.value))}>
+                <option value="0">leave it out</option>
+                {factors.map((f) => (
+                  <option key={f} value={f}>
+                    {labelOf(f)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+      </Field>
+      <Field label="Arrows between the factors">
+        <div className="sem-paths">
+          {factors.flatMap((a) =>
+            factors
+              .filter((b) => b !== a)
+              .map((b) => (
+                <label key={`${a}>${b}`} className="chk">
+                  <input
+                    type="checkbox"
+                    className="sem-path"
+                    data-path={`${a}>${b}`}
+                    checked={paths.includes(`${a}>${b}`)}
+                    onChange={() => togglePath(a, b)}
+                  />{' '}
+                  {labelOf(a)} → {labelOf(b)}
+                </label>
+              )),
+          )}
+        </div>
+      </Field>
+    </div>
+  );
+}
+
+export const STAGE35_FORMS: Partial<Record<AnalysisType, (p: Stage11Props) => ReactNode>> = {
+  sem: SemForm,
+};

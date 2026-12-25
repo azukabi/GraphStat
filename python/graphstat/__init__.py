@@ -119,6 +119,7 @@ ANALYSES = {
     "trend": "trend.run_trend",
     "escalation": "escalation.run_escalation",
     "plateeffect": "plateeffect.run_plateeffect",
+    "sem": "sem.run_sem",
     "zeroinfl": "stage23.run_zeroinfl",
     "mediation": "stage23.run_mediation",
     "elisa": "elisa.run_elisa",
