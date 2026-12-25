@@ -383,6 +383,10 @@ export function runCommand(cmd: string) {
   if (cmd === 'file.startTemplate') return openDialog({ kind: 'startTemplate' });
   if (cmd === 'data.workflow') return openDialog({ kind: 'workflow', tableId: tableId ?? undefined });
   if (cmd === 'data.tint') return openDialog({ kind: 'cellTint', tableId: tableId ?? undefined });
+  if (cmd === 'data.summarise') {
+    if (!Object.keys(p.tables).length) return showToast('Make a data table first.');
+    return openDialog({ kind: 'summarise', tableId: tableId ?? undefined });
+  }
 
   if (cmd === 'file.bigFile') return openDialog({ kind: 'bigFile' });
   if (cmd === 'file.writeup') return openDialog({ kind: 'writeup' });

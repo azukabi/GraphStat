@@ -1738,6 +1738,21 @@ await step('0.34: 3 + 3 against the CRM', async () => {
   await win.locator('.res-table').getByText('It recommended', { exact: false }).first().waitFor();
   await shot('640-escalation-trial');
 });
+await step('0.34: group and summarise a table', async () => {
+  await sendCmd('help.samples');
+  await win.locator('.gallery-item[data-sample="mvPlateRead"] .gallery-open').click();
+  await win.locator('.g-cell').first().waitFor();
+  await sendCmd('data.summarise');
+  await win.locator('.summarise-form').waitFor();
+  await win.locator('.sm-groupby input[type="checkbox"]').nth(3).check();
+  await win.locator('.sm-values input[type="checkbox"]').first().check();
+  await win.locator('.sm-stats input[data-stat="median"]').check();
+  await win.locator('.sm-order').selectOption('mean');
+  await shot('645-summarise-dialog');
+  await win.getByRole('button', { name: 'Make the table', exact: true }).click();
+  await win.locator('.g-cell').first().waitFor();
+  await shot('646-summarise-table');
+});
 await step('0.34: the treatment or the well position', async () => {
   await sendCmd('help.samples');
   await win.locator('.gallery-item[data-sample="mvPlateRead"] .gallery-analyze').click();

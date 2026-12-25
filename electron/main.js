@@ -417,6 +417,7 @@ async function buildMenu() {
             item('Cleaning Steps…', 'data.clean'),
             item('Record and Replay a Workflow…', 'data.workflow'),
             item('Colour Cells by Value…', 'data.tint'),
+            item('Group and Summarise…', 'data.summarise'),
           ],
         },
         { type: 'separator' },

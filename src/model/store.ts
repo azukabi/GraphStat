@@ -40,6 +40,7 @@ export type Dialog =
   | { kind: 'compare' }
   | { kind: 'rscript'; analysisId?: string }
   | { kind: 'cellTint'; tableId?: string }
+  | { kind: 'summarise'; tableId?: string }
   | { kind: 'graphStyle2'; graphId: Id }
   | { kind: 'startTemplate' }
   | { kind: 'workflow'; tableId?: Id }
