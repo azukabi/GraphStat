@@ -1,0 +1,165 @@
+name: Build and release
+
+# Every push builds and tests the app on Windows, macOS and Linux.
+# Publishing a release on GitHub (Releases > Draft a new release > Publish)
+# also uploads every installer straight to that release. Push builds keep no
+# installer artifacts, so the account's artifact storage does not fill up.
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['README.md']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install "scipy==1.18.*" "numpy==2.4.*" "statsmodels==0.14.*" "pandas==3.0.*" pytest
+      - name: Statistics engine tests
+        run: python -m pytest -q python/tests
+      - run: npm ci
+      - name: Unit tests
+        run: npx vitest run
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: pyodide-314.0.8
+      - run: npm run fetch-pyodide
+      - run: npm run build
+      - name: End-to-end test of the app
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" node e2e/smoke.mjs e2e-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: e2e-screenshots
+          path: e2e-shots
+          retention-days: 3
+
+  build:
+    name: ${{ matrix.name }}
+    needs: test
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows (x64 and ARM64)
+            os: windows-latest
+            key: windows
+          - name: macOS (Intel and Apple Silicon)
+            os: macos-latest
+            key: macos
+          - name: Linux (x64 and ARM64)
+            os: ubuntu-latest
+            key: linux
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install rpm tools
+        if: matrix.key == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+
+      - run: npm ci
+
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: pyodide-314.0.8
+
+      - run: npm run fetch-pyodide
+
+      - run: npm run build
+
+      - name: Build Windows installers
+        if: matrix.key == 'windows'
+        run: |
+          npx electron-builder --win nsis zip --x64 --publish never
+          npx electron-builder --win nsis zip --arm64 --publish never
+
+      - name: Build macOS installers
+        if: matrix.key == 'macos'
+        run: npx electron-builder --mac dmg zip --x64 --arm64 --publish never
+
+      - name: Build Linux packages
+        if: matrix.key == 'linux'
+        run: npx electron-builder --linux deb rpm AppImage tar.gz --x64 --arm64 --publish never
+
+      - name: Check the installed app starts its statistics engine
+        if: matrix.key == 'linux'
+        run: xvfb-run -a node e2e/packaged-check.mjs dist/linux-unpacked/graphstat
+
+      - name: Upload the installers to the release
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          shopt -s nullglob
+          files=(dist/*.exe dist/*.zip dist/*.dmg dist/*.deb dist/*.rpm dist/*.AppImage dist/*.tar.gz)
+          if [ ${#files[@]} -eq 0 ]; then echo "No installers were built"; exit 1; fi
+          ls -la "${files[@]}"
+          gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        with:
+          name: graphstat-${{ matrix.key }}
+          retention-days: 3
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/*.dmg
+            dist/*.deb
+            dist/*.rpm
+            dist/*.AppImage
+            dist/*.tar.gz
+
+  release:
+    name: Attach installers to the release
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checksums and release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          BODY: ${{ github.event.release.body }}
+        run: |
+          mkdir artifacts
+          gh release download "$TAG" --dir artifacts --pattern '*' --skip-existing
+          rm -f artifacts/SHA256SUMS.txt
+          ls -la artifacts
+          (cd artifacts && sha256sum * > SHA256SUMS.txt)
+          gh release upload "$TAG" artifacts/SHA256SUMS.txt --clobber
+          if [ -z "$BODY" ]; then
+            gh release edit "$TAG" --notes-file .github/release-notes.md
+          fi

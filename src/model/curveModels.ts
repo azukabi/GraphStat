@@ -1,0 +1,193 @@
+/** Curve-fit models. Kept in step with python/graphstat/nonlin.py (a test checks). */
+export interface CurveModel {
+  key: string;
+  label: string;
+  group: string;
+  params: string[];
+  equation: string;
+}
+
+export const CURVE_MODELS: CurveModel[] = [
+  {
+    key: "logAgonist4",
+    label: "Dose-response, rising: 4-parameter logistic (log dose)",
+    params: ["Bottom",  "Top",  "LogEC50",  "HillSlope"],
+    equation: "Y=Bottom + (Top-Bottom)/(1+10^((LogEC50-X)*HillSlope))",
+    group: "Dose-response",
+  },
+  {
+    key: "logAgonist3",
+    label: "Dose-response, rising: 3-parameter logistic, slope 1 (log dose)",
+    params: ["Bottom",  "Top",  "LogEC50"],
+    equation: "Y=Bottom + (Top-Bottom)/(1+10^(LogEC50-X))",
+    group: "Dose-response",
+  },
+  {
+    key: "logInhibitor4",
+    label: "Dose-response, falling: 4-parameter logistic (log dose)",
+    params: ["Bottom",  "Top",  "LogIC50",  "HillSlope"],
+    equation: "Y=Bottom + (Top-Bottom)/(1+10^((LogIC50-X)*HillSlope))",
+    group: "Dose-response",
+  },
+  {
+    key: "agonist4",
+    label: "Dose-response: Hill equation (linear dose)",
+    params: ["Bottom",  "Top",  "EC50",  "HillSlope"],
+    equation: "Y=Bottom + (Top-Bottom)/(1+(EC50/X)^HillSlope)",
+    group: "Dose-response",
+  },
+  {
+    key: "decay1",
+    label: "Single exponential decay",
+    params: ["Y0",  "Plateau",  "K"],
+    equation: "Y=(Y0 - Plateau)*exp(-K*X) + Plateau",
+    group: "Exponential",
+  },
+  {
+    key: "assoc1",
+    label: "Single exponential rise to plateau",
+    params: ["Y0",  "Plateau",  "K"],
+    equation: "Y=Y0 + (Plateau-Y0)*(1-exp(-K*X))",
+    group: "Exponential",
+  },
+  {
+    key: "growth",
+    label: "Exponential growth",
+    params: ["Y0",  "K"],
+    equation: "Y=Y0*exp(K*X)",
+    group: "Exponential",
+  },
+  {
+    key: "mm",
+    label: "Michaelis-Menten",
+    params: ["Vmax",  "Km"],
+    equation: "Y = Vmax*X/(Km + X)",
+    group: "Enzyme kinetics",
+  },
+  {
+    key: "binding1",
+    label: "Saturation binding, specific",
+    params: ["Bmax",  "Kd"],
+    equation: "Y = Bmax*X/(Kd + X)",
+    group: "Binding",
+  },
+  {
+    key: "gauss",
+    label: "Gaussian",
+    params: ["Amplitude",  "Mean",  "SD"],
+    equation: "Y=Amplitude*exp(-0.5*((X-Mean)/SD)^2)",
+    group: "Gaussian",
+  },
+  {
+    key: "line",
+    label: "Straight line",
+    params: ["YIntercept",  "Slope"],
+    equation: "Y=YIntercept + Slope*X",
+    group: "Polynomial",
+  },
+  {
+    key: "poly2",
+    label: "Second order polynomial (quadratic)",
+    params: ["B0",  "B1",  "B2"],
+    equation: "Y=B0 + B1*X + B2*X^2",
+    group: "Polynomial",
+  },
+  {
+    key: "poly3",
+    label: "Third order polynomial (cubic)",
+    params: ["B0",  "B1",  "B2",  "B3"],
+    equation: "Y=B0 + B1*X + B2*X^2 + B3*X^3",
+    group: "Polynomial",
+  },
+  {
+    key: "logInhibitor3",
+    label: "Dose-response, falling: 3-parameter logistic, slope -1 (log dose)",
+    params: ["Bottom",  "Top",  "LogIC50"],
+    equation: "Y=Bottom + (Top-Bottom)/(1+10^(X-LogIC50))",
+    group: "Dose-response",
+  },
+  {
+    key: "logAgonistF",
+    label: "Dose-response, rising: find EC80",
+    params: ["Bottom",  "Top",  "LogECF",  "HillSlope"],
+    equation: "logEC50=logECF - (1/HillSlope)*log10(F/(100-F)); Y=Bottom + (Top-Bottom)/(1+10^((LogEC50-X)*HillSlope)); F=80",
+    group: "Dose-response",
+  },
+  {
+    key: "competitive1",
+    label: "Competition binding, fit log IC50",
+    params: ["Bottom",  "Top",  "LogIC50"],
+    equation: "Y=Bottom + (Top-Bottom)/(1+10^(X-LogIC50))",
+    group: "Binding",
+  },
+  {
+    key: "bindingTotal",
+    label: "Saturation binding, total and nonspecific",
+    params: ["Bmax",  "Kd",  "NS",  "Background"],
+    equation: "Y=Bmax*X/(Kd + X) + NS*X + Background",
+    group: "Binding",
+  },
+  {
+    key: "substrateInhibition",
+    label: "Substrate inhibition",
+    params: ["Vmax",  "Km",  "Ki"],
+    equation: "Y=Vmax*X/(Km + X*(1+X/Ki))",
+    group: "Enzyme kinetics",
+  },
+  {
+    key: "allosteric",
+    label: "Sigmoidal enzyme kinetics (Hill)",
+    params: ["Vmax",  "Khalf",  "h"],
+    equation: "Y=Vmax*X^h/(Khalf^h + X^h)",
+    group: "Enzyme kinetics",
+  },
+  {
+    key: "decay2",
+    label: "Double exponential decay",
+    params: ["Y0",  "Plateau",  "PercentFast",  "KFast",  "KSlow"],
+    equation: "Y=Plateau + (Y0-Plateau)*(PercentFast*.01*exp(-KFast*X) + (1-PercentFast*.01)*exp(-KSlow*X))",
+    group: "Exponential",
+  },
+  {
+    key: "plateau",
+    label: "Exponential plateau",
+    params: ["Y0",  "YM",  "K"],
+    equation: "Y=YM - (YM-Y0)*exp(-K*X)",
+    group: "Exponential",
+  },
+  {
+    key: "logistic",
+    label: "Logistic growth",
+    params: ["Y0",  "YM",  "K"],
+    equation: "Y=YM*Y0/((YM-Y0)*exp(-K*X) + Y0)",
+    group: "Growth",
+  },
+  {
+    key: "boltzmann",
+    label: "Boltzmann sigmoid",
+    params: ["Bottom",  "Top",  "V50",  "Slope"],
+    equation: "Y=Bottom + (Top-Bottom)/(1+exp((V50-X)/Slope))",
+    group: "Sigmoidal",
+  },
+  {
+    key: "lorentzian",
+    label: "Lorentzian",
+    params: ["Amplitude",  "Center",  "Width"],
+    equation: "Y=Amplitude/(1+((X-Center)/Width)^2)",
+    group: "Gaussian",
+  },
+  {
+    key: "poly4",
+    label: "Fourth order polynomial (quartic)",
+    params: ["B0",  "B1",  "B2",  "B3",  "B4"],
+    equation: "Y=B0 + B1*X + B2*X^2 + B3*X^3 + B4*X^4",
+    group: "Polynomial",
+  },
+  {
+    key: "operational",
+    label: "Operational model of agonism (log dose; fix Em)",
+    params: ["Basal",  "Em",  "LogKA",  "LogTau"],
+    equation: "Y=Basal + (Em-Basal)*Tau*10^X/(KA + 10^X*(1+Tau)); KA=10^LogKA; Tau=10^LogTau",
+    group: "Dose-response",
+  },
+];

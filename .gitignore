@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-app/
+public/pyodide/
+.cache/
+__pycache__/
+.DS_Store
+release-local/
+
+# Python packages downloaded by hand, and reference material kept out of the repo
+/*.whl
+/*.tar.gz
+content/
+replica/
+/node_modules
